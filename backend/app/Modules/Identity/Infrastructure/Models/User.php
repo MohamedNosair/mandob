@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Identity\Infrastructure\Models;
+
+use App\Modules\Identity\Domain\UserRole;
+use App\Modules\Identity\Infrastructure\Database\Factories\UserFactory;
+use App\Shared\Tenancy\BelongsToTenant;
+use App\Shared\Tenancy\TenantMember;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Laravel\Sanctum\HasApiTokens;
+
+/**
+ * @property int $id
+ * @property int|null $tenant_id
+ * @property string $name
+ * @property string $phone
+ * @property UserRole $role
+ * @property bool $is_active
+ */
+#[Fillable(['name', 'phone', 'password'])]
+#[Hidden(['password'])]
+#[UseFactory(UserFactory::class)]
+final class User extends Authenticatable implements TenantMember
+{
+    use BelongsToTenant;
+
+    /** @use HasApiTokens<PersonalAccessToken> */
+    use HasApiTokens;
+
+    /** @use HasFactory<UserFactory> */
+    use HasFactory;
+
+    public function tenantId(): ?int
+    {
+        return $this->tenant_id;
+    }
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return [
+            'tenant_id' => 'integer',
+            'role' => UserRole::class,
+            'is_active' => 'boolean',
+            'password' => 'hashed',
+        ];
+    }
+}

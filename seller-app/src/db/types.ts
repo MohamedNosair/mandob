@@ -1,0 +1,114 @@
+/**
+ * Records stored on the device. Money is an integer in minor units (piasters) and quantities are
+ * integers in thousandths, so the phone and the server's DECIMAL columns can never disagree by a rounding error.
+ * Timestamps are ISO 8601 in UTC; dates are YYYY-MM-DD.
+ */
+export type SyncStatus = 'pending' | 'syncing' | 'synced' | 'failed'
+export type PhotoSyncStatus = 'pending' | 'uploading' | 'uploaded' | 'failed'
+export type PhotoType = 'paper_invoice' | 'place'
+export type PaymentType = 'cash' | 'installments' | 'deferred'
+export type PaymentStatus = 'unpaid' | 'partial' | 'paid'
+export type LocationStatus = 'captured' | 'low_accuracy' | 'unavailable' | 'permission_denied' | 'timeout'
+
+interface SyncState<TStatus> {
+  sync_status: TStatus
+  attempts: number
+  last_error: string | null
+}
+
+export type InvoiceLocation =
+  | { status: 'captured' | 'low_accuracy'; latitude: number; longitude: number; accuracy_m: number; captured_at: string }
+  | { status: Exclude<LocationStatus, 'captured' | 'low_accuracy'> }
+
+export interface LocalInvoiceItem {
+  product_id: number
+  product_name: string
+  quantity_milli: number
+  unit_price_minor: number
+  line_total_minor: number
+}
+
+export interface LocalInvoice extends SyncState<SyncStatus> {
+  uuid: string
+  device_number: string
+  customer_id: number
+  assignment_id: number
+  business_date: string
+  payment_type: PaymentType
+  payment_status: PaymentStatus
+  items: LocalInvoiceItem[]
+  total_minor: number
+  paid_minor: number
+  location: InvoiceLocation
+  issued_at: string
+  server_id: number | null
+}
+
+/** Synced inside its invoice, so it has no sync state of its own. */
+export interface LocalInstallment {
+  uuid: string
+  invoice_uuid: string
+  sequence: number
+  due_date: string
+  amount_minor: number
+}
+
+export interface LocalPayment extends SyncState<SyncStatus> {
+  uuid: string
+  invoice_uuid: string
+  installment_uuid: string | null
+  amount_minor: number
+  collected_at: string
+}
+
+export interface LocalInvoicePhoto extends SyncState<PhotoSyncStatus> {
+  uuid: string
+  invoice_uuid: string
+  type: PhotoType
+  blob: Blob
+  thumb_blob: Blob
+  mime: 'image/webp' | 'image/jpeg'
+  size_bytes: number
+  width: number
+  height: number
+  sha256: string
+  captured_at: string
+}
+
+export interface StockLine {
+  assignment_id: number
+  product_id: number
+  business_date: string
+  assigned_milli: number
+  available_milli: number
+}
+
+export interface CachedProduct {
+  id: number
+  sku: string
+  name: string
+  unit_price_minor: number
+  is_active: boolean
+  updated_at: string
+}
+
+export interface CachedCustomer {
+  id: number
+  area_id: number
+  name: string
+  phone: string | null
+  address: string | null
+  is_active: boolean
+  updated_at: string
+}
+
+export interface CachedArea {
+  id: number
+  name: string
+}
+
+/** Cursors, last-synced times, the device identity and the local invoice counter. */
+export interface MetaEntry {
+  key: string
+  value: unknown
+}

@@ -1,0 +1,51 @@
+# Mandoob
+
+Offline-first sales invoicing for field sellers. Plan: [docs/PLAN.md](docs/PLAN.md). Decisions: [docs/adr](docs/adr).
+
+- `backend/`: Laravel API, modular monolith. PHP 8.4, MySQL.
+- `seller-app/`: Vue PWA for the seller. Node 22+.
+
+## Backend
+
+Create the databases once, with a password of your own:
+
+```sql
+CREATE DATABASE mandoob CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE mandoob_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'mandoob'@'localhost' IDENTIFIED BY '<password>';
+GRANT ALL ON mandoob.* TO 'mandoob'@'localhost';
+GRANT ALL ON mandoob_test.* TO 'mandoob'@'localhost';
+```
+
+Then, with PHP 8.4 (`php84` when it comes from Herd):
+
+```sh
+cd backend
+composer install
+cp -n .env.example .env      # then set DB_PASSWORD
+php84 artisan key:generate   # new .env only
+php84 artisan migrate
+php84 artisan serve
+```
+
+Checks: `php84 vendor/bin/pest`, `php84 vendor/bin/phpstan analyse --memory-limit=1G`, `php84 vendor/bin/pint --test`.
+Tests use `mandoob_test` and empty it.
+
+## Seller app
+
+```sh
+cd seller-app
+npm install
+npm run certs                # local HTTPS certificate, needs mkcert
+npm run dev                  # https://localhost:5173, no service worker
+```
+
+Checks: `npm test`, `npm run lint`, `npm run build`. After changing `public/icons/icon.svg`: `npm run icons`.
+
+## Testing on a phone
+
+The camera, GPS and offline mode need HTTPS, and offline mode needs the production build.
+
+1. Install the root certificate on the phone. `npm run certs` prints its path. Only copy `rootCA.pem`, never `rootCA-key.pem`.
+2. Run the backend, then `npm run build && npm run preview`.
+3. On the same Wi-Fi open the address `npm run certs` printed. Run it again if the computer's IP changes.
