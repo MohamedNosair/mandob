@@ -1,0 +1,21 @@
+<script setup lang="ts">
+const PATHS = {
+  home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+  newInvoice: 'M12 5v14M5 12h14',
+  invoices: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+  sync: 'M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5',
+  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  eyeOff: 'M3 3l18 18M10 5.2A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3 3.6M6 6.6A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 5-1.4',
+  check: 'M4 12l5 5L20 6',
+} as const
+
+export type IconName = keyof typeof PATHS
+
+defineProps<{ name: IconName }>()
+</script>
+
+<template>
+  <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path :d="PATHS[name]" />
+  </svg>
+</template>

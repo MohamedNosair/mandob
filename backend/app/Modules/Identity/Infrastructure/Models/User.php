@@ -20,6 +20,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property int|null $tenant_id
  * @property string $name
  * @property string $phone
+ * @property string $password
  * @property UserRole $role
  * @property bool $is_active
  */

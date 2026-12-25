@@ -14,8 +14,8 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
-    theme_color: '#0f766e',
-    background_color: '#ffffff',
+    theme_color: '#12433c',
+    background_color: '#eef1ec',
     icons: [
       { src: '/icons/pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/icons/pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

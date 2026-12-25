@@ -7,10 +7,10 @@ const { needRefresh, updateServiceWorker } = useRegisterSW({
 </script>
 
 <template>
-  <div v-if="needRefresh" role="status" class="flex items-center gap-2 bg-amber-100 p-3 text-amber-950">
-    <p class="flex-1">{{ $t('update.available') }}</p>
-    <button type="button" class="min-h-touch px-3" @click="needRefresh = false">{{ $t('update.later') }}</button>
-    <button type="button" class="min-h-touch rounded-lg bg-brand px-4 font-bold text-white" @click="updateServiceWorker()">
+  <div v-if="needRefresh" role="status" class="flex items-center gap-2 border-t border-line bg-paper px-5 py-2">
+    <p class="flex-1 text-sm font-semibold">{{ $t('update.available') }}</p>
+    <button type="button" class="min-h-touch px-3 text-sm font-semibold text-muted" @click="needRefresh = false">{{ $t('update.later') }}</button>
+    <button type="button" class="min-h-touch rounded-xl bg-pine px-4 text-sm font-semibold text-white" @click="updateServiceWorker()">
       {{ $t('update.apply') }}
     </button>
   </div>

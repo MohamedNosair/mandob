@@ -1,18 +1,30 @@
 import { createRouter, createWebHistory, type RouteRecordRaw, type RouterHistory } from 'vue-router'
-
-const placeholder = () => import('@/shared/components/PlaceholderPage.vue')
+import { useSessionStore } from '@/features/auth/sessionStore'
 
 /** The bottom navigation follows this order. */
-export const routes: RouteRecordRaw[] = [
+export const tabRoutes = [
   { path: '/', name: 'home', component: () => import('@/features/home/HomePage.vue') },
-  { path: '/invoices/new', name: 'newInvoice', component: placeholder },
-  { path: '/invoices', name: 'invoices', component: placeholder },
-  { path: '/sync', name: 'sync', component: placeholder },
-]
+  { path: '/invoices/new', name: 'newInvoice', component: () => import('@/shared/components/PlaceholderPage.vue') },
+  { path: '/invoices', name: 'invoices', component: () => import('@/features/invoices/InvoiceListPage.vue') },
+  { path: '/sync', name: 'sync', component: () => import('@/features/sync/SyncQueuePage.vue') },
+] as const satisfies RouteRecordRaw[]
 
 export function createAppRouter(history: RouterHistory = createWebHistory()) {
-  return createRouter({
+  const router = createRouter({
     history,
-    routes: [...routes, { path: '/:pathMatch(.*)*', redirect: { name: 'home' } }],
+    routes: [
+      ...tabRoutes,
+      { path: '/login', name: 'login', component: () => import('@/features/auth/LoginPage.vue') },
+      { path: '/:pathMatch(.*)*', redirect: { name: 'home' } },
+    ],
   })
+
+  router.beforeEach((to) => {
+    const { isLoggedIn } = useSessionStore()
+    if (!isLoggedIn && to.name !== 'login') return { name: 'login' }
+    if (isLoggedIn && to.name === 'login') return { name: 'home' }
+    return true
+  })
+
+  return router
 }

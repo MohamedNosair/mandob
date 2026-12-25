@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Routing\Route;
 
 /** Endpoints reachable without a token. Every addition needs a rate limit and a reason. */
-const PUBLIC_API_ROUTES = [];
+const PUBLIC_API_ROUTES = ['api/v1/auth/login'];
 
 test('every API route is private unless it is listed as public', function (): void {
     $apiRoutes = collect(app('router')->getRoutes()->getRoutes())

@@ -1,0 +1,76 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory } from 'vue-router'
+import { createAppRouter } from '@/app/router'
+import { db } from '@/db'
+import LoginPage from '@/features/auth/LoginPage.vue'
+import { useSessionStore } from '@/features/auth/sessionStore'
+
+const granted = { token: 'abc', invoice_prefix: 'D07', user: { id: 1, name: 'سيد', phone: '+201012345678', role: 'seller' } }
+
+function respond(status: number, body: unknown) {
+  return vi.fn<typeof fetch>(async () => new Response(JSON.stringify(body), { status }))
+}
+
+async function submitLogin() {
+  const wrapper = mount(LoginPage, { global: { plugins: [createAppRouter(createMemoryHistory())] } })
+  await wrapper.get('input[type=tel]').setValue('01012345678')
+  await wrapper.get('input[type=password]').setValue('123456')
+  await wrapper.get('form').trigger('submit')
+  await vi.waitFor(() => expect(wrapper.get('button[type=submit]').attributes('disabled')).toBeUndefined())
+  await flushPromises()
+  return wrapper
+}
+
+describe('login', () => {
+  beforeEach(async () => {
+    setActivePinia(createPinia())
+    await db.meta.clear()
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('saves the session, so the next start needs no internet', async () => {
+    vi.stubGlobal('fetch', respond(200, { data: granted }))
+    await submitLogin()
+
+    setActivePinia(createPinia())
+    const nextStart = useSessionStore()
+    await nextStart.restore()
+    expect(nextStart.session).toEqual(granted)
+  })
+
+  it('sends the same device id on every attempt', async () => {
+    const fetchMock = respond(422, { errors: { phone: ['غلط'] } })
+    vi.stubGlobal('fetch', fetchMock)
+    await submitLogin()
+    await submitLogin()
+
+    const ids = fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init?.body)).device_uuid)
+    expect(ids).toHaveLength(2)
+    expect(ids[0]).toBe(ids[1])
+  })
+
+  it('shows the server message under its field', async () => {
+    vi.stubGlobal('fetch', respond(422, { errors: { phone: ['رقم التليفون أو الباسورد غلط.'] } }))
+
+    expect((await submitLogin()).get('[role=alert]').text()).toBe('رقم التليفون أو الباسورد غلط.')
+  })
+
+  it('asks for the company code only when the server needs it', async () => {
+    vi.stubGlobal('fetch', respond(422, { errors: { tenant_code: ['اكتب كود الشركة الصحيح.'] } }))
+
+    expect((await submitLogin()).text()).toContain('كود الشركة')
+  })
+
+  it.each([
+    ['no connection', vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))), 'مش عارفين نوصل للسيرفر'],
+    ['too many attempts', respond(429, {}), 'محاولات كتير'],
+    ['server failure', respond(500, {}), 'حصلت مشكلة'],
+  ])('explains: %s', async (_case, fetchMock, message) => {
+    vi.stubGlobal('fetch', fetchMock)
+
+    expect((await submitLogin()).get('[role=alert]').text()).toContain(message)
+    expect(useSessionStore().isLoggedIn).toBe(false)
+  })
+})

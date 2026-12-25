@@ -23,7 +23,7 @@ foreach (MODULES as $module) {
     $internalsOfOtherModules = [];
 
     foreach (array_diff(MODULES, [$module]) as $other) {
-        foreach (['Domain', 'Application\\UseCases', 'Infrastructure', 'Http'] as $layer) {
+        foreach (['Domain', 'Application\\UseCases', 'Application\\Ports', 'Application\\Data', 'Infrastructure', 'Http'] as $layer) {
             $internalsOfOtherModules[] = "App\\Modules\\{$other}\\{$layer}";
         }
     }

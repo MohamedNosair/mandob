@@ -4,16 +4,49 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity;
 
+use App\Modules\Identity\Application\Ports\Accounts;
+use App\Modules\Identity\Application\Ports\Devices;
+use App\Modules\Identity\Domain\PhoneNumber;
+use App\Modules\Identity\Infrastructure\Accounts\EloquentAccounts;
+use App\Modules\Identity\Infrastructure\Devices\EloquentDevices;
 use App\Modules\Identity\Infrastructure\Models\PersonalAccessToken;
 use App\Shared\Providers\ModuleServiceProvider;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Laravel\Sanctum\Sanctum;
 
 final class IdentityServiceProvider extends ModuleServiceProvider
 {
+    /** @var array<class-string, class-string> */
+    public array $bindings = [
+        Accounts::class => EloquentAccounts::class,
+        Devices::class => EloquentDevices::class,
+    ];
+
     public function boot(): void
     {
         parent::boot();
 
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
+        RateLimiter::for('login', $this->loginLimits(...));
+    }
+
+    /**
+     * The limiter runs before validation, so the phone is normalized here too: otherwise writing
+     * the same number in another format would open a fresh set of attempts.
+     *
+     * @return list<Limit>
+     */
+    private function loginLimits(Request $request): array
+    {
+        $input = $request->input('phone');
+        $typed = is_string($input) ? $input : '';
+        $phone = PhoneNumber::tryFrom($typed, config('identity.default_country_code'));
+
+        return [
+            Limit::perMinute(config('identity.login_attempts.per_phone'))->by('phone:'.($phone === null ? $typed : $phone->e164)),
+            Limit::perMinute(config('identity.login_attempts.per_ip'))->by('ip:'.$request->ip()),
+        ];
     }
 }

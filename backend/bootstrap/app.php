@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Identity\Http\Middleware\EnsureUserIsActive;
 use App\Modules\Tenancy\Http\Middleware\ResolveTenant;
+use App\Shared\Http\SetLocale;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -13,6 +14,7 @@ use Illuminate\Http\Request;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(health: '/up')
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->api(prepend: [SetLocale::class]);
         $middleware->group('api.private', ['auth:sanctum', ResolveTenant::class, EnsureUserIsActive::class]);
 
         // Route model binding queries tenant-owned models, so the tenant must be known before it runs.

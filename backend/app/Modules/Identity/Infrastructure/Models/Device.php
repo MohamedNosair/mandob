@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Identity\Infrastructure\Models;
+
+use App\Shared\Tenancy\BelongsToTenant;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+
+/**
+ * One seller on one phone. Two sellers sharing a phone get two devices, so their invoice numbers never mix.
+ *
+ * @property int $id
+ * @property int $user_id
+ * @property string $device_uuid
+ * @property int $number
+ * @property string|null $app_version
+ * @property Carbon|null $revoked_at
+ */
+#[Fillable(['app_version'])]
+final class Device extends Model
+{
+    use BelongsToTenant;
+
+    public function invoicePrefix(): string
+    {
+        return sprintf('D%02d', $this->number);
+    }
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['last_sync_at' => 'datetime', 'revoked_at' => 'datetime'];
+    }
+}

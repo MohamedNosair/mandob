@@ -6,7 +6,7 @@ const route = useRoute()
 
 <template>
   <section>
-    <h1 class="mb-2 text-xl font-bold">{{ $t(`nav.${String(route.name)}`) }}</h1>
-    <p>{{ $t('placeholder.comingSoon') }}</p>
+    <h1 class="mb-3 text-2xl font-semibold">{{ $t(`nav.${String(route.name)}`) }}</h1>
+    <p class="text-muted">{{ $t('placeholder.comingSoon') }}</p>
   </section>
 </template>

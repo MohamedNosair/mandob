@@ -1,6 +1,6 @@
 import { defineConfig, minimal2023Preset } from '@vite-pwa/assets-generator/config'
 
-const BRAND = '#0f766e'
+const BRAND = '#12433c'
 
 export default defineConfig({
   preset: {
