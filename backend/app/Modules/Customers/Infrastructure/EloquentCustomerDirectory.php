@@ -38,6 +38,11 @@ final class EloquentCustomerDirectory implements CustomerDirectory
         return new CustomerRef($record->id, $record->area_id);
     }
 
+    public function names(array $customerIds): array
+    {
+        return Customer::query()->whereKey($customerIds)->pluck('name', 'id')->all();
+    }
+
     public function activeCustomers(): array
     {
         return array_values(Customer::query()

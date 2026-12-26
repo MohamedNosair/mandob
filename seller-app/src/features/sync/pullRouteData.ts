@@ -3,7 +3,7 @@ import type { MandoobDatabase } from '@/db/database'
 import { readMeta, writeMeta } from '@/db/meta'
 import type { StockLine } from '@/db/types'
 
-/** Replaces the offline copy of products, customers, areas and stock in one step. */
+/** Replaces the offline copy of products, customers, areas, stock and debts in one step. */
 export async function pullRouteData(db: MandoobDatabase, api: SyncApi): Promise<void> {
   const reply = await api.fetchRouteData(await readMeta(db, 'route_data_etag'))
 
@@ -12,7 +12,7 @@ export async function pullRouteData(db: MandoobDatabase, api: SyncApi): Promise<
 }
 
 function store(db: MandoobDatabase, data: RouteData, etag: string | null): Promise<void> {
-  const stores = [db.products, db.customers, db.areas, db.stock, db.invoices, db.meta]
+  const stores = [db.products, db.customers, db.areas, db.stock, db.receivables, db.invoices, db.meta]
 
   return db.transaction('rw', stores, async () => {
     await Promise.all([db.products.clear(), db.customers.clear(), db.areas.clear(), db.stock.clear()])
@@ -20,8 +20,17 @@ function store(db: MandoobDatabase, data: RouteData, etag: string | null): Promi
     await db.customers.bulkPut(data.customers)
     await db.areas.bulkPut(data.areas)
     await db.stock.bulkPut(await stockLeft(db, data.custody))
+    await replaceReceivables(db, data.open_invoices)
     if (etag) await writeMeta(db, 'route_data_etag', etag)
   })
+}
+
+/** Debts of invoices the server has not seen yet exist only here. */
+async function replaceReceivables(db: MandoobDatabase, openInvoices: RouteData['open_invoices']): Promise<void> {
+  const unsent = await db.invoices.where('sync_status').notEqual('synced').primaryKeys()
+  const kept = (await db.receivables.bulkGet(unsent)).filter((receivable) => receivable !== undefined)
+  await db.receivables.clear()
+  await db.receivables.bulkPut([...openInvoices, ...kept])
 }
 
 /** The server has not counted sales that are still on this phone, so they are taken off here. */

@@ -9,15 +9,19 @@ export const tabRoutes = [
   { path: '/sync', name: 'sync', component: () => import('@/features/sync/SyncQueuePage.vue') },
 ] as const satisfies RouteRecordRaw[]
 
+const routes: RouteRecordRaw[] = [
+  ...tabRoutes,
+  { path: '/collections', name: 'collections', component: () => import('@/features/collections/CollectionsPage.vue') },
+  { path: '/collections/:uuid', name: 'collect', component: () => import('@/features/collections/CollectPage.vue'), props: true, meta: { isFullScreen: true } },
+  { path: '/account', name: 'account', component: () => import('@/features/account/AccountPage.vue') },
+  { path: '/login', name: 'login', component: () => import('@/features/auth/LoginPage.vue') },
+  { path: '/:pathMatch(.*)*', redirect: { name: 'home' } },
+]
+
 export function createAppRouter(history: RouterHistory = createWebHistory()) {
   const router = createRouter({
     history,
-    routes: [
-      ...tabRoutes,
-      { path: '/account', name: 'account', component: () => import('@/features/account/AccountPage.vue') },
-      { path: '/login', name: 'login', component: () => import('@/features/auth/LoginPage.vue') },
-      { path: '/:pathMatch(.*)*', redirect: { name: 'home' } },
-    ],
+    routes,
   })
 
   router.beforeEach((to) => {

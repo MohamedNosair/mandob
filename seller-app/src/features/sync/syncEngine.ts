@@ -1,6 +1,6 @@
 import { pullRouteData } from './pullRouteData'
-import { pushInvoices } from './pushInvoices'
 import { pushPhotos } from './pushPhotos'
+import { pushRecords } from './pushRecords'
 import type { SyncApi } from './syncApi'
 import type { MandoobDatabase } from '@/db/database'
 
@@ -11,8 +11,8 @@ let running: Promise<void> | null = null
 /** One sync at a time, across tabs too. A call during a running sync joins it. */
 export function syncNow(db: MandoobDatabase, api: SyncApi): Promise<void> {
   running ??= withLock(async () => {
-    // Sales first: the stock that comes back then already counts them.
-    await pushInvoices(db, api)
+    // Sent first: the stock and the debts that come back then already count them.
+    await pushRecords(db, api)
     try {
       await pullRouteData(db, api)
     } finally {

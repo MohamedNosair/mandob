@@ -9,6 +9,7 @@ import type {
   LocalPayment,
   MetaEntry,
   NewCustomer,
+  Receivable,
   StockLine,
 } from './types'
 
@@ -16,6 +17,7 @@ export class MandoobDatabase extends Dexie {
   declare invoices: EntityTable<LocalInvoice, 'uuid'>
   declare invoice_installments: EntityTable<LocalInstallment, 'uuid'>
   declare payments: EntityTable<LocalPayment, 'uuid'>
+  declare receivables: EntityTable<Receivable, 'uuid'>
   declare invoice_photos: EntityTable<LocalInvoicePhoto, 'uuid'>
   declare stock: Table<StockLine, [assignmentId: number, productId: number]>
   declare products: EntityTable<CachedProduct, 'id'>
@@ -24,6 +26,7 @@ export class MandoobDatabase extends Dexie {
   declare areas: EntityTable<CachedArea, 'id'>
   declare meta: EntityTable<MetaEntry, 'key'>
 
+  // eslint-disable-next-line max-lines-per-function -- the schema history: one line per store, in release order
   constructor(name = 'mandoob') {
     super(name)
 
@@ -41,5 +44,9 @@ export class MandoobDatabase extends Dexie {
     })
     this.version(2).stores({ new_customers: 'uuid, name' })
     this.version(3).stores({ invoice_photos: 'uuid, [invoice_uuid+type], sync_status, [sync_status+invoice_uuid]' })
+    this.version(4).stores({
+      receivables: 'uuid',
+      payments: 'uuid, invoice_uuid, sync_status, collected_at, business_date',
+    })
   }
 }

@@ -2,7 +2,7 @@ import { DRAFT_KEYS, type DraftPhotos, type InvoiceDraft } from './draft'
 import { invoiceTotal, lineTotal } from './invoiceMath'
 import type { MandoobDatabase } from '@/db/database'
 import { readMeta, writeMeta } from '@/db/meta'
-import type { InvoiceLocation, LocalInstallment, LocalInvoice, LocalInvoicePhoto, PaymentStatus, PhotoType, StockLine } from '@/db/types'
+import type { InvoiceLocation, LocalInstallment, LocalInvoice, LocalInvoicePhoto, PaymentStatus, PhotoType, Receivable, StockLine } from '@/db/types'
 import { businessDate } from '@/shared/format'
 
 export class NotEnoughStock extends Error {
@@ -34,7 +34,7 @@ const formatNumber = (prefix: string, sequence: number) => `${prefix}-${String(s
 
 /** Saves the sale, its photos and the stock it used together: either all of it is on the phone or none of it. */
 export function createInvoice(db: MandoobDatabase, input: InvoiceToCreate): Promise<LocalInvoice> {
-  const stores = [db.invoices, db.invoice_installments, db.invoice_photos, db.stock, db.meta, db.new_customers]
+  const stores = [db.invoices, db.invoice_installments, db.invoice_photos, db.stock, db.meta, db.new_customers, db.receivables]
 
   return db.transaction('rw', stores, async () => {
     const assignmentId = await takeFromStock(db, input.draft)
@@ -44,6 +44,7 @@ export function createInvoice(db: MandoobDatabase, input: InvoiceToCreate): Prom
     await db.invoices.add(invoice)
     await db.invoice_installments.bulkAdd(buildInstallments(input.draft, invoice.uuid))
     await db.invoice_photos.bulkAdd(buildPhotos(input.photos, invoice.uuid))
+    if (invoice.paid_minor < invoice.total_minor) await db.receivables.add(buildReceivable(input.draft, invoice))
     if (invoice.new_customer) await db.new_customers.put(invoice.new_customer)
     await writeMeta(db, `invoice_counter:${input.invoicePrefix}`, sequence)
     // Removed together with the sale: a draft that survives a crash here would be sold twice.
@@ -96,6 +97,11 @@ function buildInvoice({ draft, location }: InvoiceToCreate, assignmentId: number
     attempts: 0,
     last_error: null,
   }
+}
+
+function buildReceivable(draft: InvoiceDraft, { uuid, device_number, customer_name, business_date, total_minor, paid_minor }: LocalInvoice): Receivable {
+  const installments = draft.payment_type === 'installments' ? draft.installments.map(({ due_date, amount_minor }) => ({ due_date, amount_minor })) : []
+  return { uuid, device_number, customer_name, business_date, total_minor, paid_minor, installments }
 }
 
 function paidNow(draft: InvoiceDraft, total: number): number {

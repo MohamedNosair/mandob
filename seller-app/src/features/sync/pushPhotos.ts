@@ -1,4 +1,4 @@
-import { pushInvoices } from './pushInvoices'
+import { pushRecords } from './pushRecords'
 import type { SyncApi } from './syncApi'
 import type { MandoobDatabase } from '@/db/database'
 import type { LocalInvoicePhoto } from '@/db/types'
@@ -18,7 +18,7 @@ export async function pushPhotos(db: MandoobDatabase, api: SyncApi): Promise<voi
 
     await pushPhoto(db, api, photo as LocalInvoicePhoto)
     // A hundred photos can take an hour: a sale made meanwhile must not wait for them.
-    await pushInvoices(db, api)
+    await pushRecords(db, api)
   }
 }
 

@@ -23,6 +23,7 @@ it("gives the seller the company's data and the custody left after synced sales"
             'assignment_id' => $this->world->assignment->id, 'business_date' => '2026-12-26',
             'lines' => [['product_id' => $this->world->product->id, 'assigned_milli' => 5000, 'balance_milli' => 3000]],
         ],
+        'open_invoices' => [],
     ]]);
 });
 

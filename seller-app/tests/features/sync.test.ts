@@ -15,6 +15,7 @@ const routeData = (overrides: Partial<RouteData> = {}): RouteData => ({
   customers: [{ id: 1, area_id: 1, name: 'سوبر ماركت النور', phone: null, address: null }],
   areas: [{ id: 1, name: 'وسط البلد' }],
   custody: { assignment_id: 1, business_date: '2026-12-26', lines: [{ product_id: 10, assigned_milli: 5000, balance_milli: 5000 }] },
+  open_invoices: [],
   ...overrides,
 })
 
@@ -29,6 +30,7 @@ function fakeServer() {
   const api = {
     sendInvoices: vi.fn(async (invoices: unknown[]) => (invoices as Sent[]).map(accept)),
     fetchRouteData: vi.fn<SyncApi['fetchRouteData']>(async () => ({ data: routeData(), etag: 'v1' })),
+    sendPayments: vi.fn<SyncApi['sendPayments']>(async (payments) => payments.map(({ uuid }) => ({ uuid, status: 'created' }))),
     requestPhotoUpload: vi.fn<SyncApi['requestPhotoUpload']>(async (photo) => ({ upload: { url: `https://store/${photo.uuid}`, headers: {} } })),
     sendFile: vi.fn<SyncApi['sendFile']>(async () => undefined),
     completePhoto: vi.fn<SyncApi['completePhoto']>(async () => undefined),

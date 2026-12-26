@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
+import { cashInHand } from './cashInHand'
 import { summarizeSales } from './salesSummary'
 import { db } from '@/db'
 import type { PaymentType } from '@/db/types'
+import { openDebts } from '@/features/collections/debts'
 import SyncPanel from '@/features/sync/SyncPanel.vue'
 import AppIcon from '@/shared/components/AppIcon.vue'
 import { useLiveQuery } from '@/shared/composables/useLiveQuery'
@@ -20,6 +22,11 @@ const summary = useLiveQuery(
   async () => summarizeSales(await db.invoices.where({ business_date: businessDate() }).toArray()),
   summarizeSales([]),
 )
+const cash = useLiveQuery(() => cashInHand(db, businessDate()), 0)
+const dueCount = useLiveQuery(async () => {
+  const today = businessDate()
+  return (await openDebts(db, today)).filter((debt) => debt.next_due !== null && debt.next_due <= today).length
+}, 0)
 </script>
 
 <template>
@@ -42,12 +49,23 @@ const summary = useLiveQuery(
             <dd class="font-semibold tabular-nums">{{ formatMoney(summary.by_type[type]) }}</dd>
           </div>
         </dl>
+        <p class="flex items-baseline justify-between gap-3 border-t-2 border-ink pt-3 font-semibold">
+          <span>{{ $t('home.cashInHand') }}</span>
+          <span class="text-xl tabular-nums">{{ formatMoney(cash) }}</span>
+        </p>
       </div>
     </div>
 
     <RouterLink :to="{ name: 'newInvoice' }" class="flex min-h-16 items-center justify-center gap-2 rounded-2xl bg-marigold text-lg font-semibold active:brightness-95">
       <AppIcon name="newInvoice" />
       {{ $t('home.newInvoice') }}
+    </RouterLink>
+
+    <RouterLink :to="{ name: 'collections' }" class="flex min-h-14 items-center gap-3 rounded-2xl bg-paper px-5 text-lg font-semibold active:bg-canvas">
+      <AppIcon name="collect" class="text-pine" />
+      <span class="flex-1">{{ $t('collections.title') }}</span>
+      <span v-if="dueCount" class="rounded-full bg-danger/10 px-3 py-1 text-sm text-danger">{{ $t('collections.dueCount', dueCount) }}</span>
+      <AppIcon name="back" class="text-muted ltr:-scale-x-100" />
     </RouterLink>
 
     <SyncPanel />

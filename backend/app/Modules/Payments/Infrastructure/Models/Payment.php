@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Payments\Infrastructure\Models;
+
+use App\Shared\Tenancy\BelongsToTenant;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+
+/** Never changed after it is stored: a correction is a new record. */
+#[Fillable(['uuid', 'invoice_id', 'seller_id', 'device_id', 'amount', 'excess_amount', 'business_date', 'collected_at', 'received_at'])]
+final class Payment extends Model
+{
+    use BelongsToTenant;
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['collected_at' => 'datetime', 'received_at' => 'datetime'];
+    }
+}

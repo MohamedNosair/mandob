@@ -8,6 +8,7 @@ use Illuminate\Routing\Route;
 const SYNC_API_ROUTES = [
     'api/v1/auth/logout',
     'api/v1/sync/invoices',
+    'api/v1/sync/payments',
     'api/v1/sync/invoices/{invoice}/photos/{photo}/upload-url',
     'api/v1/sync/invoices/{invoice}/photos/{photo}/complete',
 ];

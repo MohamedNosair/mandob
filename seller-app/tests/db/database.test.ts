@@ -23,7 +23,7 @@ describe('MandoobDatabase', () => {
     await db.open()
 
     expect(db.tables.map((table) => table.name).sort()).toEqual(
-      ['areas', 'customers', 'invoice_installments', 'invoice_photos', 'invoices', 'meta', 'new_customers', 'payments', 'products', 'stock'],
+      ['areas', 'customers', 'invoice_installments', 'invoice_photos', 'invoices', 'meta', 'new_customers', 'payments', 'products', 'receivables', 'stock'],
     )
   })
 

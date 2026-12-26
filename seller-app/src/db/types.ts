@@ -65,12 +65,28 @@ export interface LocalInstallment {
   amount_minor: number
 }
 
+/** Cash the seller took for an invoice after the sale. */
 export interface LocalPayment extends SyncState<SyncStatus> {
   uuid: string
   invoice_uuid: string
-  installment_uuid: string | null
+  /** Kept here because a paid invoice leaves the receivables. */
+  customer_name: string
+  device_number: string
   amount_minor: number
+  business_date: string
   collected_at: string
+}
+
+/** An invoice that still has money to collect, whichever phone sold it. */
+export interface Receivable {
+  uuid: string
+  device_number: string
+  customer_name: string
+  business_date: string
+  total_minor: number
+  /** Without payments still waiting on this phone. */
+  paid_minor: number
+  installments: { due_date: string; amount_minor: number }[]
 }
 
 export interface LocalInvoicePhoto extends SyncState<PhotoSyncStatus> {

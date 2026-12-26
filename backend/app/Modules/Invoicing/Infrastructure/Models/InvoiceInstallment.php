@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * @property string $uuid
  * @property int $sequence
+ * @property string $due_date
  * @property string $amount
  */
 #[Fillable(['uuid', 'sequence', 'due_date', 'amount'])]

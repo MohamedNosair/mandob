@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 use App\Modules\Sync\Http\Controllers\PhotoUploadController;
 use App\Modules\Sync\Http\Controllers\SyncInvoicesController;
+use App\Modules\Sync\Http\Controllers\SyncPaymentsController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('sync/invoices', SyncInvoicesController::class)->middleware('throttle:sync')->name('sync.invoices');
+Route::post('sync/payments', SyncPaymentsController::class)->middleware('throttle:sync')->name('sync.payments');
 
 Route::controller(PhotoUploadController::class)
     ->prefix('sync/invoices/{invoice}/photos/{photo}')

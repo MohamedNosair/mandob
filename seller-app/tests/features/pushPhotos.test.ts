@@ -14,6 +14,7 @@ const makeApi = () => ({
     (invoices as LocalInvoice[]).map(({ uuid }): InvoiceSyncResult => ({ uuid, status: 'created', server_id: 1, customer_id: 1, invoice_number: 'INV-1' })),
   ),
   fetchRouteData: vi.fn<SyncApi['fetchRouteData']>(async () => null),
+  sendPayments: vi.fn<SyncApi['sendPayments']>(async () => []),
   requestPhotoUpload: vi.fn<SyncApi['requestPhotoUpload']>(async (photo) => ({ upload: { url: `https://store/${photo.uuid}`, headers: { 'Content-Type': photo.mime } } })),
   sendFile: vi.fn<SyncApi['sendFile']>(async () => undefined),
   completePhoto: vi.fn<SyncApi['completePhoto']>(async () => undefined),

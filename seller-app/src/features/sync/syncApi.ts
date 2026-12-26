@@ -1,10 +1,16 @@
-import type { CachedArea, CachedCustomer, CachedProduct, LocalInvoicePhoto } from '@/db/types'
+import type { CachedArea, CachedCustomer, CachedProduct, LocalInvoicePhoto, LocalPayment, Receivable } from '@/db/types'
 import { apiGet, apiPost, putFile, type ApiReply } from '@/services/apiClient'
 
 export type InvoiceSyncResult =
   | { uuid: string; status: 'created' | 'duplicate'; server_id: number; customer_id: number; invoice_number: string }
   | { uuid: string; status: 'rejected'; errors: Record<string, string[]> }
   | { uuid: string; status: 'retry' }
+
+export type PaymentSyncResult =
+  | { uuid: string; status: 'created' | 'duplicate' | 'retry' }
+  | { uuid: string; status: 'rejected'; errors: Record<string, string[]> }
+
+export type PaymentToSend = Pick<LocalPayment, 'uuid' | 'invoice_uuid' | 'amount_minor' | 'business_date' | 'collected_at'>
 
 export interface RouteData {
   products: CachedProduct[]
@@ -15,6 +21,7 @@ export interface RouteData {
     business_date: string
     lines: { product_id: number; assigned_milli: number; balance_milli: number }[]
   } | null
+  open_invoices: Receivable[]
 }
 
 export type PhotoToSend = Pick<LocalInvoicePhoto, 'uuid' | 'invoice_uuid' | 'type' | 'mime' | 'size_bytes' | 'width' | 'height' | 'sha256' | 'captured_at'>
@@ -26,6 +33,7 @@ export interface PhotoTicket {
 
 export interface SyncApi {
   sendInvoices(invoices: unknown[]): Promise<InvoiceSyncResult[]>
+  sendPayments(payments: PaymentToSend[]): Promise<PaymentSyncResult[]>
   fetchRouteData(etag: string | undefined): Promise<ApiReply<RouteData> | null>
   requestPhotoUpload(photo: PhotoToSend): Promise<PhotoTicket>
   sendFile: typeof putFile
@@ -37,6 +45,7 @@ const photoPath = (photo: PhotoToSend) => `sync/invoices/${photo.invoice_uuid}/p
 export function createSyncApi(token: string): SyncApi {
   return {
     sendInvoices: (invoices) => apiPost('sync/invoices', { invoices }, token),
+    sendPayments: (payments) => apiPost('sync/payments', { payments }, token),
     fetchRouteData: (etag) => apiGet('route-data', { token, etag }),
     requestPhotoUpload: (photo) => {
       const { type, mime, size_bytes, width, height, sha256, captured_at } = photo

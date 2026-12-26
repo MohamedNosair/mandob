@@ -6,6 +6,7 @@ namespace App\Modules\Sync\Application\UseCases;
 
 use App\Modules\Catalog\Application\Contracts\ProductCatalog;
 use App\Modules\Customers\Application\Contracts\CustomerDirectory;
+use App\Modules\Invoicing\Application\Contracts\SellerInvoices;
 use App\Modules\Stock\Application\Contracts\StockLedger;
 
 /** Everything a seller needs to work for days without internet. */
@@ -15,6 +16,7 @@ final readonly class CollectRouteData
         private ProductCatalog $catalog,
         private CustomerDirectory $customers,
         private StockLedger $stock,
+        private SellerInvoices $invoices,
     ) {}
 
     /** @return array<string, mixed> */
@@ -31,6 +33,16 @@ final readonly class CollectRouteData
                 'business_date' => $custody->businessDate,
                 'lines' => $custody->lines,
             ],
+            'open_invoices' => $this->openInvoices($sellerId),
         ];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function openInvoices(int $sellerId): array
+    {
+        $invoices = $this->invoices->unpaid($sellerId);
+        $names = $this->customers->names(array_values(array_unique(array_column($invoices, 'customer_id'))));
+
+        return array_map(fn (array $invoice): array => [...$invoice, 'customer_name' => $names[$invoice['customer_id']]], $invoices);
     }
 }
