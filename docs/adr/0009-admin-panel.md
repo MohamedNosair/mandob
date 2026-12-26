@@ -7,7 +7,7 @@ Status: accepted, 2026-12-26
 **How it works (engineering choices, open to change).**
 
 - **Login.** Admins use their own endpoint and get a token that expires after 12 hours, without a device. An admin account cannot log in to the seller app, nor a seller to the panel. The browser keeps the token in `sessionStorage`, so closing the tab ends the session.
-- **Second step.** Each admin can switch on a code from an authenticator app (RFC 6238) under My account. A code works once, five wrong ones block codes for 15 minutes, and eight recovery codes cover a lost phone. The secret is encrypted with `APP_KEY`: changing that key without re-encrypting locks these admins out. It is optional for now.
+- **Second step.** Each admin can switch on a code from an authenticator app (RFC 6238) under My account. A code works once, five wrong ones block codes for 15 minutes, and eight recovery codes cover a lost phone. The secret is encrypted with `APP_KEY`: changing that key without re-encrypting locks these admins out. It stays optional for every admin (owner decision, 2026-12-26).
 - **`uqr`** is a new dependency, for the QR square only: writing a QR encoder by hand would be a few hundred lines of error-prone code. The square is drawn in the browser, so the secret goes to no other service.
 - **Accounts from the console.** `company:create`, `admin:create` and, for an admin who lost both phone and recovery codes, `admin:reset-second-factor`. There is no self sign-up. An admin password needs 12 characters, a seller's 6.
 - **Routes.** Everything under `/api/v1/admin` goes through the `api.admin` group. A module declares such routes in `Http/routes.admin.php`; a test fails if one is unprotected.
