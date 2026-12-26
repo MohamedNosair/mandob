@@ -56,7 +56,10 @@ describe('login', () => {
   it('shows the server message under its field', async () => {
     vi.stubGlobal('fetch', respond(422, { errors: { phone: ['رقم التليفون أو الباسورد غلط.'] } }))
 
-    expect((await submitLogin()).get('[role=alert]').text()).toBe('رقم التليفون أو الباسورد غلط.')
+    const wrapper = await submitLogin()
+    const message = wrapper.get('[role=alert]')
+    expect(message.text()).toBe('رقم التليفون أو الباسورد غلط.')
+    expect(wrapper.get('input[type=tel]').attributes('aria-describedby')).toBe(message.attributes('id'))
   })
 
   it('asks for the company code only when the server needs it', async () => {

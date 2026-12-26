@@ -14,7 +14,8 @@ const id = useId()
       class="flex min-h-14 items-stretch overflow-hidden rounded-2xl border-2 focus-within:border-pine"
       :class="[error ? 'border-danger' : 'border-transparent', onCanvas ? 'bg-paper' : 'bg-canvas']"
     >
-      <slot :id="id" :aria-invalid="Boolean(error)" :aria-describedby="error ? `${id}-error` : undefined" />
+      <!-- One object: Vue would rename a bound aria-describedby to ariaDescribedby on its way through the slot. -->
+      <slot v-bind="{ id, 'aria-invalid': Boolean(error), 'aria-describedby': error ? `${id}-error` : undefined }" />
     </div>
     <p v-if="error" :id="`${id}-error`" role="alert" class="mt-1.5 text-sm font-semibold text-danger">{{ error }}</p>
   </div>
