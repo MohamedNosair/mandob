@@ -1,0 +1,42 @@
+<script setup lang="ts">
+import { reactive, ref, watch } from 'vue'
+import { useSessionStore } from './sessionStore'
+import FormField from '@/shared/components/FormField.vue'
+import LanguageSwitch from '@/shared/components/LanguageSwitch.vue'
+import PasswordField from '@/shared/components/PasswordField.vue'
+import SubmitRow from '@/shared/components/SubmitRow.vue'
+import { useSubmit } from '@/shared/composables/useSubmit'
+
+const store = useSessionStore()
+const form = reactive({ phone: '', password: '', tenantCode: '' })
+const { fieldErrors, errorKey, isSubmitting, submit } = useSubmit()
+
+// The server asks for the company code only when it serves several companies.
+const needsTenantCode = ref(false)
+watch(fieldErrors, (errors) => (needsTenantCode.value ||= 'tenant_code' in errors))
+
+const logIn = () => submit(() => store.logIn({ phone: form.phone, password: form.password, tenant_code: form.tenantCode || null }))
+</script>
+
+<template>
+  <main class="flex min-h-dvh flex-col bg-pine lg:flex-row">
+    <header class="relative flex flex-1 flex-col justify-end px-6 pb-8 pt-24 text-white lg:justify-center lg:px-16 lg:py-16">
+      <LanguageSwitch class="absolute end-5 top-5 lg:end-auto lg:start-16 lg:top-12" />
+      <img src="/icon.svg" alt="" class="mb-5 size-14 rounded-2xl ring-1 ring-white/25" />
+      <h1 class="text-3xl font-semibold lg:text-4xl">{{ $t('login.title') }}</h1>
+      <p class="mt-2 max-w-sm leading-relaxed text-white/85">{{ $t('login.hint') }}</p>
+    </header>
+
+    <form class="flex flex-col justify-center gap-5 rounded-t-3xl bg-paper px-6 pb-8 pt-7 lg:w-[28rem] lg:rounded-none lg:px-12" novalidate @submit.prevent="logIn">
+      <p v-if="store.hasExpired" role="status" class="notice bg-wait/10 text-wait">{{ $t('errors.sessionExpired') }}</p>
+      <FormField v-slot="field" :label="$t('login.phone')" :error="fieldErrors.phone?.[0]">
+        <input v-bind="field" v-model="form.phone" type="tel" autocomplete="username" dir="ltr" class="field" />
+      </FormField>
+      <PasswordField v-model="form.password" :label="$t('login.password')" :error="fieldErrors.password?.[0]" autocomplete="current-password" />
+      <FormField v-if="needsTenantCode" v-slot="field" :label="$t('login.tenantCode')" :error="fieldErrors.tenant_code?.[0]">
+        <input v-bind="field" v-model="form.tenantCode" autocapitalize="none" autocomplete="organization" dir="ltr" class="field" />
+      </FormField>
+      <SubmitRow :label="$t('login.submit')" :is-submitting="isSubmitting" :error-key="errorKey" />
+    </form>
+  </main>
+</template>

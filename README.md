@@ -4,6 +4,7 @@ Offline-first sales invoicing for field sellers. Plan: [docs/PLAN.md](docs/PLAN.
 
 - `backend/`: Laravel API, modular monolith. PHP 8.4, MySQL.
 - `seller-app/`: Vue PWA for the seller. Node 22+.
+- `admin-panel/`: Vue web app for the admin. Node 22+.
 
 ## Backend
 
@@ -24,7 +25,7 @@ cd backend
 composer install
 cp -n .env.example .env      # then set DB_PASSWORD
 php84 artisan key:generate   # new .env only
-php84 artisan migrate --seed   # demo company; prints the seller's login
+php84 artisan migrate --seed   # demo company; prints the seller's and the admin's login
 php84 artisan serve
 ```
 
@@ -49,6 +50,16 @@ npm run dev                  # https://localhost:5173, no service worker
 ```
 
 Checks: `npm test`, `npm run lint`, `npm run build`. After changing `public/icons/icon.svg`: `npm run icons`.
+
+## Admin panel
+
+```sh
+cd admin-panel
+npm install
+npm run dev                  # http://localhost:5174, needs the backend running
+```
+
+Checks: `npm test`, `npm run lint`, `npm run build`. Seeding again changes both demo passwords.
 
 ## Testing on a phone
 
