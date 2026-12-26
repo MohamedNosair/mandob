@@ -34,6 +34,7 @@ return [
         'password' => 'الباسورد',
         'current_password' => 'الباسورد الحالي',
         'device_uuid' => 'رقم الجهاز',
+        'code' => 'الكود',
         'tenant_code' => 'كود الشركة',
         'app_version' => 'نسخة التطبيق',
         'name' => 'الاسم',

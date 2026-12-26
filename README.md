@@ -29,6 +29,8 @@ php84 artisan migrate --seed   # demo company; prints the seller's and the admin
 php84 artisan serve
 ```
 
+For a real company, instead of the demo one, leave out `--seed` and run `php84 artisan company:create`, then `php84 artisan admin:create`. An admin who lost the authenticator app and the recovery codes: `php84 artisan admin:reset-second-factor`.
+
 Photos need a private bucket. In Supabase:
 
 1. Storage > New bucket: `invoice-photos`, **not** public, 5 MB limit, allowed types `image/webp, image/jpeg`.

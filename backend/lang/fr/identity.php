@@ -12,4 +12,8 @@ return [
     'sellers_only' => 'C\'est un compte administrateur. Connectez-vous depuis le panneau d\'administration.',
     'phone_taken' => 'Ce numéro appartient déjà à un autre compte.',
     'activate_first' => 'Réactivez d\'abord le compte du vendeur.',
+    'code_needed' => "Saisissez le code affiché par votre application d'authentification.",
+    'code_wrong' => 'Code incorrect ou déjà utilisé. Attendez le code suivant et réessayez.',
+    'code_locked' => 'Trop de codes incorrects. Réessayez dans :minutes minutes.',
+    'code_already_on' => 'La vérification en deux étapes est déjà activée.',
 ];

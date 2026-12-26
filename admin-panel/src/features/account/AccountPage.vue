@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
+import SecondFactorCard from './SecondFactorCard.vue'
 import { useSessionStore } from '@/features/auth/sessionStore'
 import { apiSend } from '@/services/apiClient'
 import PageHeader from '@/shared/components/PageHeader.vue'
@@ -31,6 +32,7 @@ async function changePassword() {
       <p v-if="isChanged" role="status" class="notice bg-ok/10 text-ok">{{ $t('account.passwordChanged') }}</p>
       <SubmitRow :label="$t('account.savePassword')" :is-submitting="isSubmitting" :error-key="errorKey" />
     </form>
+    <SecondFactorCard class="mt-4" />
     <p v-if="leaving.errorKey.value" role="alert" class="notice mt-4 bg-danger/10 text-danger">{{ $t(leaving.errorKey.value) }}</p>
     <button type="button" class="btn btn-plain mt-4 w-full text-danger" :disabled="leaving.isSubmitting.value" @click="leaving.submit(store.logOut)">{{ $t('account.logOut') }}</button>
   </section>

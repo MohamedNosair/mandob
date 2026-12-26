@@ -34,6 +34,7 @@ return [
         'password' => 'mot de passe',
         'current_password' => 'mot de passe actuel',
         'device_uuid' => "identifiant de l'appareil",
+        'code' => 'code',
         'tenant_code' => "code de l'entreprise",
         'app_version' => "version de l'application",
         'name' => 'nom',

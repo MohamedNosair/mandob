@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
 import { useSessionStore } from './sessionStore'
+import CodeField from '@/features/account/CodeField.vue'
 import FormField from '@/shared/components/FormField.vue'
 import LanguageSwitch from '@/shared/components/LanguageSwitch.vue'
 import PasswordField from '@/shared/components/PasswordField.vue'
@@ -8,14 +9,19 @@ import SubmitRow from '@/shared/components/SubmitRow.vue'
 import { useSubmit } from '@/shared/composables/useSubmit'
 
 const store = useSessionStore()
-const form = reactive({ phone: '', password: '', tenantCode: '' })
+const form = reactive({ phone: '', password: '', tenantCode: '', code: '' })
 const { fieldErrors, errorKey, isSubmitting, submit } = useSubmit()
 
 // The server asks for the company code only when it serves several companies.
 const needsTenantCode = ref(false)
-watch(fieldErrors, (errors) => (needsTenantCode.value ||= 'tenant_code' in errors))
+// Asked for only after the password was right, on an account that switched it on.
+const needsCode = ref(false)
+watch(fieldErrors, (errors) => {
+  needsTenantCode.value ||= 'tenant_code' in errors
+  needsCode.value ||= 'code' in errors
+})
 
-const logIn = () => submit(() => store.logIn({ phone: form.phone, password: form.password, tenant_code: form.tenantCode || null }))
+const logIn = () => submit(() => store.logIn({ phone: form.phone, password: form.password, tenant_code: form.tenantCode || null, code: form.code || null }))
 </script>
 
 <template>
@@ -36,6 +42,7 @@ const logIn = () => submit(() => store.logIn({ phone: form.phone, password: form
       <FormField v-if="needsTenantCode" v-slot="field" :label="$t('login.tenantCode')" :error="fieldErrors.tenant_code?.[0]">
         <input v-bind="field" v-model="form.tenantCode" autocapitalize="none" autocomplete="organization" dir="ltr" class="field" />
       </FormField>
+      <CodeField v-if="needsCode" v-model="form.code" :error="fieldErrors.code?.[0]" />
       <SubmitRow :label="$t('login.submit')" :is-submitting="isSubmitting" :error-key="errorKey" />
     </form>
   </main>

@@ -4,9 +4,14 @@ Under `/api/v1/admin`, for admins only: `401` without a valid token, `403` for a
 Money is in minor units (`*_minor`), quantities in thousandths (`*_milli`).
 
 `POST /api/v1/auth/admin-login` takes `phone`, `password` and, when the server has several companies, `tenant_code`. It returns `token` and `user`. It shares the login rate limits.
+An account with the second step on also needs `code`, from the authenticator app or a recovery code. Without it the answer is `422` on `code`, only after the password was right. Five wrong codes stop the account's codes for 15 minutes.
 
 | Endpoint | Body |
 |---|---|
+| `GET second-factor` | The admin's own: `{ is_on, recovery_codes_left }` |
+| `POST second-factor` | `current_password`. Answers `{ secret, uri }`; nothing changes at login yet |
+| `POST second-factor/confirmation` | `code`. Switches it on, ends the admin's other sessions and answers `{ recovery_codes }`, once |
+| `POST second-factor/removal` | `current_password`, `code` |
 | `GET sellers` | |
 | `POST sellers` | `name`, `phone`, `password` |
 | `PUT sellers/{id}` | `name`, `phone` |

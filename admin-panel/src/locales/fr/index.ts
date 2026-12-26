@@ -25,6 +25,15 @@ const fr: typeof ar = {
     title: 'Mon compte', open: 'Mon compte : {name}', changePassword: 'Changer le mot de passe', currentPassword: 'Mot de passe actuel', newPassword: 'Nouveau mot de passe', savePassword: 'Enregistrer',
     passwordChanged: 'Mot de passe changé. Vos autres sessions ont été déconnectées.', logOut: 'Se déconnecter',
   },
+  secondFactor: {
+    title: 'Vérification en deux étapes', why: 'En plus du mot de passe, un code de votre téléphone est demandé. Connaître le mot de passe ne suffit alors plus.', isOn: 'Activée sur votre compte.', isOff: 'Désactivée. Nous vous conseillons de l\'activer.',
+    codesLeft: 'Plus aucun code de secours. Désactivez puis réactivez pour en obtenir. | Il reste {n} code de secours. | Il reste {n} codes de secours.',
+    turnOn: 'Activer', turnOff: 'Désactiver', offTitle: 'Désactiver la vérification en deux étapes ?', offHint: 'Le mot de passe seul suffira pour se connecter.',
+    needsApp: "Il faut une application d'authentification sur votre téléphone, comme Google Authenticator. Saisissez votre mot de passe pour commencer.",
+    scan: "Scannez ce carré avec l'application d'authentification. Si vous êtes déjà sur ce téléphone, touchez le bouton.", qr: "QR code pour l'application d'authentification", openApp: "Ouvrir l'application d'authentification", typeKey: "Ou saisissez cette clé vous-même dans l'application :", firstCode: "Code affiché par l'application",
+    isOnNow: 'Activée. Vos autres appareils ont été déconnectés.', keepCodes: 'Gardez ces codes de secours en lieu sûr. Chacun permet une seule connexion si vous perdez votre téléphone. Ils ne seront plus affichés.', savedCodes: 'Je les ai gardés',
+    code: 'Code de vérification', codeHint: "De l'application d'authentification, ou un code de secours.",
+  },
   custody: {
     title: 'Dotation des vendeurs', day: 'Jour', waiting: 'En attente', handed: 'Remises', hand: 'Remettre',
     syncedOnly: 'Les ventes affichées sont celles reçues à la dernière synchronisation du vendeur.',

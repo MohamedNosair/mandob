@@ -8,6 +8,9 @@ return [
 
     'min_password_length' => 6,
 
+    // An admin sees and changes everything, from any computer.
+    'min_admin_password_length' => 12,
+
     // A browser is shared and left open more easily than a phone, so an admin logs in again every day.
     'admin_token_hours' => 12,
 
@@ -16,4 +19,7 @@ return [
 
     // Per minute. Sellers on one office network share an IP, so its limit is higher.
     'login_attempts' => ['per_phone' => 5, 'per_ip' => 20],
+
+    // The admin's code from an authenticator app. Wrong codes are counted per account, apart from the login limits.
+    'second_factor' => ['issuer' => 'Mandoob', 'wrong_codes' => 5, 'lock_minutes' => 15, 'recovery_codes' => 8],
 ];

@@ -8,7 +8,10 @@ use App\Modules\Identity\Application\Contracts\CurrentSellerDevice;
 use App\Modules\Identity\Application\Contracts\SellerDirectory;
 use App\Modules\Identity\Application\Ports\Accounts;
 use App\Modules\Identity\Application\Ports\Devices;
+use App\Modules\Identity\Application\Ports\SecondFactors;
 use App\Modules\Identity\Application\Ports\Sellers;
+use App\Modules\Identity\Console\CreateAdmin;
+use App\Modules\Identity\Console\ResetSecondFactor;
 use App\Modules\Identity\Domain\PhoneNumber;
 use App\Modules\Identity\Infrastructure\Accounts\EloquentAccounts;
 use App\Modules\Identity\Infrastructure\Accounts\EloquentSellerDirectory;
@@ -16,6 +19,7 @@ use App\Modules\Identity\Infrastructure\Accounts\EloquentSellers;
 use App\Modules\Identity\Infrastructure\Devices\EloquentDevices;
 use App\Modules\Identity\Infrastructure\Devices\TokenSellerDevice;
 use App\Modules\Identity\Infrastructure\Models\PersonalAccessToken;
+use App\Modules\Identity\Infrastructure\SecondFactor\EloquentSecondFactors;
 use App\Shared\Providers\ModuleServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -29,6 +33,7 @@ final class IdentityServiceProvider extends ModuleServiceProvider
         CurrentSellerDevice::class => TokenSellerDevice::class,
         Accounts::class => EloquentAccounts::class,
         Devices::class => EloquentDevices::class,
+        SecondFactors::class => EloquentSecondFactors::class,
         SellerDirectory::class => EloquentSellerDirectory::class,
         Sellers::class => EloquentSellers::class,
     ];
@@ -37,6 +42,7 @@ final class IdentityServiceProvider extends ModuleServiceProvider
     {
         parent::boot();
 
+        $this->commands([CreateAdmin::class, ResetSecondFactor::class]);
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
         RateLimiter::for('login', $this->loginLimits(...));
         RateLimiter::for('password-change', fn (Request $request): Limit => Limit::perMinute(config('identity.password_change_attempts'))

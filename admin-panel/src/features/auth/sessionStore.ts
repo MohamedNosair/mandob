@@ -11,6 +11,8 @@ export interface Credentials {
   phone: string
   password: string
   tenant_code: string | null
+  /** From an authenticator app, or a recovery code. */
+  code: string | null
 }
 
 const SESSION_KEY = 'session'

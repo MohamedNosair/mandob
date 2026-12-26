@@ -12,7 +12,7 @@ final class LogInAdminController
 {
     public function __invoke(AdminLoginRequest $request, LogInAdmin $logIn): JsonResponse
     {
-        $result = $logIn->handle($request->validated('phone'), $request->validated('password'), $request->validated('tenant_code'));
+        $result = $logIn->handle($request->validated('phone'), $request->validated('password'), $request->validated('tenant_code'), $request->validated('code'));
 
         return new JsonResponse(['data' => [
             'token' => $result->token,
