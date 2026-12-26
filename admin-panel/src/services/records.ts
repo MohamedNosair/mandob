@@ -117,6 +117,16 @@ export interface Photo {
   captured_at: string
 }
 
+export interface Payment {
+  uuid: string
+  /** After its corrections. */
+  amount_minor: number
+  excess_minor: number
+  collector_name: string
+  collected_at: string
+  corrections: { change_minor: number; reason: string; admin_name: string; corrected_at: string }[]
+}
+
 export interface InvoiceDetails extends Invoice {
   collector_name: string
   issued_at: string
@@ -124,7 +134,7 @@ export interface InvoiceDetails extends Invoice {
   paid_at_sale_minor: number
   items: { product_id: number; product_name: string; quantity_milli: number; unit_price_minor: number; line_total_minor: number }[]
   installments: { due_date: string; amount_minor: number; remaining_minor: number }[]
-  payments: { amount_minor: number; excess_minor: number; collector_name: string; collected_at: string }[]
+  payments: Payment[]
   flags: InvoiceFlag[]
   transfers: { from_name: string; to_name: string; admin_name: string; moved_at: string }[]
   location: { status: LocationStatus; latitude: number | null; longitude: number | null; accuracy_m: number | null }

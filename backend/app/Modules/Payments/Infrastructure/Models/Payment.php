@@ -7,11 +7,14 @@ namespace App\Modules\Payments\Infrastructure\Models;
 use App\Shared\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
- * Never changed after it is stored: a correction is a new record.
+ * Never changed after it is stored: a correction is a new record next to it.
  *
+ * @property int $id
+ * @property string $uuid
  * @property int $collected_by
  * @property string $amount
  * @property string $excess_amount
@@ -26,5 +29,11 @@ final class Payment extends Model
     protected function casts(): array
     {
         return ['collected_at' => 'datetime', 'received_at' => 'datetime'];
+    }
+
+    /** @return HasMany<PaymentCorrection, $this> */
+    public function corrections(): HasMany
+    {
+        return $this->hasMany(PaymentCorrection::class);
     }
 }

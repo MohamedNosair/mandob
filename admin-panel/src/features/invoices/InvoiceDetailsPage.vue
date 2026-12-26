@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref } from 'vue'
 import CollectForm from './CollectForm.vue'
+import CorrectPaymentForm from './CorrectPaymentForm.vue'
 import InvoiceMoney from './InvoiceMoney.vue'
 import InvoicePhotos from './InvoicePhotos.vue'
 import InvoiceStatus from './InvoiceStatus.vue'
 import ReviewNotice from './ReviewNotice.vue'
 import { apiGet } from '@/services/apiClient'
-import type { InvoiceDetails } from '@/services/records'
+import type { InvoiceDetails, Payment } from '@/services/records'
 import LoadState from '@/shared/components/LoadState.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { useLoad } from '@/shared/composables/useLoad'
@@ -19,14 +20,16 @@ const PlacesMap = defineAsyncComponent(() => import('@/features/map/PlacesMap.vu
 const props = defineProps<{ uuid: string }>()
 const { data: invoice, errorKey, isLoading, reload } = useLoad(() => apiGet<InvoiceDetails>(`admin/invoices/${props.uuid}`))
 const isCollecting = ref(false)
+const corrected = ref<Payment | null>(null)
 
 const places = computed(() => {
   const { latitude, longitude } = invoice.value?.location ?? {}
   return latitude != null && longitude != null ? [{ key: 'sale', latitude, longitude, label: invoice.value?.customer_name ?? '', count: 1 }] : []
 })
 
-function onCollected() {
+function onMoneyChanged() {
   isCollecting.value = false
+  corrected.value = null
   void reload()
 }
 </script>
@@ -41,7 +44,7 @@ function onCollected() {
       <ReviewNotice :invoice="invoice" @reviewed="reload" />
       <div class="grid items-start gap-4 lg:grid-cols-2">
         <div>
-          <InvoiceMoney :invoice="invoice" />
+          <InvoiceMoney :invoice="invoice" @correct="corrected = $event" />
           <button v-if="invoice.balance_minor" type="button" class="btn btn-main mt-4 w-full" @click="isCollecting = true">{{ $t('invoices.collect') }}</button>
         </div>
         <div class="flex flex-col gap-4">
@@ -66,7 +69,8 @@ function onCollected() {
           </ul>
         </div>
       </div>
-      <CollectForm v-if="isCollecting" :invoice="invoice" @close="isCollecting = false" @saved="onCollected" />
+      <CollectForm v-if="isCollecting" :invoice="invoice" @close="isCollecting = false" @saved="onMoneyChanged" />
+      <CorrectPaymentForm v-if="corrected" :invoice-uuid="invoice.uuid" :payment="corrected" @close="corrected = null" @saved="onMoneyChanged" />
     </template>
   </section>
 </template>

@@ -47,6 +47,8 @@ return [
         'items.*.quantity_milli' => 'الكمية',
         'cash_received_minor' => 'الكاش المستلم',
         'items.*.returned_milli' => 'الكمية المرتجعة',
+        'was_minor' => 'المبلغ القديم',
+        'reason' => 'السبب',
         'amount_minor' => 'المبلغ',
         'from_seller_id' => 'المندوب',
         'to_seller_id' => 'المندوب',

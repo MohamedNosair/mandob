@@ -13,7 +13,7 @@ const details: InvoiceDetails = {
   ...invoice, review_reasons: [], collector_name: 'سيد', issued_at: '2026-12-26T09:00:00+00:00', received_at: '2026-12-26T10:00:00+00:00', paid_at_sale_minor: 1000,
   items: [{ product_id: 1, product_name: 'زيت', quantity_milli: 2000, unit_price_minor: 10500, line_total_minor: 21000 }],
   installments: [{ due_date: '2027-01-26', amount_minor: 5000, remaining_minor: 0 }, { due_date: '2027-02-26', amount_minor: 15000, remaining_minor: 15000 }],
-  payments: [{ amount_minor: 5000, excess_minor: 0, collector_name: 'سيد', collected_at: '2026-12-26T11:00:00+00:00' }],
+  payments: [{ uuid: 'pay-1', corrections: [], amount_minor: 5000, excess_minor: 0, collector_name: 'سيد', collected_at: '2026-12-26T11:00:00+00:00' }],
   flags: [], transfers: [], photos: [], location: { status: 'timeout', latitude: null, longitude: null, accuracy_m: null },
 }
 const page = (data: unknown[], extra = {}, last = 1) => ({ data, meta: { current_page: 1, last_page: last, total: data.length }, ...extra })
@@ -110,6 +110,30 @@ describe('one invoice', () => {
 
     expect(wrapper.get('dialog [role=alert]').text()).toContain('رقم صحيح')
     expect(calls).toHaveLength(1)
+  })
+
+  it('corrects a payment, zero included, but not without an amount', async () => {
+    const calls = serve({ ...answers, [`POST admin/invoices/${uuid}/payments/pay-1/corrections`]: { data: { uuid: 'pay-1' } } })
+    const { wrapper } = await open(`/invoices/${uuid}`)
+    await press(wrapper, 'صحّح التحصيل')
+    const [amount, reason] = wrapper.findAll('dialog input')
+    await reason?.setValue('ما دفعش')
+    await submit(wrapper)
+    expect(wrapper.get('dialog [role=alert]').text()).toContain('رقم صحيح')
+
+    await amount?.setValue('0')
+    await submit(wrapper)
+    expect(calls.find(({ method }) => method === 'POST')?.body).toEqual({ was_minor: 5000, amount_minor: 0, reason: 'ما دفعش' })
+    expect(wrapper.find('dialog').exists()).toBe(false)
+  })
+
+  it('shows who corrected a payment and why', async () => {
+    const corrections = [{ change_minor: -4500, reason: 'صفر زيادة', admin_name: 'أسماء', corrected_at: '2026-12-26T12:00:00+00:00' }]
+    serve({ [`GET admin/invoices/${uuid}`]: { data: { ...details, payments: details.payments.map((payment) => ({ ...payment, corrections })) } } })
+    const { wrapper } = await open(`/invoices/${uuid}`)
+
+    expect(wrapper.text()).toMatch(/نقص 45.00 بواسطة \W*أسماء/)
+    expect(wrapper.text()).toContain('صفر زيادة')
   })
 
   it('explains why it needs a review and reports only the reasons on screen', async () => {

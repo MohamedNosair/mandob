@@ -40,10 +40,17 @@ final readonly class ShowInvoice
             'items' => $invoice->items,
             'installments' => $invoice->installments,
             'payments' => array_map(fn (array $payment): array => [
+                'uuid' => $payment['uuid'],
                 'amount_minor' => $payment['amount_minor'],
                 'excess_minor' => $payment['excess_minor'],
                 'collector_name' => $people[$payment['collected_by']],
                 'collected_at' => $payment['collected_at'],
+                'corrections' => array_map(fn (array $correction): array => [
+                    'change_minor' => $correction['change_minor'],
+                    'reason' => $correction['reason'],
+                    'admin_name' => $people[$correction['corrected_by']],
+                    'corrected_at' => $correction['corrected_at'],
+                ], $payment['corrections']),
             ], $payments),
             'flags' => array_map(fn (array $flag): array => [
                 'reason' => $flag['reason'],
@@ -63,7 +70,7 @@ final readonly class ShowInvoice
     }
 
     /**
-     * @param  list<array{collected_by: int}>  $payments
+     * @param  list<array{collected_by: int, corrections: list<array{corrected_by: int}>}>  $payments
      * @return array<int, string>
      */
     private function peopleOn(InvoiceDetails $invoice, array $payments): array
@@ -71,6 +78,7 @@ final readonly class ShowInvoice
         return $this->names->people([
             $invoice->collectorId,
             ...array_column($payments, 'collected_by'),
+            ...array_column(array_merge(...array_column($payments, 'corrections')), 'corrected_by'),
             ...array_column($invoice->flags, 'reviewed_by'),
             ...array_column($invoice->transfers, 'from_id'),
             ...array_column($invoice->transfers, 'to_id'),

@@ -92,14 +92,14 @@ describe('one invoice', function (): void {
                 ['uuid' => (string) Str::uuid(), 'sequence' => 2, 'due_date' => '2027-02-26', 'amount_minor' => 500],
             ],
         ]);
-        ($this->admin)('POST', "invoices/{$invoice['uuid']}/payments", ['uuid' => (string) Str::uuid(), 'amount_minor' => 1600])->assertCreated();
+        ($this->admin)('POST', "invoices/{$invoice['uuid']}/payments", ['uuid' => $payment = (string) Str::uuid(), 'amount_minor' => 1600])->assertCreated();
 
         ($this->admin)('GET', "invoices/{$invoice['uuid']}")->assertOk()
             ->assertJsonPath('data.items', [['product_id' => $this->company->product->id, 'product_name' => 'منتج 1', 'quantity_milli' => 2000, 'unit_price_minor' => 1050, 'line_total_minor' => 2100]])
             ->assertJsonPath('data.paid_at_sale_minor', 100)
             ->assertJsonPath('data.balance_minor', 400)
             ->assertJsonPath('data.installments.*.remaining_minor', [0, 400])
-            ->assertJsonPath('data.payments', [['amount_minor' => 1600, 'excess_minor' => 0, 'collector_name' => $this->world->admin->name, 'collected_at' => '2026-12-26T09:00:00+00:00']])
+            ->assertJsonPath('data.payments', [['uuid' => $payment, 'amount_minor' => 1600, 'excess_minor' => 0, 'collector_name' => $this->world->admin->name, 'collected_at' => '2026-12-26T09:00:00+00:00', 'corrections' => []]])
             ->assertJsonPath('data.location.latitude', 30.0444196)
             ->assertJsonPath('data.photos', []);
     });

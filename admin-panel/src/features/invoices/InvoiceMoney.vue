@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { InvoiceDetails } from '@/services/records'
-import { formatDateTime, formatDay, formatMoney, formatQuantity } from '@/shared/format'
+import type { InvoiceDetails, Payment } from '@/services/records'
+import { formatDateTime, formatDay, formatMoney, formatQuantity, isolated } from '@/shared/format'
 
 const props = defineProps<{ invoice: InvoiceDetails }>()
+const emit = defineEmits<{ correct: [payment: Payment] }>()
 const hasLaterMoney = computed(() => props.invoice.payments.length > 0)
 </script>
 
@@ -42,12 +43,19 @@ const hasLaterMoney = computed(() => props.invoice.payments.length > 0)
     <template v-if="hasLaterMoney">
       <h2 class="mt-5 font-semibold">{{ $t('invoices.payments') }}</h2>
       <ul class="mt-1 divide-y divide-line tabular-nums">
-        <li v-for="(payment, index) in invoice.payments" :key="index" class="flex justify-between gap-4 py-2">
-          <span class="min-w-0"><bdi class="block">{{ payment.collector_name }}</bdi><span class="text-sm text-muted">{{ formatDateTime(payment.collected_at) }}</span></span>
-          <span class="shrink-0 text-end">
-            {{ formatMoney(payment.amount_minor) }}
-            <span v-if="payment.excess_minor" class="block text-sm font-semibold text-danger">{{ $t('invoices.excess', { amount: formatMoney(payment.excess_minor) }) }}</span>
-          </span>
+        <li v-for="payment in invoice.payments" :key="payment.uuid" class="py-2">
+          <div class="flex justify-between gap-4">
+            <span class="min-w-0"><bdi>{{ payment.collector_name }}</bdi><span class="block text-sm text-muted">{{ formatDateTime(payment.collected_at) }}</span></span>
+            <span class="shrink-0 text-end">
+              {{ formatMoney(payment.amount_minor) }}
+              <span v-if="payment.excess_minor" class="block text-sm font-semibold text-danger">{{ $t('invoices.excess', { amount: formatMoney(payment.excess_minor) }) }}</span>
+            </span>
+          </div>
+          <p v-for="correction in payment.corrections" :key="correction.corrected_at" class="mt-1 text-sm text-wait">
+            {{ $t(correction.change_minor > 0 ? 'invoices.raised' : 'invoices.lowered', { amount: formatMoney(Math.abs(correction.change_minor)), admin: isolated(correction.admin_name), time: formatDateTime(correction.corrected_at) }) }}
+            <span class="block text-muted"><bdi>{{ correction.reason }}</bdi></span>
+          </p>
+          <button type="button" class="text-action -ms-2 text-sm" @click="emit('correct', payment)">{{ $t('invoices.correctPayment') }}</button>
         </li>
       </ul>
     </template>

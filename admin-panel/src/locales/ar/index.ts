@@ -44,6 +44,8 @@ export default {
     needsReview: 'محتاجة مراجعة', missingPhotos: 'ناقصة صور', noLocation: 'من غير موقع', weakLocation: 'الموقع مش دقيق',
     items: 'المنتجات', total: 'الإجمالي', paidAtSale: 'اتدفع وقت البيع', left: 'المتبقي', leftOf: 'فاضل {amount}', installments: 'الأقساط', payments: 'التحصيلات',
     collect: 'حصّل فلوس', collectFrom: 'تحصيل من {name}', amount: 'المبلغ اللي استلمته', wholeAmount: 'المبلغ كله', collectHint: 'هيتسجل باسمك، ومش هيتحسب على المندوب. المندوب هيشوفه مع أول مزامنة.',
+    correctPayment: 'صحّح التحصيل', recordedBy: 'المتسجل باسم {name}', rightAmount: 'المبلغ اللي اتحصّل فعلًا', rightAmountHint: 'اكتب 0 لو مفيش فلوس اتحصّلت.', correctionReason: 'سبب التصحيح', saveCorrection: 'احفظ التصحيح',
+    correctionHint: 'المتبقي على العميل والكاش المطلوب من اللي حصّل هيتعدّلوا، والتصحيح هيتسجل باسمك. لو عهدته اتسوّت، الفرق هيتحسب في التسوية الجاية.', lowered: 'نقص {amount} بواسطة {admin}، {time}', raised: 'زاد {amount} بواسطة {admin}، {time}',
     photos: { paper_invoice: 'الفاتورة الورق', place: 'المكان' }, photoNotReceived: 'لسه ما وصلتش',
     locations: { captured: 'الموقع بدقة {metres} متر.', low_accuracy: 'الموقع مش دقيق، ممكن يفرق {metres} متر.', unavailable: 'الموبايل ما قدرش يحدد الموقع.', permission_denied: 'المندوب ما سمحش بالموقع.', timeout: 'الموبايل اتأخر في تحديد الموقع.' },
     paperNumber: 'الرقم على الورق', officialNumber: 'الرقم الرسمي', type: 'طريقة الدفع', soldBy: 'البائع', collector: 'المسؤول عن التحصيل', issuedAt: 'وقت البيع', receivedAt: 'وصلت السيرفر',

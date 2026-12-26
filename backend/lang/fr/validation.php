@@ -47,6 +47,8 @@ return [
         'items.*.quantity_milli' => 'quantité',
         'cash_received_minor' => 'montant reçu',
         'items.*.returned_milli' => 'quantité retournée',
+        'was_minor' => 'montant précédent',
+        'reason' => 'motif',
         'amount_minor' => 'montant',
         'from_seller_id' => 'vendeur',
         'to_seller_id' => 'vendeur',

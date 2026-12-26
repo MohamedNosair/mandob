@@ -16,7 +16,7 @@ interface InvoiceBalances
      */
     public function lockFor(string $invoiceUuid, int $sellerId): ?InvoiceBalance;
 
-    /** The amount must not exceed the locked balance. */
+    /** The amount must not exceed the locked balance. It is negative when a correction gives some of it back. */
     public function addPaid(int $invoiceId, int $amountMinor): void;
 
     /** Asks the admin to look at money taken above the debt. */

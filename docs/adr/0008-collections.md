@@ -14,7 +14,10 @@ Both sides are built.
 **How it works (engineering choices, open to change).**
 - A payment covers the oldest installments first. It is linked to the invoice, not to one installment.
 - The app refuses more than the customer owes. Two phones of one seller can still collect too much while offline; the server then records the whole amount and stores the part above the debt in `excess_amount` for the admin. The money was taken, so refusing it would only hide it.
-- A stored payment is never edited or deleted. Correcting a wrong amount is not built yet.
+- A stored payment is never edited or deleted. An admin corrects it by giving the real amount and a reason; the difference is stored in `payment_corrections` with who and when. Zero cancels it.
+- A correction moves the invoice balance and the collector's cash together. A closed settlement is not reopened: the difference appears in the seller's next one, which can then ask for less than zero. A repeated upload of the corrected payment changes nothing.
+- When a correction opens debt again, money recorded above the debt on the invoice's other payments covers it first.
+- The seller's phone shows the corrected debt after its next sync. The day's cash on its home screen still counts what the seller typed.
 - Payments are cash. No location is recorded with them.
 
 **The admin actions (engineering choices, open to change).**
