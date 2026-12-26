@@ -31,7 +31,10 @@ export interface LocalInvoiceItem {
 export interface LocalInvoice extends SyncState<SyncStatus> {
   uuid: string
   device_number: string
-  customer_id: number
+  /** Null until the server knows a customer that was registered on this device. */
+  customer_id: number | null
+  new_customer: NewCustomer | null
+  customer_name: string
   assignment_id: number
   business_date: string
   payment_type: PaymentType
@@ -42,6 +45,15 @@ export interface LocalInvoice extends SyncState<SyncStatus> {
   location: InvoiceLocation
   issued_at: string
   server_id: number | null
+  invoice_number: string | null
+}
+
+/** Registered by the seller offline. It travels inside its invoices. */
+export interface NewCustomer {
+  uuid: string
+  name: string
+  area_id: number
+  phone: string | null
 }
 
 /** Synced inside its invoice, so it has no sync state of its own. */
@@ -88,8 +100,6 @@ export interface CachedProduct {
   sku: string
   name: string
   unit_price_minor: number
-  is_active: boolean
-  updated_at: string
 }
 
 export interface CachedCustomer {
@@ -98,8 +108,6 @@ export interface CachedCustomer {
   name: string
   phone: string | null
   address: string | null
-  is_active: boolean
-  updated_at: string
 }
 
 export interface CachedArea {

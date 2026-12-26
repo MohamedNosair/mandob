@@ -4,7 +4,7 @@ import { useSessionStore } from '@/features/auth/sessionStore'
 /** The bottom navigation follows this order. */
 export const tabRoutes = [
   { path: '/', name: 'home', component: () => import('@/features/home/HomePage.vue') },
-  { path: '/invoices/new', name: 'newInvoice', component: () => import('@/shared/components/PlaceholderPage.vue') },
+  { path: '/invoices/new', name: 'newInvoice', component: () => import('@/features/invoices/new/NewInvoicePage.vue'), meta: { isFullScreen: true } },
   { path: '/invoices', name: 'invoices', component: () => import('@/features/invoices/InvoiceListPage.vue') },
   { path: '/sync', name: 'sync', component: () => import('@/features/sync/SyncQueuePage.vue') },
 ] as const satisfies RouteRecordRaw[]
@@ -20,9 +20,9 @@ export function createAppRouter(history: RouterHistory = createWebHistory()) {
   })
 
   router.beforeEach((to) => {
-    const { isLoggedIn } = useSessionStore()
+    const { isLoggedIn, isExpired } = useSessionStore()
     if (!isLoggedIn && to.name !== 'login') return { name: 'login' }
-    if (isLoggedIn && to.name === 'login') return { name: 'home' }
+    if (isLoggedIn && !isExpired && to.name === 'login') return { name: 'home' }
     return true
   })
 

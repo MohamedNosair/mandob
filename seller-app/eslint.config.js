@@ -22,5 +22,6 @@ export default tseslint.config(
     },
   },
   // A <script setup> block or a describe() counts as one function for ESLint.
-  { files: ['**/*.vue', 'tests/**'], rules: { 'max-lines-per-function': 'off' } },
+  // So does a composable or a store: one closure by design, whose inner functions stay short.
+  { files: ['**/*.vue', 'tests/**', 'src/**/use*.ts', 'src/**/*Store.ts'], rules: { 'max-lines-per-function': 'off' } },
 )

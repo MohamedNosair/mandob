@@ -8,6 +8,7 @@ import type {
   LocalInvoicePhoto,
   LocalPayment,
   MetaEntry,
+  NewCustomer,
   StockLine,
 } from './types'
 
@@ -19,6 +20,7 @@ export class MandoobDatabase extends Dexie {
   declare stock: Table<StockLine, [assignmentId: number, productId: number]>
   declare products: EntityTable<CachedProduct, 'id'>
   declare customers: EntityTable<CachedCustomer, 'id'>
+  declare new_customers: EntityTable<NewCustomer, 'uuid'>
   declare areas: EntityTable<CachedArea, 'id'>
   declare meta: EntityTable<MetaEntry, 'key'>
 
@@ -37,5 +39,6 @@ export class MandoobDatabase extends Dexie {
       areas: 'id, name',
       meta: 'key',
     })
+    this.version(2).stores({ new_customers: 'uuid, name' })
   }
 }

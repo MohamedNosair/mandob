@@ -3,6 +3,7 @@ import { RouterLink } from 'vue-router'
 import { summarizeSales } from './salesSummary'
 import { db } from '@/db'
 import type { PaymentType } from '@/db/types'
+import SyncPanel from '@/features/sync/SyncPanel.vue'
 import AppIcon from '@/shared/components/AppIcon.vue'
 import { useLiveQuery } from '@/shared/composables/useLiveQuery'
 import { useOfflineReady } from '@/shared/composables/useOfflineReady'
@@ -48,6 +49,8 @@ const summary = useLiveQuery(
       <AppIcon name="newInvoice" />
       {{ $t('home.newInvoice') }}
     </RouterLink>
+
+    <SyncPanel />
 
     <p role="status" class="flex items-center justify-center gap-2 text-center text-sm font-semibold" :class="isOfflineReady ? 'text-ok' : 'text-wait'">
       <AppIcon v-if="isOfflineReady" name="check" class="size-5!" />

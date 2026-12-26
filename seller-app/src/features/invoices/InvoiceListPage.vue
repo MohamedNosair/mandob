@@ -17,7 +17,7 @@ const invoices = useLiveQuery(() => recentInvoices(db, MAX_ROWS), null)
     <ul v-else class="divide-y divide-line overflow-hidden rounded-2xl bg-paper">
       <li v-for="invoice in invoices" :key="invoice.uuid" class="flex items-start justify-between gap-3 px-5 py-4">
         <div class="min-w-0">
-          <p dir="auto" class="typed-name font-semibold">{{ invoice.customer_name ?? $t('invoices.unknownCustomer', { id: invoice.customer_id }) }}</p>
+          <p dir="auto" class="typed-name font-semibold">{{ invoice.customer_name }}</p>
           <p class="mt-1 text-sm text-muted">
             <bdi class="whitespace-nowrap">{{ invoice.device_number }}</bdi> · {{ formatTime(invoice.issued_at) }} · {{ $t(`payment.${invoice.payment_type}`) }}
           </p>

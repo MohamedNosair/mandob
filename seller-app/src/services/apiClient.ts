@@ -1,4 +1,5 @@
-const TIMEOUT_MS = 20_000
+const TIMEOUT_MS = 30_000
+const NOT_MODIFIED = 304
 
 export class ApiError extends Error {
   readonly status: number
@@ -14,20 +15,49 @@ export class ApiError extends Error {
 /** The server could not be reached at all. */
 export class NetworkError extends Error {}
 
-export async function apiPost<T>(path: string, body: unknown): Promise<T> {
-  const response = await send(path, body)
-  const payload = await response.json().catch(() => null)
-
-  if (!response.ok) throw new ApiError(response.status, payload?.errors)
-  return payload.data as T
+interface ApiRequest {
+  method: 'GET' | 'POST'
+  body?: unknown
+  token?: string
+  etag?: string
 }
 
-async function send(path: string, body: unknown): Promise<Response> {
+export interface ApiReply<T> {
+  data: T
+  etag: string | null
+}
+
+export async function apiPost<T>(path: string, body: unknown, token?: string): Promise<T> {
+  return (await read<T>(await send(path, { method: 'POST', body, token }))).data
+}
+
+/** Null when the server says nothing changed since the given etag. */
+export async function apiGet<T>(path: string, options: { token: string; etag?: string }): Promise<ApiReply<T> | null> {
+  const response = await send(path, { method: 'GET', ...options })
+  return response.status === NOT_MODIFIED ? null : read<T>(response)
+}
+
+async function read<T>(response: Response): Promise<ApiReply<T>> {
+  const payload = await response.json().catch(() => null)
+  if (!response.ok) throw new ApiError(response.status, payload?.errors)
+  // A captive portal answers 200 with its own page: treat it as having no internet.
+  if (payload?.data === undefined) throw new NetworkError('The answer did not come from the API')
+
+  return { data: payload.data as T, etag: response.headers.get('ETag') }
+}
+
+async function send(path: string, { method, body, token, etag }: ApiRequest): Promise<Response> {
+  const headers: Record<string, string> = { Accept: 'application/json', 'Accept-Language': document.documentElement.lang }
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  if (token) headers.Authorization = `Bearer ${token}`
+  if (etag) headers['If-None-Match'] = etag
+
   try {
     return await fetch(`/api/v1/${path}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'Accept-Language': document.documentElement.lang },
-      body: JSON.stringify(body),
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      cache: 'no-store',
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
   } catch (cause) {

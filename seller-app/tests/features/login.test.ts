@@ -2,10 +2,12 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory } from 'vue-router'
+import { makeInvoice } from '../support/factories'
 import { createAppRouter } from '@/app/router'
 import { db } from '@/db'
 import LoginPage from '@/features/auth/LoginPage.vue'
 import { useSessionStore } from '@/features/auth/sessionStore'
+import { nextDeviceNumber } from '@/features/invoices/createInvoice'
 
 const granted = { token: 'abc', invoice_prefix: 'D07', user: { id: 1, name: 'سيد', phone: '+201012345678', role: 'seller' } }
 
@@ -72,5 +74,34 @@ describe('login', () => {
 
     expect((await submitLogin()).get('[role=alert]').text()).toContain(message)
     expect(useSessionStore().isLoggedIn).toBe(false)
+  })
+
+  describe('on a phone another seller used', () => {
+    async function logInAsNext() {
+      const store = useSessionStore()
+      store.session = { ...granted, user: { ...granted.user, id: 2 } }
+      vi.stubGlobal('fetch', respond(200, { data: granted }))
+      return submitLogin()
+    }
+    beforeEach(async () => {
+      await Promise.all(db.tables.map((table) => table.clear()))
+    })
+
+    it('is refused while sales are not sent', async () => {
+      await db.invoices.add(makeInvoice())
+
+      expect((await logInAsNext()).get('[role=alert]').text()).toContain('لمندوب تاني')
+      expect(await db.invoices.count()).toBe(1)
+    })
+
+    it('starts clean but never reuses invoice numbers', async () => {
+      await db.invoices.add(makeInvoice({ sync_status: 'synced' }))
+      await db.meta.put({ key: 'invoice_counter:D07', value: 41 })
+      await logInAsNext()
+
+      expect(useSessionStore().session?.user.id).toBe(1)
+      expect(await db.invoices.count()).toBe(0)
+      expect(await nextDeviceNumber(db, 'D07')).toBe('D07-000042')
+    })
   })
 })

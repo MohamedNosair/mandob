@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { MandoobDatabase } from '@/db/database'
-import type { LocalInvoice, StockLine } from '@/db/types'
+import type { StockLine } from '@/db/types'
+import { makeInvoice } from '../support/factories'
 
 const stockLine: StockLine = {
   assignment_id: 1,
@@ -8,28 +9,6 @@ const stockLine: StockLine = {
   business_date: '2026-12-26',
   assigned_milli: 5000,
   available_milli: 5000,
-}
-
-function makeInvoice(overrides: Partial<LocalInvoice> = {}): LocalInvoice {
-  return {
-    uuid: crypto.randomUUID(),
-    device_number: 'D07-000001',
-    customer_id: 1,
-    assignment_id: 1,
-    business_date: '2026-12-26',
-    payment_type: 'cash',
-    payment_status: 'paid',
-    items: [{ product_id: 10, product_name: 'منتج', quantity_milli: 2000, unit_price_minor: 1050, line_total_minor: 2100 }],
-    total_minor: 2100,
-    paid_minor: 2100,
-    location: { status: 'timeout' },
-    issued_at: '2026-12-26T08:00:00Z',
-    server_id: null,
-    sync_status: 'pending',
-    attempts: 0,
-    last_error: null,
-    ...overrides,
-  }
 }
 
 describe('MandoobDatabase', () => {
@@ -44,7 +23,7 @@ describe('MandoobDatabase', () => {
     await db.open()
 
     expect(db.tables.map((table) => table.name).sort()).toEqual(
-      ['areas', 'customers', 'invoice_installments', 'invoice_photos', 'invoices', 'meta', 'payments', 'products', 'stock'],
+      ['areas', 'customers', 'invoice_installments', 'invoice_photos', 'invoices', 'meta', 'new_customers', 'payments', 'products', 'stock'],
     )
   })
 

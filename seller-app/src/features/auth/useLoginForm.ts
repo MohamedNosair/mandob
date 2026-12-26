@@ -1,11 +1,10 @@
 import { computed, reactive, ref } from 'vue'
 import { ApiError, NetworkError } from '@/services/apiClient'
-import { useSessionStore } from './sessionStore'
+import { UnsentWorkOfAnotherSeller, useSessionStore } from './sessionStore'
 
 const HTTP_UNPROCESSABLE = 422
 const HTTP_TOO_MANY_REQUESTS = 429
 
-// eslint-disable-next-line max-lines-per-function -- a composable is one closure by design; its inner functions stay short
 export function useLoginForm(onSuccess: () => unknown) {
   const store = useSessionStore()
   const form = reactive({ phone: '', password: '', tenantCode: '' })
@@ -25,6 +24,7 @@ export function useLoginForm(onSuccess: () => unknown) {
     }
     const isThrottled = error instanceof ApiError && error.status === HTTP_TOO_MANY_REQUESTS
     if (error instanceof NetworkError) errorKey.value = 'errors.network'
+    else if (error instanceof UnsentWorkOfAnotherSeller) errorKey.value = 'errors.anotherSeller'
     else errorKey.value = isThrottled ? 'errors.tooManyAttempts' : 'errors.unexpected'
   }
 
