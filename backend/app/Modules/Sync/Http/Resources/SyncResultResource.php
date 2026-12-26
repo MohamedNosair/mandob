@@ -20,6 +20,7 @@ final class SyncResultResource extends JsonResource
         if ($invoice !== null) {
             return $result + [
                 'server_id' => $invoice->id,
+                'customer_id' => $invoice->customerId,
                 'invoice_number' => $invoice->invoiceNumber,
                 'review_reasons' => $invoice->reviewReasons,
             ];

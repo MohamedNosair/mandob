@@ -6,6 +6,7 @@ namespace App\Modules\Invoicing\Application\UseCases;
 
 use App\Modules\Catalog\Application\Contracts\ProductCatalog;
 use App\Modules\Customers\Application\Contracts\CustomerDirectory;
+use App\Modules\Customers\Application\Contracts\NewCustomer;
 use App\Modules\Geo\Application\Contracts\InvoiceLocations;
 use App\Modules\Identity\Application\Contracts\SellerDevice;
 use App\Modules\Invoicing\Application\Contracts\IngestedInvoice;
@@ -60,19 +61,26 @@ final readonly class IngestInvoice implements InvoiceIntake
     private function prepare(SellerDevice $device, SubmittedInvoice $invoice): NewInvoice
     {
         $products = $this->catalog->find(array_map(fn (SubmittedItem $item): int => $item->productId, $invoice->items));
-        $areaId = $this->customers->areaIdOf($invoice->customerId);
 
         $violations = [...$this->termsOf($invoice)->violations(), ...array_filter([
             'device_number' => str_starts_with($invoice->deviceNumber, "{$device->invoicePrefix}-") ? null : 'invoicing.device_number',
-            'customer_id' => $areaId === null ? 'invoicing.customer' : null,
+            ...$this->customerViolations($invoice->customer),
             'items' => count($products) === count($invoice->items) ? null : 'invoicing.product',
         ])];
 
-        if ($violations !== [] || $areaId === null) {
+        if ($violations !== []) {
             throw new InvoiceRejected($violations);
         }
 
-        return new NewInvoice($invoice, $device, $areaId, $products, PaymentStatus::for($invoice->totalMinor, $invoice->paidMinor));
+        return new NewInvoice($invoice, $device, $products, PaymentStatus::for($invoice->totalMinor, $invoice->paidMinor));
+    }
+
+    /** @return array<string, string|null> */
+    private function customerViolations(int|NewCustomer $customer): array
+    {
+        return $customer instanceof NewCustomer
+            ? ['new_customer.area_id' => $this->customers->hasArea($customer->areaId) ? null : 'invoicing.area']
+            : ['customer_id' => $this->customers->find($customer) === null ? 'invoicing.customer' : null];
     }
 
     private function termsOf(SubmittedInvoice $invoice): InvoiceTerms
@@ -101,7 +109,11 @@ final readonly class IngestInvoice implements InvoiceIntake
             return $duplicate;
         }
 
-        $invoiceId = $this->invoices->add($new);
+        $customer = $invoice->customer instanceof NewCustomer
+            ? $this->customers->register($invoice->customer, $new->device->sellerId)
+            : $this->customers->find($invoice->customer);
+
+        $invoiceId = $this->invoices->add($new, $customer ?? throw new InvoiceRejected(['customer_id' => 'invoicing.customer']));
         $this->locations->record($invoiceId, $invoice->location);
         $missing = $this->stock->recordSale($custody, new Sale(
             $invoiceId,

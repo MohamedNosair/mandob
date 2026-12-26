@@ -18,4 +18,7 @@ interface StockLedger
      * @return array<int, int> quantity missing in thousandths, keyed by product id
      */
     public function recordSale(Custody $custody, Sale $sale): array;
+
+    /** The seller's latest custody that is not closed. */
+    public function currentCustody(int $sellerId): ?CustodyBalance;
 }

@@ -9,6 +9,7 @@ final readonly class IngestedInvoice
     /** @param list<string> $reviewReasons */
     public function __construct(
         public int $id,
+        public int $customerId,
         public string $invoiceNumber,
         public array $reviewReasons,
         public bool $isDuplicate = false,

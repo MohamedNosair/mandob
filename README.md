@@ -24,7 +24,7 @@ cd backend
 composer install
 cp -n .env.example .env      # then set DB_PASSWORD
 php84 artisan key:generate   # new .env only
-php84 artisan migrate
+php84 artisan migrate --seed   # demo company; prints the seller's login
 php84 artisan serve
 ```
 

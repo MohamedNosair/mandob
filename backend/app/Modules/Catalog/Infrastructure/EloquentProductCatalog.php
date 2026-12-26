@@ -21,4 +21,19 @@ final class EloquentProductCatalog implements ProductCatalog
             ])
             ->all();
     }
+
+    public function activeProducts(): array
+    {
+        return array_values(Product::query()
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->get(['id', 'sku', 'name', 'unit_price'])
+            ->map(fn (Product $product): array => [
+                'id' => $product->id,
+                'sku' => $product->sku,
+                'name' => $product->name,
+                'unit_price_minor' => Decimal::minor($product->unit_price),
+            ])
+            ->all());
+    }
 }

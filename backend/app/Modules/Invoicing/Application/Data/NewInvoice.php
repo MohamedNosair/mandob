@@ -15,7 +15,6 @@ final readonly class NewInvoice
     public function __construct(
         public SubmittedInvoice $submitted,
         public SellerDevice $device,
-        public int $areaId,
         public array $products,
         public PaymentStatus $paymentStatus,
     ) {}

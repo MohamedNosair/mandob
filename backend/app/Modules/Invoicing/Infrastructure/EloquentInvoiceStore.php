@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Invoicing\Infrastructure;
 
+use App\Modules\Customers\Application\Contracts\CustomerRef;
 use App\Modules\Invoicing\Application\Contracts\IngestedInvoice;
 use App\Modules\Invoicing\Application\Data\NewInvoice;
 use App\Modules\Invoicing\Application\Data\ReviewFlag;
@@ -22,7 +23,7 @@ final readonly class EloquentInvoiceStore implements InvoiceStore
         return $invoice === null ? null : $this->describe($invoice, isDuplicate: true);
     }
 
-    public function add(NewInvoice $invoice): int
+    public function add(NewInvoice $invoice, CustomerRef $customer): int
     {
         $submitted = $invoice->submitted;
 
@@ -31,8 +32,8 @@ final readonly class EloquentInvoiceStore implements InvoiceStore
             'device_number' => $submitted->deviceNumber,
             'seller_id' => $invoice->device->sellerId,
             'device_id' => $invoice->device->deviceId,
-            'customer_id' => $submitted->customerId,
-            'area_id' => $invoice->areaId,
+            'customer_id' => $customer->id,
+            'area_id' => $customer->areaId,
             'assignment_id' => $submitted->assignmentId,
             'business_date' => $submitted->businessDate,
             'payment_type' => $submitted->paymentType,
@@ -89,6 +90,6 @@ final readonly class EloquentInvoiceStore implements InvoiceStore
     {
         $reasons = $invoice->reviewFlags()->orderBy('id')->pluck('reason')->all();
 
-        return new IngestedInvoice($invoice->id, $invoice->invoice_number, array_values($reasons), $isDuplicate);
+        return new IngestedInvoice($invoice->id, $invoice->customer_id, $invoice->invoice_number, array_values($reasons), $isDuplicate);
     }
 }

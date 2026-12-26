@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * @property int $id
  * @property int $seller_id
+ * @property string $business_date
  * @property string $status
  */
 #[Fillable(['seller_id', 'business_date', 'assigned_by', 'assigned_at', 'notes'])]

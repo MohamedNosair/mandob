@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Stock\Infrastructure;
 
 use App\Modules\Stock\Application\Contracts\Custody;
+use App\Modules\Stock\Application\Contracts\CustodyBalance;
 use App\Modules\Stock\Application\Contracts\Sale;
 use App\Modules\Stock\Application\Contracts\StockLedger;
 use App\Modules\Stock\Domain\AssignmentStatus;
@@ -39,6 +40,34 @@ final class EloquentStockLedger implements StockLedger
         }
 
         return $missing;
+    }
+
+    public function currentCustody(int $sellerId): ?CustodyBalance
+    {
+        $assignment = StockAssignment::query()
+            ->where('seller_id', $sellerId)
+            ->where('status', '!=', AssignmentStatus::Closed->value)
+            ->orderByDesc('business_date')
+            ->first();
+
+        if ($assignment === null) {
+            return null;
+        }
+
+        $lines = StockMovement::query()
+            ->where('assignment_id', $assignment->id)
+            ->groupBy('product_id')
+            ->orderBy('product_id')
+            ->selectRaw('product_id, SUM(quantity) AS balance, SUM(CASE WHEN type = ? THEN quantity ELSE 0 END) AS assigned', [MovementType::Assign->value])
+            ->toBase()
+            ->get()
+            ->map(fn (object $line): array => [
+                'product_id' => (int) $line->product_id,
+                'assigned_milli' => Decimal::milli((string) $line->assigned),
+                'balance_milli' => Decimal::milli((string) $line->balance),
+            ]);
+
+        return new CustodyBalance($assignment->id, $assignment->business_date, array_values($lines->all()));
     }
 
     /** @return array<int, int> */

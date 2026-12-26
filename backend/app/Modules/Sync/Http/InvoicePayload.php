@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Sync\Http;
 
+use App\Modules\Customers\Application\Contracts\NewCustomer;
 use App\Modules\Geo\Application\Contracts\LocationFix;
 use App\Modules\Invoicing\Application\Contracts\SubmittedInstallment;
 use App\Modules\Invoicing\Application\Contracts\SubmittedInvoice;
@@ -24,7 +25,12 @@ final readonly class InvoicePayload
     private const array RULES = [
         'uuid' => ['required', 'uuid'],
         'device_number' => ['required', 'string', 'regex:/^D\d{2,}-\d{6}$/D'],
-        'customer_id' => ['required', 'integer', 'min:1'],
+        'customer_id' => ['required_without:new_customer', 'prohibits:new_customer', 'integer', 'min:1'],
+        'new_customer' => ['array'],
+        'new_customer.uuid' => ['required_with:new_customer', 'uuid'],
+        'new_customer.name' => ['required_with:new_customer', 'string', 'max:255'],
+        'new_customer.area_id' => ['required_with:new_customer', 'integer', 'min:1'],
+        'new_customer.phone' => ['nullable', 'string', 'max:30'],
         'assignment_id' => ['required', 'integer', 'min:1'],
         'business_date' => ['required', 'date_format:Y-m-d'],
         'issued_at' => ['required', 'date', 'after:2020-01-01', 'before:2038-01-01'],
@@ -69,7 +75,7 @@ final readonly class InvoicePayload
         return new SubmittedInvoice(
             uuid: strtolower($data['uuid']),
             deviceNumber: $data['device_number'],
-            customerId: (int) $data['customer_id'],
+            customer: isset($data['new_customer']) ? $this->toNewCustomer($data['new_customer']) : (int) $data['customer_id'],
             assignmentId: (int) $data['assignment_id'],
             businessDate: $data['business_date'],
             issuedAt: CarbonImmutable::parse($data['issued_at'])->utc(),
@@ -80,6 +86,12 @@ final readonly class InvoicePayload
             installments: array_map($this->toInstallment(...), $data['installments'] ?? []),
             location: $this->toLocation($data['location']),
         );
+    }
+
+    /** @param array<string, mixed> $customer */
+    private function toNewCustomer(array $customer): NewCustomer
+    {
+        return new NewCustomer(strtolower($customer['uuid']), $customer['name'], (int) $customer['area_id'], $customer['phone'] ?? null);
     }
 
     /** @param array<string, mixed> $item */

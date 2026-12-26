@@ -12,6 +12,7 @@ return [
     'device_number' => "Le numéro de facture n'appartient pas à ce téléphone.",
     'already_used' => 'Ce numéro de facture est déjà utilisé.',
     'customer' => 'Client introuvable.',
+    'area' => 'Zone introuvable.',
     'product' => 'Un produit est introuvable.',
     'assignment' => 'Dotation introuvable ou attribuée à un autre vendeur.',
 ];

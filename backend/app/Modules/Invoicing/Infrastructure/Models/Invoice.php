@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $uuid
  * @property string $invoice_number
  * @property int $seller_id
+ * @property int $customer_id
  */
 #[Fillable(['uuid', 'device_number', 'seller_id', 'device_id', 'customer_id', 'area_id', 'assignment_id', 'business_date', 'payment_type', 'total', 'issued_at', 'received_at'])]
 final class Invoice extends Model

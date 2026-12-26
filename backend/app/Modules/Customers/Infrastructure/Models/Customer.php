@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $phone
  * @property string|null $address
  * @property bool $is_active
+ * @property string|null $uuid
+ * @property bool $needs_review
  */
 #[Fillable(['area_id', 'name', 'phone', 'address'])]
 final class Customer extends Model
@@ -24,6 +26,6 @@ final class Customer extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'needs_review' => 'boolean'];
     }
 }

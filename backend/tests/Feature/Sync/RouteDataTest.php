@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Modules\Catalog\Infrastructure\Models\Product;
+use App\Modules\Stock\Infrastructure\Models\StockAssignment;
+use Tests\Support\SellerWorld;
+
+beforeEach(function (): void {
+    $this->world = new SellerWorld;
+    $this->fetch = fn (array $headers = []) => $this->withToken($this->world->token)->withHeaders($headers)->getJson('api/v1/route-data');
+});
+
+it("gives the seller the company's data and the custody left after synced sales", function (): void {
+    new SellerWorld;
+    $this->withToken($this->world->token)->postJson('api/v1/sync/invoices', ['invoices' => [$this->world->invoice()]]);
+
+    ($this->fetch)()->assertOk()->assertExactJson(['data' => [
+        'products' => [['id' => $this->world->product->id, 'sku' => 'P1', 'name' => 'منتج 1', 'unit_price_minor' => 1050]],
+        'customers' => [['id' => $this->world->customer->id, 'area_id' => $this->world->customer->area_id, 'name' => 'سوبر ماركت النور', 'phone' => null, 'address' => null]],
+        'areas' => [['id' => $this->world->customer->area_id, 'name' => 'المعادي']],
+        'custody' => [
+            'assignment_id' => $this->world->assignment->id, 'business_date' => '2026-12-26',
+            'lines' => [['product_id' => $this->world->product->id, 'assigned_milli' => 5000, 'balance_milli' => 3000]],
+        ],
+    ]]);
+});
+
+it('answers 304 until something changes', function (): void {
+    $etag = ($this->fetch)()->headers->get('ETag');
+
+    ($this->fetch)(['If-None-Match' => $etag])->assertStatus(304);
+
+    $this->world->inside(fn () => Product::query()->sole()->update(['unit_price' => '11.00']));
+    ($this->fetch)(['If-None-Match' => $etag])->assertOk()->assertJsonPath('data.products.0.unit_price_minor', 1100);
+});
+
+it('gives the latest custody that is not closed', function (): void {
+    $this->world->inside(fn () => StockAssignment::query()->create([
+        'seller_id' => $this->world->seller->id, 'business_date' => '2026-12-27', 'assigned_by' => $this->world->seller->id, 'assigned_at' => now(),
+    ])->forceFill(['status' => 'closed'])->save());
+
+    ($this->fetch)()->assertJsonPath('data.custody.assignment_id', $this->world->assignment->id);
+
+    $this->world->assignment->forceFill(['status' => 'closed'])->save();
+    ($this->fetch)()->assertJsonPath('data.custody', null);
+});
+
+it('gives nothing to a deactivated seller', function (): void {
+    $this->world->seller->forceFill(['is_active' => false])->save();
+
+    ($this->fetch)()->assertForbidden();
+});

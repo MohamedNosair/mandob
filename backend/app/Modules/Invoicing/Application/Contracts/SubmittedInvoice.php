@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Invoicing\Application\Contracts;
 
+use App\Modules\Customers\Application\Contracts\NewCustomer;
 use App\Modules\Geo\Application\Contracts\LocationFix;
 use DateTimeImmutable;
 
@@ -17,7 +18,7 @@ final readonly class SubmittedInvoice
     public function __construct(
         public string $uuid,
         public string $deviceNumber,
-        public int $customerId,
+        public int|NewCustomer $customer,
         public int $assignmentId,
         public string $businessDate,
         public DateTimeImmutable $issuedAt,
