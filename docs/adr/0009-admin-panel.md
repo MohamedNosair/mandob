@@ -14,4 +14,18 @@ Status: accepted, 2026-12-26
 - **A stopped product** disappears from phones, except from the phone of a seller who still holds it.
 - **Custody is handed over for today only,** one per seller. A phone works from its latest custody, so one entered early would replace the goods still being sold. "Today" follows `BUSINESS_TIMEZONE`, by default `Africa/Cairo`.
 
-**Known gaps.** A custody cannot be corrected or topped up yet: that waits for the decision on mid-day top-ups. Until reconciliation exists, goods left from an earlier day have to be counted into the new custody. The first admin of a real company is still created by hand.
+
+## Correcting and settling a custody
+
+**Decision (product owner).** An admin can change today's custody after handing it over. Each change keeps its time and its admin, and reaches the seller on the next sync.
+
+**How it works (engineering choices, open to change).**
+
+- A correction is a new `correction` movement; the handover itself is never rewritten. A quantity cannot go below what is already sold. If the phone sold more offline than the corrected custody holds, the invoice is still accepted and marked for review (ADR 0004).
+- A correction carries the quantities the admin was looking at. If they changed meanwhile it is refused, so two admins cannot overwrite each other.
+- **An earlier custody has to be settled before a new one is handed over.** Otherwise goods would be counted twice.
+- A settlement records what came back and the cash received, stores any shortage, and closes the custody in one step. It cannot be reopened. It carries the figures the admin was shown and is refused if a sync changed them.
+- **Cash is a running figure:** everything the seller ever took, minus what earlier settlements expected. An invoice that arrives after its day was settled is therefore asked for at the next settlement. A shortage stays on the settlement where it happened and is not asked for again.
+- The page shows when the seller's phone was last seen, because only synced sales are counted.
+
+**Known gaps.** The first admin of a real company is still created by hand.

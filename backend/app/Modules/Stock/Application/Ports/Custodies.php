@@ -4,13 +4,39 @@ declare(strict_types=1);
 
 namespace App\Modules\Stock\Application\Ports;
 
+use App\Modules\Stock\Application\Data\CustodyChange;
+use App\Modules\Stock\Application\Data\CustodyRecord;
 use App\Modules\Stock\Application\Data\NewCustody;
+use App\Modules\Stock\Application\Data\Settlement;
 
+/** Every write belongs in one transaction with the lock before it. */
 interface Custodies
 {
-    /** Writes the custody, its items and their ledger movements. Belongs in one transaction. */
     public function hand(NewCustody $custody): void;
 
-    /** @return list<array{id: int, seller_id: int, status: string, notes: string|null, lines: list<array{product_id: int, assigned_milli: int, balance_milli: int}>}> */
+    /** Unknown ids are a 404. */
+    public function get(int $custodyId): CustodyRecord;
+
+    /** Holds all custodies of the seller, so sales, corrections and settlements take turns. Must come first in the transaction. */
+    public function lock(int $custodyId): CustodyRecord;
+
+    /** @return list<CustodyRecord> */
     public function onDate(string $businessDate): array;
+
+    /** @return list<CustodyRecord> still to be settled, oldest first */
+    public function openBefore(string $businessDate): array;
+
+    public function hasOpenBefore(int $sellerId, string $businessDate): bool;
+
+    /** @param array<int, int> $deltasMilli signed, by product id */
+    public function correct(CustodyRecord $custody, array $deltasMilli, int $adminId): void;
+
+    /** @return list<CustodyChange> oldest first */
+    public function changes(int $custodyId): array;
+
+    /** @param array<int, int> $returnedMilli by product id, one for every line */
+    public function settle(CustodyRecord $custody, array $returnedMilli, Settlement $settlement): void;
+
+    /** What the seller was asked for in all earlier settlements. */
+    public function cashAlreadySettled(int $sellerId): int;
 }

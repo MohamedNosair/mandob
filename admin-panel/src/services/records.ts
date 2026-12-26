@@ -41,6 +41,9 @@ export interface CustodyLine {
   product_id: number
   product_name: string
   assigned_milli: number
+  sold_milli: number
+  returned_milli: number
+  short_milli: number
   balance_milli: number
 }
 
@@ -48,13 +51,25 @@ export interface Custody {
   id: number
   seller_id: number
   seller_name: string
-  status: 'open' | 'reconciling' | 'closed'
+  date: string
+  is_closed: boolean
   notes: string | null
+  settlement: { cash_expected_minor: number; cash_received_minor: number; notes: string | null } | null
   lines: CustodyLine[]
+}
+
+export interface CustodyDetails extends Custody {
+  today: string
+  /** Null once settled. */
+  cash_due_minor: number | null
+  seller_last_seen_at: string | null
+  changes: { product_name: string; delta_milli: number; admin_name: string; changed_at: string }[]
 }
 
 export interface CustodyDay {
   date: string
   today: string
   custodies: Custody[]
+  /** Of earlier days. */
+  unsettled: Custody[]
 }

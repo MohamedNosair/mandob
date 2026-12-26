@@ -45,6 +45,8 @@ return [
         'items' => 'المنتجات',
         'items.*.product_id' => 'المنتج',
         'items.*.quantity_milli' => 'الكمية',
+        'cash_received_minor' => 'الكاش المستلم',
+        'items.*.returned_milli' => 'الكمية المرتجعة',
         'notes' => 'الملاحظات',
     ],
 ];

@@ -8,6 +8,7 @@ use App\Shared\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use LogicException;
 
 /**
@@ -15,8 +16,10 @@ use LogicException;
  * @property int $product_id
  * @property string $type
  * @property string $quantity
+ * @property int|null $created_by
+ * @property Carbon $created_at
  */
-#[Fillable(['seller_id', 'product_id', 'assignment_id', 'invoice_id', 'type', 'quantity', 'occurred_at', 'created_at'])]
+#[Fillable(['seller_id', 'product_id', 'assignment_id', 'invoice_id', 'type', 'quantity', 'occurred_at', 'created_at', 'created_by'])]
 #[WithoutTimestamps]
 final class StockMovement extends Model
 {

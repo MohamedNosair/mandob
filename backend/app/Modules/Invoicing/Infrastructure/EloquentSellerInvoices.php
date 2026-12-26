@@ -29,6 +29,11 @@ final class EloquentSellerInvoices implements SellerInvoices
         return array_values($invoices->map($this->describe(...))->all());
     }
 
+    public function takenAtSale(int $sellerId): int
+    {
+        return Decimal::minor((string) Invoice::query()->where('seller_id', $sellerId)->sum('paid_at_sale'));
+    }
+
     /** @return array{uuid: string, device_number: string, customer_id: int, business_date: string, total_minor: int, paid_minor: int, installments: list<array{due_date: string, amount_minor: int}>} */
     private function describe(Invoice $invoice): array
     {

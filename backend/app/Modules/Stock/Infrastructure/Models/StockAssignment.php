@@ -14,6 +14,10 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $business_date
  * @property string $status
  * @property string|null $notes
+ * @property int|null $closed_by
+ * @property string|null $cash_expected
+ * @property string|null $cash_received
+ * @property string|null $settlement_notes
  */
 #[Fillable(['seller_id', 'business_date', 'assigned_by', 'assigned_at', 'notes'])]
 final class StockAssignment extends Model

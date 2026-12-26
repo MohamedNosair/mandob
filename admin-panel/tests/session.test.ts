@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { open, Refusal, serve, settle } from './support/server'
 
-const day = { data: { date: '2026-12-27', today: '2026-12-27', custodies: [] } }
+const day = { data: { date: '2026-12-27', today: '2026-12-27', custodies: [], unsettled: [] } }
 const home = { 'GET admin/custodies': day, 'GET admin/sellers': { data: [] } }
 
 async function logIn(wrapper: Awaited<ReturnType<typeof open>>['wrapper']) {

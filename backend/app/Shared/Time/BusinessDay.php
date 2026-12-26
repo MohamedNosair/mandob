@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Stock\Application;
+namespace App\Shared\Time;
 
 final class BusinessDay
 {
     /** Today where the company works, as YYYY-MM-DD. */
     public function today(): string
     {
-        return now(config('stock.timezone'))->toDateString();
+        return now(config('business.timezone'))->toDateString();
     }
 }

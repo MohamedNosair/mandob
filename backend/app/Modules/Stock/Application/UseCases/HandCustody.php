@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Stock\Application\UseCases;
 
-use App\Modules\Catalog\Application\Contracts\ProductCatalog;
 use App\Modules\Identity\Application\Contracts\SellerDirectory;
-use App\Modules\Stock\Application\BusinessDay;
 use App\Modules\Stock\Application\Data\NewCustody;
 use App\Modules\Stock\Application\Ports\Custodies;
+use App\Modules\Stock\Application\ProductCheck;
 use App\Shared\Exceptions\BusinessRuleException;
+use App\Shared\Time\BusinessDay;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -22,7 +22,7 @@ final readonly class HandCustody
 
     public function __construct(
         private SellerDirectory $sellers,
-        private ProductCatalog $catalog,
+        private ProductCheck $products,
         private Custodies $custodies,
         private BusinessDay $day,
     ) {}
@@ -34,25 +34,18 @@ final readonly class HandCustody
             throw BusinessRuleException::because('seller_id', 'stock.seller');
         }
 
-        $this->refuseUnavailableProducts(array_keys($quantitiesMilli));
+        $this->products->refuseUnavailable(array_keys($quantitiesMilli));
         $custody = new NewCustody($sellerId, $adminId, $this->day->today(), $quantitiesMilli, $notes);
+
+        // Otherwise the goods left from it would vanish from the phone without anyone counting them.
+        if ($this->custodies->hasOpenBefore($sellerId, $custody->businessDate)) {
+            throw BusinessRuleException::because('seller_id', 'stock.settle_first');
+        }
 
         BusinessRuleException::whenTaken(
             fn () => DB::transaction(fn () => $this->custodies->hand($custody), self::DEADLOCK_ATTEMPTS),
             'seller_id',
             'stock.already_handed',
         );
-    }
-
-    /** @param list<int> $productIds */
-    private function refuseUnavailableProducts(array $productIds): void
-    {
-        $products = $this->catalog->find($productIds);
-
-        foreach ($productIds as $id) {
-            if (! isset($products[$id]) || ! $products[$id]->isActive) {
-                throw BusinessRuleException::because('items', 'stock.product', ['name' => $products[$id]->name ?? '#'.$id]);
-            }
-        }
     }
 }

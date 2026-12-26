@@ -4,32 +4,49 @@ declare(strict_types=1);
 
 namespace App\Modules\Stock\Http\Controllers;
 
-use App\Modules\Stock\Application\BusinessDay;
+use App\Modules\Stock\Application\UseCases\CorrectCustody;
 use App\Modules\Stock\Application\UseCases\HandCustody;
 use App\Modules\Stock\Application\UseCases\ListCustodies;
+use App\Modules\Stock\Application\UseCases\SettleCustody;
+use App\Modules\Stock\Http\Requests\CorrectCustodyRequest;
 use App\Modules\Stock\Http\Requests\HandCustodyRequest;
 use App\Modules\Stock\Http\Requests\ListCustodiesRequest;
+use App\Modules\Stock\Http\Requests\SettleCustodyRequest;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 final readonly class CustodiesController
 {
-    public function __construct(private BusinessDay $day, private ListCustodies $list) {}
+    public function __construct(private ListCustodies $list) {}
 
     public function index(ListCustodiesRequest $request): JsonResponse
     {
-        return $this->on($request->validated('date') ?? $this->day->today());
+        return new JsonResponse(['data' => $this->list->day($request->validated('date'))]);
+    }
+
+    public function show(int $custody): JsonResponse
+    {
+        return new JsonResponse(['data' => $this->list->one($custody)]);
     }
 
     public function store(HandCustodyRequest $request, HandCustody $hand): JsonResponse
     {
         $hand->handle($request->user()->id, $request->integer('seller_id'), $request->quantitiesMilli(), $request->validated('notes'));
 
-        return $this->on($this->day->today())->setStatusCode(Response::HTTP_CREATED);
+        return new JsonResponse(['data' => $this->list->day(null)], Response::HTTP_CREATED);
     }
 
-    private function on(string $date): JsonResponse
+    public function correct(CorrectCustodyRequest $request, int $custody, CorrectCustody $correct): JsonResponse
     {
-        return new JsonResponse(['data' => ['date' => $date, 'today' => $this->day->today(), 'custodies' => $this->list->handle($date)]]);
+        $correct->handle($custody, $request->user()->id, $request->seenMilli(), $request->wantedMilli());
+
+        return $this->show($custody);
+    }
+
+    public function settle(SettleCustodyRequest $request, int $custody, SettleCustody $settle): JsonResponse
+    {
+        $settle->handle($custody, $request->user()->id, $request->count());
+
+        return $this->show($custody);
     }
 }

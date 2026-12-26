@@ -45,6 +45,8 @@ return [
         'items' => 'produits',
         'items.*.product_id' => 'produit',
         'items.*.quantity_milli' => 'quantité',
+        'cash_received_minor' => 'montant reçu',
+        'items.*.returned_milli' => 'quantité retournée',
         'notes' => 'notes',
     ],
 ];

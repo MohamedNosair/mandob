@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { open, product, Refusal, seller, serve, settle } from './support/server'
 
-const line = { product_id: 1, product_name: 'زيت', assigned_milli: 12500, balance_milli: 10000 }
-const custody = { id: 1, seller_id: 5, seller_name: 'سيد', status: 'open', notes: null, lines: [line] }
+const line = { product_id: 1, product_name: 'زيت', assigned_milli: 12500, sold_milli: 2500, returned_milli: 0, short_milli: 0, balance_milli: 10000 }
+const custody = { id: 1, seller_id: 5, seller_name: 'سيد', date: '2026-12-27', is_closed: false, notes: null, settlement: null, lines: [line] }
+const details = { ...custody, today: '2026-12-27', cash_due_minor: 15000, seller_last_seen_at: null, changes: [] }
 const other = { ...seller, id: 6, name: 'منى' }
 const stopped = { ...seller, id: 7, name: 'علي', is_active: false }
-const day = (date: string, custodies: unknown[]) => ({ data: { date, today: '2026-12-27', custodies } })
+const day = (date: string, custodies: unknown[], unsettled: unknown[] = []) => ({ data: { date, today: '2026-12-27', custodies, unsettled } })
 
 describe('custody', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -30,11 +31,18 @@ describe('custody', () => {
     expect(wrapper.findAll('main li')).toHaveLength(0)
   })
 
+  it('asks to settle an earlier custody before handing over a new one', async () => {
+    serve({ 'GET admin/custodies': day('2026-12-27', [], [{ ...custody, date: '2026-12-26' }]), 'GET admin/sellers': { data: [seller] } })
+    const { wrapper } = await open('/')
+
+    expect(wrapper.get('main li a').attributes('href')).toBe('/custody/1/settle')
+  })
+
   describe('handing over', () => {
     const answers = { 'GET admin/sellers': { data: [seller] }, 'GET admin/products': { data: [product, { ...product, id: 2, name: 'سكر' }, { ...product, id: 3, name: 'شاي', is_active: false }] } }
     async function type(quantities: string[], extra: Record<string, unknown> = {}) {
       const calls = serve({ ...answers, ...extra })
-      const { wrapper, router } = await open('/custody/5')
+      const { wrapper, router } = await open('/custody/new/5')
       const inputs = wrapper.findAll('main li input')
       for (const [index, text] of quantities.entries()) await inputs[index]?.setValue(text)
       const button = (label: string) => wrapper.findAll('button').filter((candidate) => candidate.text() === label).at(-1)
@@ -69,6 +77,71 @@ describe('custody', () => {
 
       expect(wrapper.get('dialog [role=alert]').text()).toBe('المندوب ده استلم عهدة النهارده.')
       expect(wrapper.get<HTMLInputElement>('main li input').element.value).toBe('3')
+    })
+  })
+
+  const press = async (wrapper: Awaited<ReturnType<typeof open>>['wrapper'], label: string) => {
+    await wrapper.findAll('button').filter((button) => button.text() === label).at(-1)?.trigger('click')
+    await settle()
+  }
+
+  it('sends only the corrected quantities, with what was seen before', async () => {
+    const calls = serve({
+      'GET admin/custodies/1': { data: details },
+      'GET admin/products': { data: [product, { ...product, id: 2, name: 'سكر' }, { ...product, id: 3, name: 'شاي' }] },
+      'PUT admin/custodies/1/items': { data: details },
+    })
+    const { wrapper, router } = await open('/custody/1/edit')
+    const inputs = wrapper.findAll<HTMLInputElement>('main li input')
+    expect(inputs.map(({ element }) => element.value)).toEqual(['12.5', '', ''])
+    expect(wrapper.text()).toContain('مفيش تعديلات')
+
+    await inputs[0]?.setValue('')
+    await inputs[1]?.setValue('4')
+    await press(wrapper, 'راجع العهدة')
+    await press(wrapper, 'احفظ التعديل')
+
+    expect(calls.find(({ method }) => method === 'PUT')?.body).toEqual({ items: [{ product_id: 1, was_milli: 12500, quantity_milli: 0 }, { product_id: 2, was_milli: 0, quantity_milli: 4000 }] })
+    expect(router.currentRoute.value.name).toBe('custodyDetails')
+  })
+
+  describe('settling', () => {
+    async function count(goods: string, cash: string, answer: unknown = { data: details }) {
+      const calls = serve({ 'GET admin/custodies/1': { data: details }, 'POST admin/custodies/1/settlement': answer })
+      const { wrapper } = await open('/custody/1/settle')
+      const [goodsInput, cashInput] = wrapper.findAll('main input')
+      await goodsInput?.setValue(goods)
+      await cashInput?.setValue(cash)
+      return { calls, wrapper }
+    }
+
+    it('shows the differences and sends the count with what was expected', async () => {
+      const { calls, wrapper } = await count('9', '149.5')
+      expect(wrapper.text()).toContain('ناقص 1')
+      expect(wrapper.text()).toContain('ناقص 0.50')
+
+      await press(wrapper, 'سوّي العهدة')
+      expect(wrapper.get('dialog').text()).toContain('ناقص 0.50')
+      await press(wrapper, 'سوّي العهدة')
+      expect(calls.find(({ method }) => method === 'POST')?.body).toEqual({
+        items: [{ product_id: 1, expected_milli: 10000, returned_milli: 9000 }], cash_expected_minor: 15000, cash_received_minor: 14950, notes: null,
+      })
+    })
+
+    it.each([['10', ''], ['', '150'], ['10', 'abc']])('waits for a full count (goods %j, cash %j)', async (goods, cash) => {
+      const { wrapper } = await count(goods, cash)
+
+      expect(wrapper.findAll('button').filter((button) => button.text() === 'سوّي العهدة').at(-1)?.attributes('disabled')).toBeDefined()
+    })
+
+    it('loads the new figures after the server refused the old ones', async () => {
+      const { calls, wrapper } = await count('10', '150', new Refusal(422, { custody: ['الأرقام اتغيّرت.'] }))
+      await press(wrapper, 'سوّي العهدة')
+      await press(wrapper, 'سوّي العهدة')
+      expect(wrapper.get('dialog [role=alert]').text()).toBe('الأرقام اتغيّرت.')
+
+      await press(wrapper, 'إلغاء')
+      expect(calls.filter(({ method }) => method === 'GET')).toHaveLength(2)
     })
   })
 })

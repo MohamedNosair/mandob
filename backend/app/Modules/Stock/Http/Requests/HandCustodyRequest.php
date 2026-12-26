@@ -8,10 +8,10 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class HandCustodyRequest extends FormRequest
 {
-    private const int MAX_ITEMS = 500;
+    public const int MAX_ITEMS = 500;
 
     /** 999,999 units: more than anyone carries, and it catches a slipped key. */
-    private const int MAX_QUANTITY_MILLI = 999_999_000;
+    public const int MAX_QUANTITY_MILLI = 999_999_000;
 
     /** @return array<string, list<string>> */
     public function rules(): array

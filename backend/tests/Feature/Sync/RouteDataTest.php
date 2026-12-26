@@ -48,11 +48,11 @@ it('answers 304 until something changes', function (): void {
 it('gives the latest custody that is not closed', function (): void {
     $this->world->inside(fn () => StockAssignment::query()->create([
         'seller_id' => $this->world->seller->id, 'business_date' => '2026-12-27', 'assigned_by' => $this->world->seller->id, 'assigned_at' => now(),
-    ])->forceFill(['status' => 'closed'])->save());
+    ])->forceFill(['status' => 'closed', 'closed_at' => now()])->save());
 
     ($this->fetch)()->assertJsonPath('data.custody.assignment_id', $this->world->assignment->id);
 
-    $this->world->assignment->forceFill(['status' => 'closed'])->save();
+    $this->world->assignment->forceFill(['status' => 'closed', 'closed_at' => now()])->save();
     ($this->fetch)()->assertJsonPath('data.custody', null);
 });
 

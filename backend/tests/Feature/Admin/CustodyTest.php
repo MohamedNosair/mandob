@@ -9,10 +9,12 @@ use Illuminate\Testing\TestResponse;
 use Tests\Support\AdminWorld;
 
 beforeEach(function (): void {
-    // SellerWorld already holds a custody of 2026-12-26.
     $this->travelTo('2026-12-27 09:00:00');
     $this->world = new AdminWorld;
     $this->company = $this->world->company;
+    // SellerWorld holds a custody of 2026-12-26 with 5 units.
+    $this->yesterday = $this->company->assignment;
+    $this->yesterday->forceFill(['status' => 'closed', 'closed_at' => now()])->save();
     $this->asAdmin = function (string $method, array $data = [], string $query = ''): TestResponse {
         $this->app['auth']->forgetGuards();
 
@@ -31,7 +33,9 @@ it("hands a seller today's goods, which the phone then downloads", function (): 
         ->assertJsonPath('data.date', '2026-12-27')
         ->assertJsonPath('data.custodies.0.seller_name', $this->company->seller->name)
         ->assertJsonPath('data.custodies.0.notes', 'كرتونة مفتوحة')
-        ->assertJsonPath('data.custodies.0.lines', [['product_id' => $this->company->product->id, 'assigned_milli' => 12500, 'balance_milli' => 12500, 'product_name' => 'منتج 1']]);
+        ->assertJsonPath('data.custodies.0.lines.0.product_name', 'منتج 1')
+        ->assertJsonPath('data.custodies.0.lines.0.assigned_milli', 12500)
+        ->assertJsonPath('data.custodies.0.lines.0.balance_milli', 12500);
 
     $this->assertDatabaseHas('stock_assignments', ['business_date' => '2026-12-27', 'assigned_by' => $this->world->admin->id, 'status' => 'open']);
     $this->app['auth']->forgetGuards();
@@ -54,6 +58,13 @@ it('gives a seller one custody a day and writes nothing the second time', functi
     expect(($this->rows)())->toBe($before);
 });
 
+it('wants an earlier custody settled first, so its goods are counted', function (): void {
+    $this->yesterday->forceFill(['status' => 'open', 'closed_at' => null])->save();
+
+    ($this->asAdmin)('GET')->assertJsonPath('data.unsettled.0.id', $this->yesterday->id);
+    ($this->asAdmin)('POST', ($this->custody)())->assertUnprocessable()->assertJsonPath('errors.seller_id.0', __('stock.settle_first'));
+});
+
 it('keeps nothing when writing it fails halfway', function (): void {
     $before = ($this->rows)();
     StockAssignmentItem::created(fn () => throw new RuntimeException('disk full'));
@@ -63,11 +74,13 @@ it('keeps nothing when writing it fails halfway', function (): void {
 });
 
 it('shows what is left after synced sales, on any day', function (): void {
+    $this->yesterday->forceFill(['status' => 'open', 'closed_at' => null])->save();
     $this->withToken($this->company->token)->postJson('api/v1/sync/invoices', ['invoices' => [$this->company->invoice()]])->assertOk();
 
     ($this->asAdmin)('GET', query: '?date=2026-12-26')->assertOk()
         ->assertJsonPath('data.today', '2026-12-27')
         ->assertJsonPath('data.custodies.0.lines.0.assigned_milli', 5000)
+        ->assertJsonPath('data.custodies.0.lines.0.sold_milli', 2000)
         ->assertJsonPath('data.custodies.0.lines.0.balance_milli', 3000);
     ($this->asAdmin)('GET')->assertJsonPath('data.custodies', []);
 });

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
 /** Never changed after it is stored: a correction is a new record. */
-#[Fillable(['uuid', 'invoice_id', 'seller_id', 'device_id', 'amount', 'excess_amount', 'business_date', 'collected_at', 'received_at'])]
+#[Fillable(['uuid', 'invoice_id', 'collected_by', 'device_id', 'amount', 'excess_amount', 'business_date', 'collected_at', 'received_at'])]
 final class Payment extends Model
 {
     use BelongsToTenant;

@@ -8,6 +8,7 @@ use App\Modules\Stock\Application\Contracts\Custody;
 use App\Modules\Stock\Application\Contracts\CustodyBalance;
 use App\Modules\Stock\Application\Contracts\Sale;
 use App\Modules\Stock\Application\Contracts\StockLedger;
+use App\Modules\Stock\Application\Data\CustodyLine;
 use App\Modules\Stock\Domain\AssignmentStatus;
 use App\Modules\Stock\Domain\MovementType;
 use App\Modules\Stock\Infrastructure\Models\StockAssignment;
@@ -56,7 +57,11 @@ final readonly class EloquentStockLedger implements StockLedger
             return null;
         }
 
-        return new CustodyBalance($assignment->id, $assignment->business_date, $this->lines->of([$assignment->id])[$assignment->id]);
+        return new CustodyBalance($assignment->id, $assignment->business_date, array_map(fn (CustodyLine $line): array => [
+            'product_id' => $line->productId,
+            'assigned_milli' => $line->assignedMilli,
+            'balance_milli' => $line->balanceMilli,
+        ], array_values($this->lines->of([$assignment->id])[$assignment->id])));
     }
 
     /** @return array<int, int> */

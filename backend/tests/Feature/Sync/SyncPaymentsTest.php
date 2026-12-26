@@ -35,7 +35,7 @@ it('records a payment and lowers what the customer owes', function (): void {
     ($this->sync)($payment)->assertOk()->assertExactJson(['data' => [['uuid' => $payment['uuid'], 'status' => 'created']]]);
 
     $this->assertDatabaseHas('invoices', ['uuid' => $this->invoice['uuid'], 'paid_amount' => '11.00', 'balance_due' => '10.00', 'payment_status' => 'partial']);
-    $this->assertDatabaseHas('payments', ['uuid' => $payment['uuid'], 'seller_id' => $this->world->seller->id, 'amount' => '10.00', 'excess_amount' => '0.00']);
+    $this->assertDatabaseHas('payments', ['uuid' => $payment['uuid'], 'collected_by' => $this->world->seller->id, 'amount' => '10.00', 'excess_amount' => '0.00']);
 
     ($this->sync)(($this->payment)(1000));
     $this->assertDatabaseHas('invoices', ['uuid' => $this->invoice['uuid'], 'balance_due' => '0.00', 'payment_status' => 'paid']);
