@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 final readonly class EloquentCustodies implements Custodies
 {
+    private const int PER_PAGE = 30;
+
     public function __construct(private CustodyLines $lines) {}
 
     public function hand(NewCustody $custody): void
@@ -58,6 +60,16 @@ final readonly class EloquentCustodies implements Custodies
     public function openBefore(string $businessDate): array
     {
         return $this->describe(array_values($this->open()->where('business_date', '<', $businessDate)->orderBy('business_date')->orderBy('id')->get()->all()));
+    }
+
+    public function ofSeller(int $sellerId, int $page): array
+    {
+        $found = StockAssignment::query()->where('seller_id', $sellerId)->orderByDesc('business_date')->orderByDesc('id')->paginate(self::PER_PAGE, page: $page);
+
+        return [
+            'custodies' => $this->describe(array_values($found->items())),
+            'meta' => ['current_page' => $found->currentPage(), 'last_page' => $found->lastPage(), 'total' => $found->total()],
+        ];
     }
 
     public function hasOpenBefore(int $sellerId, string $businessDate): bool

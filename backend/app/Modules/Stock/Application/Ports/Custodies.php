@@ -26,6 +26,9 @@ interface Custodies
     /** @return list<CustodyRecord> still to be settled, oldest first */
     public function openBefore(string $businessDate): array;
 
+    /** @return array{custodies: list<CustodyRecord>, meta: array{current_page: int, last_page: int, total: int}} newest first */
+    public function ofSeller(int $sellerId, int $page): array;
+
     public function hasOpenBefore(int $sellerId, string $businessDate): bool;
 
     /** @param array<int, int> $deltasMilli signed, by product id */

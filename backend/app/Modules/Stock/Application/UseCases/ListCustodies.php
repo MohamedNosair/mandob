@@ -12,6 +12,7 @@ use App\Modules\Stock\Application\Data\CustodyRecord;
 use App\Modules\Stock\Application\Ports\Custodies;
 use App\Modules\Stock\Application\SellerCash;
 use App\Shared\Time\BusinessDay;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /** Custodies as the admin reads them, with names. */
 final readonly class ListCustodies
@@ -35,6 +36,15 @@ final readonly class ListCustodies
             'custodies' => $this->describe($this->custodies->onDate($date ?? $today)),
             'unsettled' => $this->describe($this->custodies->openBefore($today)),
         ];
+    }
+
+    /** @return array<string, mixed> */
+    public function ofSeller(int $sellerId, int $page): array
+    {
+        $name = $this->sellers->names([$sellerId])[$sellerId] ?? throw new ModelNotFoundException;
+        $found = $this->custodies->ofSeller($sellerId, $page);
+
+        return ['data' => $this->describe($found['custodies']), 'meta' => $found['meta'], 'seller_name' => $name];
     }
 
     /** @return array<string, mixed> */

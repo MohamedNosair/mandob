@@ -38,6 +38,18 @@ describe('custody', () => {
     expect(wrapper.get('main li a').attributes('href')).toBe('/custody/1/settle')
   })
 
+  it("lists a seller's custodies and names what was short", async () => {
+    const closed = (id: number, received: number, short: number) => ({ ...custody, id, is_closed: true, settlement: { cash_expected_minor: 5000, cash_received_minor: received, notes: null }, lines: [{ ...line, short_milli: short }] })
+    serve({ 'GET admin/sellers/5/custodies?page=1': { data: [custody, closed(2, 4000, 500), closed(3, 5000, 0)], meta: { current_page: 1, last_page: 1, total: 3 }, seller_name: 'سيد' } })
+    const { wrapper } = await open('/sellers/5/custodies')
+
+    expect(wrapper.get('h1').text()).toBe('عهدات سيد')
+    const rows = wrapper.findAll('main li').map((row) => row.text())
+    expect(rows[0]).toContain('لسه ما اتسوّتش')
+    expect(rows[1]).toMatch(/عجز في الكاش 10.00.*عجز في منتج واحد/)
+    expect(rows[2]).toContain('من غير عجز')
+  })
+
   describe('handing over', () => {
     const answers = { 'GET admin/sellers': { data: [seller] }, 'GET admin/products': { data: [product, { ...product, id: 2, name: 'سكر' }, { ...product, id: 3, name: 'شاي', is_active: false }] } }
     async function type(quantities: string[], extra: Record<string, unknown> = {}) {

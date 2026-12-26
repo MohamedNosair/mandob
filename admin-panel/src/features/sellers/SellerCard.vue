@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
 import type { Phone, Seller } from '@/services/records'
 import { formatDateTime } from '@/shared/format'
 
@@ -31,6 +32,7 @@ const emit = defineEmits<{ edit: []; reset: []; toggle: []; move: []; revoke: [p
     <div class="-mx-2 mt-1 flex flex-wrap gap-x-3">
       <button type="button" class="text-action" @click="emit('edit')">{{ $t('sellers.edit') }}</button>
       <button v-if="seller.is_active" type="button" class="text-action" @click="emit('reset')">{{ $t('sellers.reset') }}</button>
+      <RouterLink :to="{ name: 'sellerCustodies', params: { id: seller.id } }" class="text-action">{{ $t('custody.history') }}</RouterLink>
       <button type="button" class="text-action" @click="emit('move')">{{ $t('sellers.move') }}</button>
       <button type="button" class="text-action" :class="{ 'text-danger': seller.is_active }" @click="emit('toggle')">{{ seller.is_active ? $t('sellers.stop') : $t('sellers.start') }}</button>
     </div>

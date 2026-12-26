@@ -12,3 +12,5 @@ Route::controller(CustodiesController::class)->prefix('custodies')->whereNumber(
     Route::put('{custody}/items', 'correct')->name('admin.custodies.correct');
     Route::post('{custody}/settlement', 'settle')->name('admin.custodies.settle');
 });
+
+Route::get('sellers/{seller}/custodies', [CustodiesController::class, 'ofSeller'])->whereNumber('seller')->name('admin.sellers.custodies');

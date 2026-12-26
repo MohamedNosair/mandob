@@ -40,6 +40,7 @@ const fr: typeof ar = {
     logOut: 'Se déconnecter', logOutQuestion: 'Se déconnecter ?', logOutHint: 'Vous ne pourrez pas vous reconnecter sans internet.',
     logOutUnsent: "Des éléments ne sont pas encore envoyés. Ils resteront sur le téléphone jusqu'à votre prochaine connexion.", stay: 'Rester',
   },
+  stock: { title: 'Ma marchandise', of: 'Dotation du {date}', product: 'Produit', assigned: 'Reçu', sold: 'Vendu', left: 'Reste' },
   collections: {
     title: 'Encaissements', collect: 'Encaisser', empty: 'Aucun montant à encaisser.', total: 'Reste dû par les clients',
     dueCount: '{n} échéance | {n} échéance | {n} échéances', search: 'Client ou n° de facture', noMatch: 'Aucun résultat.',

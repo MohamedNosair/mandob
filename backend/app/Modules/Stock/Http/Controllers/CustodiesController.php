@@ -11,6 +11,7 @@ use App\Modules\Stock\Application\UseCases\SettleCustody;
 use App\Modules\Stock\Http\Requests\CorrectCustodyRequest;
 use App\Modules\Stock\Http\Requests\HandCustodyRequest;
 use App\Modules\Stock\Http\Requests\ListCustodiesRequest;
+use App\Modules\Stock\Http\Requests\PageRequest;
 use App\Modules\Stock\Http\Requests\SettleCustodyRequest;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,6 +23,11 @@ final readonly class CustodiesController
     public function index(ListCustodiesRequest $request): JsonResponse
     {
         return new JsonResponse(['data' => $this->list->day($request->validated('date'))]);
+    }
+
+    public function ofSeller(PageRequest $request, int $seller): JsonResponse
+    {
+        return new JsonResponse($this->list->ofSeller($seller, $request->integer('page', 1)));
     }
 
     public function show(int $custody): JsonResponse

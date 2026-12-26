@@ -50,6 +50,11 @@ const cashShort = computed(() => (custody.value?.settlement ? custody.value.sett
         <RouterLink v-if="custody.date === custody.today" :to="{ name: 'correctCustody', params: { id } }" class="btn btn-plain flex-1">{{ $t('custody.correct') }}</RouterLink>
       </div>
 
+      <div class="-mx-2 mt-3 flex flex-wrap gap-x-3">
+        <RouterLink :to="{ name: 'invoices', query: { seller_id: custody.seller_id, from: custody.date, to: custody.date } }" class="text-action">{{ $t('custody.dayInvoices') }}</RouterLink>
+        <RouterLink :to="{ name: 'sellerCustodies', params: { id: custody.seller_id } }" class="text-action">{{ $t('custody.history') }}</RouterLink>
+      </div>
+
       <template v-if="custody.changes.length">
         <h2 class="mb-2 mt-8 font-semibold">{{ $t('custody.changes') }}</h2>
         <ol class="divide-y divide-line overflow-hidden rounded-2xl bg-paper">

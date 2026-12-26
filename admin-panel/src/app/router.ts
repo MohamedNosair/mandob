@@ -24,6 +24,7 @@ const routes: RouteRecordRaw[] = [
   { path: '/custody/:id(\\d+)', name: 'custodyDetails', component: () => import('@/features/custody/CustodyDetailsPage.vue'), props: numericId },
   { path: '/custody/:id(\\d+)/edit', name: 'correctCustody', component: () => import('@/features/custody/CorrectCustodyPage.vue'), props: numericId },
   { path: '/custody/:id(\\d+)/settle', name: 'settleCustody', component: () => import('@/features/custody/SettleCustodyPage.vue'), props: numericId },
+  { path: '/sellers/:id(\\d+)/custodies', name: 'sellerCustodies', component: () => import('@/features/custody/SellerCustodiesPage.vue'), props: numericId },
   { path: '/invoices/:uuid', name: 'invoiceDetails', component: () => import('@/features/invoices/InvoiceDetailsPage.vue'), props: true },
   { path: '/more', name: 'more', component: () => import('./MorePage.vue') },
   { path: '/account', name: 'account', component: () => import('@/features/account/AccountPage.vue') },

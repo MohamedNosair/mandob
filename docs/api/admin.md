@@ -28,6 +28,7 @@ An account with the second step on also needs `code`, from the authenticator app
 | `GET custodies?date=YYYY-MM-DD` | Today by default |
 | `POST custodies` | `seller_id`, `notes`, `items: [{ product_id, quantity_milli }]` |
 | `GET custodies/{id}` | |
+| `GET sellers/{id}/custodies?page=` | All custodies of a seller, newest first, 30 a page, with `meta` and `seller_name` |
 | `PUT custodies/{id}/items` | `items: [{ product_id, was_milli, quantity_milli }]`, changed products only. Today's open custody only |
 | `POST custodies/{id}/settlement` | `items: [{ product_id, expected_milli, returned_milli }]` for every product, `cash_expected_minor`, `cash_received_minor`, `notes` |
 

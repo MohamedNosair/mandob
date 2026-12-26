@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Catalog\Infrastructure\Models\Product;
+use App\Modules\Stock\Infrastructure\Models\StockAssignment;
 use App\Modules\Stock\Infrastructure\Models\StockMovement;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -133,4 +134,23 @@ describe('settling', function (): void {
 
         ($this->asAdmin)('GET')->assertJsonPath('data.cash_due_minor', 2100);
     });
+});
+
+it('lists all custodies of a seller, newest first, and of this company only', function (): void {
+    $earlier = $this->company->inside(fn () => StockAssignment::query()->create([
+        'seller_id' => $this->company->seller->id, 'business_date' => '2026-12-20', 'assigned_by' => $this->world->admin->id, 'assigned_at' => now(),
+    ])->id);
+    ($this->settle)(5000, 4000, 0, 0)->assertOk();
+    $list = function (int $seller): TestResponse {
+        $this->app['auth']->forgetGuards();
+
+        return $this->withToken($this->world->token)->getJson("api/v1/admin/sellers/{$seller}/custodies");
+    };
+
+    $list($this->company->seller->id)->assertOk()
+        ->assertJsonPath('data.*.id', [$this->custody, $earlier])
+        ->assertJsonPath('data.0.lines.0.short_milli', 1000)
+        ->assertJsonPath('meta', ['current_page' => 1, 'last_page' => 1, 'total' => 2])
+        ->assertJsonPath('seller_name', $this->company->seller->name);
+    $list(new AdminWorld()->company->seller->id)->assertNotFound();
 });

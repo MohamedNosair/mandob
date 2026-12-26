@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { giveStock, makeSale } from '../support/factories'
 import { MandoobDatabase } from '@/db/database'
 import { createInvoice, nextDeviceNumber, NotEnoughStock } from '@/features/invoices/createInvoice'
+import { dayStock } from '@/features/stock/dayStock'
 
 describe('creating an invoice on the phone', () => {
   let db: MandoobDatabase
@@ -20,6 +21,15 @@ describe('creating an invoice on the phone', () => {
     expect(await db.invoices.get(invoice.uuid)).toMatchObject({ total_minor: 2100, paid_minor: 2100, payment_status: 'paid', assignment_id: 1, sync_status: 'pending', location: { status: 'timeout' } })
     expect((await db.invoice_photos.where('[invoice_uuid+type]').between([invoice.uuid, ''], [invoice.uuid, '\uffff']).toArray()).map((photo) => photo.type).sort()).toEqual(['paper_invoice', 'place'])
     expect(await available()).toBe(3000)
+  })
+
+  it("counts an unsent sale in the day's stock", async () => {
+    await db.products.put({ id: 10, sku: 'P1', name: 'زيت', unit_price_minor: 1050 })
+    await createInvoice(db, makeSale())
+
+    expect(await dayStock(db)).toEqual({ business_date: '2026-12-26', lines: [{ product_id: 10, product_name: 'زيت', assigned_milli: 5000, sold_milli: 2000, left_milli: 3000 }] })
+    await db.stock.clear()
+    expect(await dayStock(db)).toBeNull()
   })
 
   it('gives the number that was shown to be written on the paper', async () => {

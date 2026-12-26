@@ -13,6 +13,7 @@ const routes: RouteRecordRaw[] = [
   ...tabRoutes,
   { path: '/collections', name: 'collections', component: () => import('@/features/collections/CollectionsPage.vue') },
   { path: '/collections/:uuid', name: 'collect', component: () => import('@/features/collections/CollectPage.vue'), props: true, meta: { isFullScreen: true } },
+  { path: '/stock', name: 'stock', component: () => import('@/features/stock/StockPage.vue') },
   { path: '/account', name: 'account', component: () => import('@/features/account/AccountPage.vue') },
   { path: '/login', name: 'login', component: () => import('@/features/auth/LoginPage.vue') },
   { path: '/:pathMatch(.*)*', redirect: { name: 'home' } },

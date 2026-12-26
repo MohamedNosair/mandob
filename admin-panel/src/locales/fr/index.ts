@@ -43,6 +43,7 @@ const fr: typeof ar = {
     notes: 'Notes (facultatif)', chosen: 'Aucun produit choisi | {n} produit | {n} produits',
     review: 'Vérifier', confirm: 'Remettre la dotation', confirmHint: "Vérifiez bien les quantités. Le vendeur la recevra à la prochaine synchronisation.",
     settled: 'Clôturée', details: 'Détails', manage: 'Modifier ou clôturer', unsettled: 'Dotation du {date} non clôturée', returned: 'Rendu', short: 'Écart',
+    history: 'Toutes ses dotations', historyOf: 'Dotations de {name}', noHistory: 'Aucune dotation reçue pour le moment.', notSettled: 'Non clôturée', noShortage: 'Sans écart', goodsShort: 'Aucun produit manquant | {n} produit avec manque | {n} produits avec manque', dayInvoices: 'Factures de ce jour',
     changes: 'Modifications', correct: 'Modifier les quantités', correctFor: 'Modifier la dotation de {name}', correctHint: "Saisissez la quantité totale correcte, pas seulement l'ajout.",
     changed: 'Aucune modification | {n} modification | {n} modifications', correctConfirm: "La modification sera enregistrée à votre nom avec l'heure. Le vendeur la recevra à la prochaine synchronisation.", saveChanges: 'Enregistrer', fromTo: 'de {from} à {to}',
     settle: 'Clôturer', settleFor: 'Clôture de la dotation de {name}', syncFirst: "Demandez d'abord au vendeur de synchroniser, pour compter toutes ses factures.", neverSeen: "Connecté sur aucun téléphone pour l'instant.",

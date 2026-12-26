@@ -68,6 +68,12 @@ const dueCount = useLiveQuery(async () => {
       <AppIcon name="back" class="text-muted ltr:-scale-x-100" />
     </RouterLink>
 
+    <RouterLink :to="{ name: 'stock' }" class="flex min-h-14 items-center gap-3 rounded-2xl bg-paper px-5 text-lg font-semibold active:bg-canvas">
+      <AppIcon name="stock" class="text-pine" />
+      <span class="flex-1">{{ $t('stock.title') }}</span>
+      <AppIcon name="back" class="text-muted ltr:-scale-x-100" />
+    </RouterLink>
+
     <SyncPanel />
 
     <p role="status" class="flex items-center justify-center gap-2 text-center text-sm font-semibold" :class="isOfflineReady ? 'text-ok' : 'text-wait'">
