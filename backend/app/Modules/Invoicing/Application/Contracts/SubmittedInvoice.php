@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Invoicing\Application\Contracts;
+
+use App\Modules\Geo\Application\Contracts\LocationFix;
+use DateTimeImmutable;
+
+/** An invoice as the device saved it. Its shape is already validated; its rules are not. */
+final readonly class SubmittedInvoice
+{
+    /**
+     * @param  non-empty-list<SubmittedItem>  $items
+     * @param  list<SubmittedInstallment>  $installments
+     */
+    public function __construct(
+        public string $uuid,
+        public string $deviceNumber,
+        public int $customerId,
+        public int $assignmentId,
+        public string $businessDate,
+        public DateTimeImmutable $issuedAt,
+        public string $paymentType,
+        public int $totalMinor,
+        public int $paidMinor,
+        public array $items,
+        public array $installments,
+        public LocationFix $location,
+    ) {}
+}

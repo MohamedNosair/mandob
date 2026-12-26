@@ -1,0 +1,112 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Sync\Http;
+
+use App\Modules\Geo\Application\Contracts\LocationFix;
+use App\Modules\Invoicing\Application\Contracts\SubmittedInstallment;
+use App\Modules\Invoicing\Application\Contracts\SubmittedInvoice;
+use App\Modules\Invoicing\Application\Contracts\SubmittedItem;
+use App\Modules\Sync\Application\Data\SyncEntry;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+
+/** Checks the shape of one invoice in a batch and turns it into typed data. */
+final readonly class InvoicePayload
+{
+    /** Keeps every amount inside DECIMAL(12, 2) and DECIMAL(12, 3). */
+    private const string AMOUNT = 'max:999999999999';
+
+    private const string QUANTITY = 'max:999999999999';
+
+    private const array RULES = [
+        'uuid' => ['required', 'uuid'],
+        'device_number' => ['required', 'string', 'regex:/^D\d{2,}-\d{6}$/D'],
+        'customer_id' => ['required', 'integer', 'min:1'],
+        'assignment_id' => ['required', 'integer', 'min:1'],
+        'business_date' => ['required', 'date_format:Y-m-d'],
+        'issued_at' => ['required', 'date', 'after:2020-01-01', 'before:2038-01-01'],
+        'payment_type' => ['required', 'in:cash,installments,deferred'],
+        'total_minor' => ['required', 'integer', 'min:0', self::AMOUNT],
+        'paid_minor' => ['required', 'integer', 'min:0', self::AMOUNT],
+        'items' => ['required', 'array', 'list', 'max:200'],
+        'items.*.product_id' => ['required', 'integer', 'distinct', 'min:1'],
+        'items.*.quantity_milli' => ['required', 'integer', 'min:1', self::QUANTITY],
+        'items.*.unit_price_minor' => ['required', 'integer', 'min:0', self::AMOUNT],
+        'items.*.line_total_minor' => ['required', 'integer', 'min:0', self::AMOUNT],
+        'installments' => ['array', 'list', 'max:60'],
+        'installments.*.uuid' => ['required', 'uuid', 'distinct'],
+        'installments.*.sequence' => ['required', 'integer', 'distinct', 'min:1', 'max:60'],
+        'installments.*.due_date' => ['required', 'date_format:Y-m-d'],
+        'installments.*.amount_minor' => ['required', 'integer', 'min:1', self::AMOUNT],
+        'location' => ['required', 'array'],
+        'location.status' => ['required', 'in:captured,low_accuracy,unavailable,permission_denied,timeout'],
+        'location.latitude' => ['required_if:location.status,captured,low_accuracy', 'numeric', 'between:-90,90'],
+        'location.longitude' => ['required_if:location.status,captured,low_accuracy', 'numeric', 'between:-180,180'],
+        'location.accuracy_m' => ['required_if:location.status,captured,low_accuracy', 'numeric', 'between:0,99999999'],
+        'location.captured_at' => ['required_if:location.status,captured,low_accuracy', 'date', 'after:2020-01-01', 'before:2038-01-01'],
+    ];
+
+    /** @param array<string, mixed> $payload */
+    public function __construct(private array $payload) {}
+
+    public function toEntry(): SyncEntry
+    {
+        $uuid = $this->payload['uuid'] ?? null;
+        $uuid = is_string($uuid) && Str::isUuid($uuid) ? $uuid : null;
+        $validator = Validator::make($this->payload, self::RULES);
+
+        return $validator->fails()
+            ? new SyncEntry($uuid, null, $validator->errors()->toArray())
+            : new SyncEntry($uuid, $this->toInvoice($validator->validated()));
+    }
+
+    /** @param array<string, mixed> $data */
+    private function toInvoice(array $data): SubmittedInvoice
+    {
+        return new SubmittedInvoice(
+            uuid: strtolower($data['uuid']),
+            deviceNumber: $data['device_number'],
+            customerId: (int) $data['customer_id'],
+            assignmentId: (int) $data['assignment_id'],
+            businessDate: $data['business_date'],
+            issuedAt: CarbonImmutable::parse($data['issued_at'])->utc(),
+            paymentType: $data['payment_type'],
+            totalMinor: (int) $data['total_minor'],
+            paidMinor: (int) $data['paid_minor'],
+            items: array_map($this->toItem(...), $data['items']),
+            installments: array_map($this->toInstallment(...), $data['installments'] ?? []),
+            location: $this->toLocation($data['location']),
+        );
+    }
+
+    /** @param array<string, mixed> $item */
+    private function toItem(array $item): SubmittedItem
+    {
+        return new SubmittedItem((int) $item['product_id'], (int) $item['quantity_milli'], (int) $item['unit_price_minor'], (int) $item['line_total_minor']);
+    }
+
+    /** @param array<string, mixed> $installment */
+    private function toInstallment(array $installment): SubmittedInstallment
+    {
+        return new SubmittedInstallment($installment['uuid'], (int) $installment['sequence'], $installment['due_date'], (int) $installment['amount_minor']);
+    }
+
+    /** @param array<string, mixed> $location */
+    private function toLocation(array $location): LocationFix
+    {
+        if (! isset($location['latitude'], $location['longitude'], $location['accuracy_m'], $location['captured_at'])) {
+            return new LocationFix($location['status']);
+        }
+
+        return new LocationFix(
+            $location['status'],
+            (float) $location['latitude'],
+            (float) $location['longitude'],
+            (float) $location['accuracy_m'],
+            CarbonImmutable::parse($location['captured_at'])->utc(),
+        );
+    }
+}

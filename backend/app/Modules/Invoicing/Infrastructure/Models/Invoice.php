@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Invoicing\Infrastructure\Models;
+
+use App\Shared\Tenancy\BelongsToTenant;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * @property int $id
+ * @property string $uuid
+ * @property string $invoice_number
+ * @property int $seller_id
+ */
+#[Fillable(['uuid', 'device_number', 'seller_id', 'device_id', 'customer_id', 'area_id', 'assignment_id', 'business_date', 'payment_type', 'total', 'issued_at', 'received_at'])]
+final class Invoice extends Model
+{
+    use BelongsToTenant;
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['issued_at' => 'datetime', 'received_at' => 'datetime'];
+    }
+
+    /** @return HasMany<InvoiceItem, $this> */
+    public function items(): HasMany
+    {
+        return $this->hasMany(InvoiceItem::class);
+    }
+
+    /** @return HasMany<InvoiceInstallment, $this> */
+    public function installments(): HasMany
+    {
+        return $this->hasMany(InvoiceInstallment::class);
+    }
+
+    /** @return HasMany<InvoiceReviewFlag, $this> */
+    public function reviewFlags(): HasMany
+    {
+        return $this->hasMany(InvoiceReviewFlag::class);
+    }
+}

@@ -17,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->api(prepend: [SetLocale::class]);
         $middleware->group('api.private', ['auth:sanctum', ResolveTenant::class, EnsureUserIsActive::class]);
 
+        $middleware->group('api.sync', ['auth:sanctum', ResolveTenant::class]);
+
         // Route model binding queries tenant-owned models, so the tenant must be known before it runs.
         $middleware->appendToPriorityList(AuthenticatesRequests::class, ResolveTenant::class);
 

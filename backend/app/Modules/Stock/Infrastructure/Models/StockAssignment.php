@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Stock\Infrastructure\Models;
+
+use App\Shared\Tenancy\BelongsToTenant;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * @property int $id
+ * @property int $seller_id
+ * @property string $status
+ */
+#[Fillable(['seller_id', 'business_date', 'assigned_by', 'assigned_at', 'notes'])]
+final class StockAssignment extends Model
+{
+    use BelongsToTenant;
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['assigned_at' => 'datetime', 'closed_at' => 'datetime'];
+    }
+}

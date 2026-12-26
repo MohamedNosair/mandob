@@ -4,6 +4,17 @@ declare(strict_types=1);
 
 namespace App\Modules\Invoicing;
 
+use App\Modules\Invoicing\Application\Contracts\InvoiceIntake;
+use App\Modules\Invoicing\Application\Ports\InvoiceStore;
+use App\Modules\Invoicing\Application\UseCases\IngestInvoice;
+use App\Modules\Invoicing\Infrastructure\EloquentInvoiceStore;
 use App\Shared\Providers\ModuleServiceProvider;
 
-final class InvoicingServiceProvider extends ModuleServiceProvider {}
+final class InvoicingServiceProvider extends ModuleServiceProvider
+{
+    /** @var array<class-string, class-string> */
+    public array $bindings = [
+        InvoiceIntake::class => IngestInvoice::class,
+        InvoiceStore::class => EloquentInvoiceStore::class,
+    ];
+}

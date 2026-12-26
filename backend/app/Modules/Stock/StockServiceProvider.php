@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Stock;
 
+use App\Modules\Stock\Application\Contracts\StockLedger;
+use App\Modules\Stock\Infrastructure\EloquentStockLedger;
 use App\Shared\Providers\ModuleServiceProvider;
 
-final class StockServiceProvider extends ModuleServiceProvider {}
+final class StockServiceProvider extends ModuleServiceProvider
+{
+    /** @var array<class-string, class-string> */
+    public array $bindings = [StockLedger::class => EloquentStockLedger::class];
+}

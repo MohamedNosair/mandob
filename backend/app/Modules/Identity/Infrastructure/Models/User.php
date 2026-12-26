@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Support\Carbon;
 use Laravel\Sanctum\HasApiTokens;
 
 /**
@@ -23,6 +24,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string $password
  * @property UserRole $role
  * @property bool $is_active
+ * @property Carbon|null $deactivated_at
  */
 #[Fillable(['name', 'phone', 'password'])]
 #[Hidden(['password'])]
@@ -49,6 +51,7 @@ final class User extends Authenticatable implements TenantMember
             'tenant_id' => 'integer',
             'role' => UserRole::class,
             'is_active' => 'boolean',
+            'deactivated_at' => 'datetime',
             'password' => 'hashed',
         ];
     }

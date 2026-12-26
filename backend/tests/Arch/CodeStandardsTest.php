@@ -10,4 +10,6 @@ arch('env() is read in config files only')->expect('env')->not->toBeUsedIn('App'
 
 arch('input is validated in form requests')
     ->expect(['validator', 'Illuminate\Support\Facades\Validator'])
-    ->not->toBeUsedIn('App\Modules');
+    ->not->toBeUsedIn('App\Modules')
+    // Each invoice of a batch is validated on its own, which a form request cannot do.
+    ->ignoring('App\Modules\Sync\Http\InvoicePayload');

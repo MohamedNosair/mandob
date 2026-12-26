@@ -13,6 +13,7 @@ use ReflectionClass;
  *
  * Http/routes.php is private by default (token, tenant, active user). A module that
  * needs an unauthenticated endpoint has to say so by putting it in Http/routes.public.php.
+ * Http/routes.sync.php stays open to a deactivated seller, who may still hold unsent sales (ADR 0004).
  */
 abstract class ModuleServiceProvider extends ServiceProvider
 {
@@ -27,6 +28,7 @@ abstract class ModuleServiceProvider extends ServiceProvider
         }
 
         $this->registerRoutes('Http/routes.php', ['api', 'api.private']);
+        $this->registerRoutes('Http/routes.sync.php', ['api', 'api.sync']);
         $this->registerRoutes('Http/routes.public.php', ['api']);
     }
 

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Laravel\Sanctum\PersonalAccessToken as SanctumToken;
 
+/** @property int|null $device_id */
 final class PersonalAccessToken extends SanctumToken
 {
     /**

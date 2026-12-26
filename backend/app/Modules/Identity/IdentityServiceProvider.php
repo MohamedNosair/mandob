@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity;
 
+use App\Modules\Identity\Application\Contracts\CurrentSellerDevice;
 use App\Modules\Identity\Application\Ports\Accounts;
 use App\Modules\Identity\Application\Ports\Devices;
 use App\Modules\Identity\Domain\PhoneNumber;
 use App\Modules\Identity\Infrastructure\Accounts\EloquentAccounts;
 use App\Modules\Identity\Infrastructure\Devices\EloquentDevices;
+use App\Modules\Identity\Infrastructure\Devices\TokenSellerDevice;
 use App\Modules\Identity\Infrastructure\Models\PersonalAccessToken;
 use App\Shared\Providers\ModuleServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -20,6 +22,7 @@ final class IdentityServiceProvider extends ModuleServiceProvider
 {
     /** @var array<class-string, class-string> */
     public array $bindings = [
+        CurrentSellerDevice::class => TokenSellerDevice::class,
         Accounts::class => EloquentAccounts::class,
         Devices::class => EloquentDevices::class,
     ];
