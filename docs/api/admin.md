@@ -30,3 +30,23 @@ Money is in minor units (`*_minor`), quantities in thousandths (`*_milli`).
 The list and `POST custodies` answer `{ date, today, custodies, unsettled }`; `unsettled` holds open custodies of earlier days. A custody is
 `{ id, seller_id, seller_name, date, is_closed, notes, settlement, lines: [{ product_id, product_name, assigned_milli, sold_milli, returned_milli, short_milli, balance_milli }] }`, where `settlement` is `null` or `{ cash_expected_minor, cash_received_minor, notes }`.
 A single custody adds `today`, `cash_due_minor` (`null` once settled), `seller_last_seen_at` and `changes: [{ product_name, delta_milli, admin_name, changed_at }]`. Synced sales only are counted.
+
+## Invoices, collections and debts
+
+| Endpoint | Query or body |
+|---|---|
+| `GET invoices` | `from`, `to`, `seller_id` (who sold), `area_id`, `customer_id`, `search` (number, customer name or phone), `status` (`open`, `paid`), `needs_review`, `page` |
+| `GET invoices/{uuid}` | |
+| `PUT invoices/{uuid}/review` | `reasons`: the review reasons the admin saw |
+| `POST invoices/{uuid}/payments` | `uuid` (made by the client, safe to repeat), `amount_minor` |
+| `GET debts` | `seller_id` (who collects), `search`, `only_overdue`, `page` |
+| `GET map` | The same filters as `GET invoices` |
+| `GET sellers/{id}/open-invoices` | What a move would take: `{ count, balance_minor, last_seen_at }` |
+| `POST invoice-transfers` | `from_seller_id`, `to_seller_id`. Answers `{ moved }` |
+
+Lists have 50 a page, newest or most overdue first, with `meta` and `totals`. Totals cover every page: by payment type for invoices, and `{ balance_minor, overdue_minor, due_today_minor }` for debts.
+
+An invoice in a list has `uuid`, `invoice_number`, `device_number`, `customer_id`, `customer_name`, `seller_name`, `area_name`, `business_date`, `payment_type`, `payment_status`, `total_minor`, `balance_minor`, `review_reasons` (open ones only), `missing_photos` and `location_status`.
+A single one adds `collector_name`, `issued_at`, `received_at`, `paid_at_sale_minor`, `items`, `installments` (with `remaining_minor`), `payments`, `flags`, `transfers`, `location` and `photos`, whose `url` works for 10 minutes.
+
+The map answers `{ points, without_location, is_cut }`: the latest 500 matching invoices, each with `latitude` and `longitude`.

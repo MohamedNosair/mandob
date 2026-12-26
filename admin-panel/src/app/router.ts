@@ -4,11 +4,17 @@ import { useSessionStore } from '@/features/auth/sessionStore'
 /** The navigation follows this order. */
 export const sectionRoutes = [
   { path: '/', name: 'custody', component: () => import('@/features/custody/CustodyPage.vue') },
+  { path: '/invoices', name: 'invoices', component: () => import('@/features/invoices/InvoicesPage.vue') },
+  { path: '/debts', name: 'debts', component: () => import('@/features/debts/DebtsPage.vue') },
+  { path: '/map', name: 'map', component: () => import('@/features/map/MapPage.vue') },
   { path: '/sellers', name: 'sellers', component: () => import('@/features/sellers/SellersPage.vue') },
   { path: '/products', name: 'products', component: () => import('@/features/products/ProductsPage.vue') },
   { path: '/customers', name: 'customers', component: () => import('@/features/customers/CustomersPage.vue') },
   { path: '/areas', name: 'areas', component: () => import('@/features/customers/AreasPage.vue') },
 ] as const satisfies RouteRecordRaw[]
+
+/** A phone's bar has room for these and "more". */
+export const COMPACT_SECTIONS = 4
 
 const numericId = ({ params }: RouteLocationNormalized) => ({ id: Number(params.id) })
 
@@ -18,6 +24,8 @@ const routes: RouteRecordRaw[] = [
   { path: '/custody/:id(\\d+)', name: 'custodyDetails', component: () => import('@/features/custody/CustodyDetailsPage.vue'), props: numericId },
   { path: '/custody/:id(\\d+)/edit', name: 'correctCustody', component: () => import('@/features/custody/CorrectCustodyPage.vue'), props: numericId },
   { path: '/custody/:id(\\d+)/settle', name: 'settleCustody', component: () => import('@/features/custody/SettleCustodyPage.vue'), props: numericId },
+  { path: '/invoices/:uuid', name: 'invoiceDetails', component: () => import('@/features/invoices/InvoiceDetailsPage.vue'), props: true },
+  { path: '/more', name: 'more', component: () => import('./MorePage.vue') },
   { path: '/account', name: 'account', component: () => import('@/features/account/AccountPage.vue') },
   { path: '/login', name: 'login', component: () => import('@/features/auth/LoginPage.vue') },
   { path: '/:pathMatch(.*)*', redirect: { name: 'custody' } },

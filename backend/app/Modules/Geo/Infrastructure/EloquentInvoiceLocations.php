@@ -27,4 +27,17 @@ final class EloquentInvoiceLocations implements InvoiceLocations
 
         InvoiceLocation::query()->create($location);
     }
+
+    public function of(array $invoiceIds): array
+    {
+        return InvoiceLocation::query()->whereIn('invoice_id', $invoiceIds)->get()
+            ->mapWithKeys(fn (InvoiceLocation $location): array => [$location->invoice_id => new LocationFix(
+                $location->status,
+                $location->latitude,
+                $location->longitude,
+                $location->accuracy_m,
+                $location->captured_at?->toDateTimeImmutable(),
+            )])
+            ->all();
+    }
 }

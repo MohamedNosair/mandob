@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
+import MoveInvoicesForm from './MoveInvoicesForm.vue'
 import ResetPasswordForm from './ResetPasswordForm.vue'
 import SellerCard from './SellerCard.vue'
 import SellerForm from './SellerForm.vue'
@@ -25,6 +26,7 @@ const { data: sellers, errorKey, isLoading, reload } = useLoad(() => apiGet<Sell
 /** Null while adding a new one. */
 const edited = ref<Seller | null>()
 const reset = ref<Seller>()
+const moved = ref<Seller>()
 const question = shallowRef<Question>()
 
 function askToToggle({ id, name, is_active }: Seller) {
@@ -51,6 +53,7 @@ function askToRevoke({ id, invoice_prefix }: Phone) {
 function closeAll() {
   edited.value = undefined
   reset.value = undefined
+  moved.value = undefined
   question.value = undefined
 }
 
@@ -73,12 +76,14 @@ function onSaved() {
         :seller="seller"
         @edit="edited = seller"
         @reset="reset = seller"
+        @move="moved = seller"
         @toggle="askToToggle(seller)"
         @revoke="askToRevoke"
       />
     </div>
     <SellerForm v-if="edited !== undefined" :seller="edited" @close="closeAll" @saved="onSaved" />
     <ResetPasswordForm v-if="reset" :seller="reset" @close="closeAll" @saved="onSaved" />
+    <MoveInvoicesForm v-if="moved" :seller="moved" :sellers="sellers ?? []" @close="closeAll" @saved="onSaved" />
     <ConfirmDialog v-if="question" v-bind="question" @close="closeAll" @done="onSaved" />
   </section>
 </template>

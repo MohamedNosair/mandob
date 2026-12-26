@@ -43,6 +43,18 @@ final class EloquentCustomerDirectory implements CustomerDirectory
         return Customer::query()->whereKey($customerIds)->pluck('name', 'id')->all();
     }
 
+    public function contacts(array $customerIds): array
+    {
+        return Customer::query()->whereKey($customerIds)->get(['id', 'name', 'phone', 'area_id'])
+            ->mapWithKeys(fn (Customer $customer): array => [$customer->id => ['name' => $customer->name, 'phone' => $customer->phone, 'area_id' => $customer->area_id]])
+            ->all();
+    }
+
+    public function matching(string $text): array
+    {
+        return array_values(Customer::query()->whereAny(['name', 'phone'], 'like', '%'.addcslashes($text, '%_\\').'%')->pluck('id')->all());
+    }
+
     public function activeCustomers(): array
     {
         return array_values(Customer::query()

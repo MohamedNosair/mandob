@@ -2,7 +2,7 @@ import type ar from '../ar'
 
 const fr: typeof ar = {
   language: { switchTo: 'التبديل إلى العربية' },
-  nav: { label: 'Navigation principale', custody: 'Dotation', sellers: 'Vendeurs', products: 'Produits', customers: 'Clients', areas: 'Zones' },
+  nav: { label: 'Navigation principale', custody: 'Dotation', invoices: 'Factures', debts: 'Dettes', map: 'Carte', more: 'Plus', account: 'Mon compte', sellers: 'Vendeurs', products: 'Produits', customers: 'Clients', areas: 'Zones' },
   common: {
     save: 'Enregistrer', saving: 'Enregistrement…', cancel: 'Annuler', close: 'Fermer', retry: 'Réessayer', loading: 'Chargement…', noMatch: 'Aucun résultat. Essayez un autre mot.',
     pages: 'Pages', previous: 'Précédent', next: 'Suivant', pageOf: 'Page {page} sur {count}',
@@ -41,6 +41,33 @@ const fr: typeof ar = {
     cashDue: 'Espèces à remettre', cashExpected: 'Espèces attendues', cashReceived: 'Espèces reçues', cashShort: 'Manque en caisse', cashOver: 'Excédent en caisse',
     settleConfirm: 'La dotation sera fermée et retirée du téléphone du vendeur. Cette action est définitive.',
   },
+  invoices: {
+    title: 'Factures', search: 'Nom du client ou numéro de facture', filter: 'Filtrer', onMap: 'Sur la carte', empty: 'Aucune facture. Elles apparaîtront à la prochaine synchronisation des vendeurs.', noMatch: 'Aucune facture pour ces choix.',
+    from: 'Du', to: 'Au', seller: 'Vendeur', allSellers: 'Tous les vendeurs', payment: 'Paiement', any: 'Tous', open: 'À encaisser', ofCustomer: 'Factures de', allCustomers: 'Tous les clients',
+    totals: 'Total', count: 'Aucune facture | {n} facture | {n} factures', leftToCollect: 'Reste à encaisser',
+    types: { cash: 'Comptant', installments: 'Échelonné', deferred: 'Plus tard' }, statuses: { paid: 'Payée', partial: 'Partielle', unpaid: 'Impayée' },
+    needsReview: 'À vérifier', missingPhotos: 'Photos manquantes', noLocation: 'Sans position', weakLocation: 'Position imprécise',
+    items: 'Produits', total: 'Total', paidAtSale: 'Payé à la vente', left: 'Reste à payer', leftOf: 'Reste {amount}', installments: 'Échéances', payments: 'Encaissements',
+    collect: 'Encaisser', collectFrom: 'Encaisser auprès de {name}', amount: 'Montant reçu', wholeAmount: 'Tout le montant', collectHint: "L'encaissement est enregistré à votre nom et non à la charge du vendeur, qui le verra à la prochaine synchronisation.",
+    photos: { paper_invoice: 'Facture papier', place: 'Lieu' }, photoNotReceived: 'Pas encore reçue',
+    locations: { captured: 'Position précise à {metres} m.', low_accuracy: "Position imprécise, jusqu'à {metres} m d'écart.", unavailable: "Le téléphone n'a pas trouvé la position.", permission_denied: "Le vendeur n'a pas autorisé la position.", timeout: 'Le téléphone a mis trop de temps à trouver la position.' },
+    paperNumber: 'Numéro sur papier', officialNumber: 'Numéro officiel', type: 'Mode de paiement', soldBy: 'Vendeur', collector: "Responsable de l'encaissement", issuedAt: 'Vendue le', receivedAt: 'Reçue le',
+    moved: 'Transférée de {from} à {to} par {admin}, {time}',
+    markReviewed: 'Marquer comme vérifiée', reviewedBy: '(vérifié par {name}, {time})',
+    reasons: {
+      different_price: 'Vendue à un prix différent du prix actuel.', exceeds_stock: 'Vendu plus que la dotation.', issued_after_deactivation: 'Établie après la désactivation du compte.',
+      arrived_after_custody_closed: 'Arrivée après la clôture de la dotation.', device_clock_ahead: "L'horloge du téléphone était en avance.", overpaid: 'Le client a payé plus que sa dette.',
+    },
+    soldAt: '{name} : vendu {sold}, prix {price}', soldBeyond: '{name} : {quantity} de plus que la dotation', excess: '{amount} en trop',
+  },
+  debts: {
+    title: 'Dettes des clients', search: 'Nom ou téléphone du client', empty: 'Aucun client ne doit rien.', balance: 'Total dû', overdue: 'En retard', dueToday: "À payer aujourd'hui",
+    onlyOverdue: 'Seulement en retard', overdueSince: '{amount} en retard depuis le {date}', dueTodayAmount: "{amount} à payer aujourd'hui",
+  },
+  map: {
+    title: 'Carte des factures', hint: 'Touchez un point pour voir la facture et ses photos.', asList: 'Voir en liste', empty: 'Aucune facture localisée pour ces choix.', isCut: 'Seules les 500 dernières factures sont affichées. Réduisez la période pour voir les autres.',
+    withoutLocation: 'Toutes les factures ont une position | {n} facture sans position | {n} factures sans position', samePlace: 'Aucune facture ici | {n} facture ici | {n} factures au même endroit', openInvoice: 'Ouvrir la facture',
+  },
   sellers: {
     title: 'Vendeurs', add: 'Ajouter un vendeur', edit: 'Modifier', empty: 'Aucun vendeur. Ajoutez le premier.', gone: 'Ce vendeur est introuvable ou désactivé.',
     name: 'Nom', phone: 'Numéro de téléphone', phoneHint: "Il sert à se connecter à l'application.", password: 'Mot de passe', passwordHint: 'Au moins 6 caractères. Communiquez-le vous-même au vendeur.',
@@ -50,6 +77,9 @@ const fr: typeof ar = {
     startTitle: 'Réactiver {name} ?', startHint: 'Ce compte pourra se connecter et travailler comme avant.',
     reset: 'Changer le mot de passe', resetTitle: 'Nouveau mot de passe pour {name}', resetHint: 'Tous ses téléphones seront déconnectés. Il faudra se reconnecter avec internet et le nouveau mot de passe. Le travail non envoyé reste sur le téléphone.', newPassword: 'Nouveau mot de passe',
     revoke: 'Révoquer', revokeTitle: 'Révoquer le téléphone {device} ?', revokeHint: "À faire si le téléphone est perdu ou volé. Les factures et encaissements non envoyés seront perdus, et c'est définitif.",
+    move: 'Transférer ses factures', moveTitle: 'Transférer les factures de {name}', moveTo: 'Nouveau responsable', chooseSeller: 'Choisir un vendeur', nothingToMove: "Ce vendeur n'a aucune facture à encaisser.",
+    moveSyncFirst: "Si son téléphone est encore disponible, faites-le d'abord synchroniser pour recevoir l'argent déjà encaissé.",
+    moveHint: "Les factures arrivent chez le nouveau vendeur à la prochaine synchronisation et disparaissent chez l'ancien. Les ventes restent au nom du vendeur d'origine.",
   },
   products: {
     title: 'Produits et prix', add: 'Ajouter un produit', search: 'Nom ou code du produit', empty: 'Aucun produit. Ajoutez le premier.',

@@ -11,7 +11,10 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * @property int $product_id
+ * @property string $product_name
  * @property string $quantity
+ * @property string $unit_price
+ * @property string $line_total
  */
 #[Fillable(['product_id', 'product_name', 'quantity', 'unit_price', 'line_total'])]
 #[WithoutTimestamps]

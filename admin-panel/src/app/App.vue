@@ -33,6 +33,6 @@ watch(
     <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
       <RouterView />
     </main>
-    <AppNavigation class="sticky bottom-0 z-10 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden" />
+    <AppNavigation is-compact class="sticky bottom-0 z-10 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden" />
   </div>
 </template>

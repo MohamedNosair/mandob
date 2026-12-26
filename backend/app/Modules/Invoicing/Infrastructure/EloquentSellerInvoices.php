@@ -20,7 +20,7 @@ final class EloquentSellerInvoices implements SellerInvoices
     public function unpaid(int $sellerId): array
     {
         $invoices = Invoice::query()
-            ->where('seller_id', $sellerId)
+            ->where('collector_id', $sellerId)
             ->where('balance_due', '>', 0)
             ->with(['installments' => fn (Relation $query) => $query->orderBy('sequence')])
             ->orderBy('business_date')->orderBy('id')

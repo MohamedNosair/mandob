@@ -3,7 +3,7 @@ import type { Phone, Seller } from '@/services/records'
 import { formatDateTime } from '@/shared/format'
 
 defineProps<{ seller: Seller }>()
-const emit = defineEmits<{ edit: []; reset: []; toggle: []; revoke: [phone: Phone] }>()
+const emit = defineEmits<{ edit: []; reset: []; toggle: []; move: []; revoke: [phone: Phone] }>()
 </script>
 
 <template>
@@ -31,6 +31,7 @@ const emit = defineEmits<{ edit: []; reset: []; toggle: []; revoke: [phone: Phon
     <div class="-mx-2 mt-1 flex flex-wrap gap-x-3">
       <button type="button" class="text-action" @click="emit('edit')">{{ $t('sellers.edit') }}</button>
       <button v-if="seller.is_active" type="button" class="text-action" @click="emit('reset')">{{ $t('sellers.reset') }}</button>
+      <button type="button" class="text-action" @click="emit('move')">{{ $t('sellers.move') }}</button>
       <button type="button" class="text-action" :class="{ 'text-danger': seller.is_active }" @click="emit('toggle')">{{ seller.is_active ? $t('sellers.stop') : $t('sellers.start') }}</button>
     </div>
   </article>

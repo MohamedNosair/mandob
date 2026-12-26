@@ -1,0 +1,11 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Modules\Invoicing\Http\Controllers\InvoiceTransfersController;
+use App\Modules\Invoicing\Http\Controllers\ReviewInvoiceController;
+use Illuminate\Support\Facades\Route;
+
+Route::put('invoices/{invoice}/review', ReviewInvoiceController::class)->name('admin.invoices.review');
+Route::get('sellers/{seller}/open-invoices', [InvoiceTransfersController::class, 'preview'])->whereNumber('seller')->name('admin.invoice-transfers.preview');
+Route::post('invoice-transfers', [InvoiceTransfersController::class, 'store'])->name('admin.invoice-transfers.store');

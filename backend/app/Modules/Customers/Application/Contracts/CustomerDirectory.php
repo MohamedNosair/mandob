@@ -22,6 +22,17 @@ interface CustomerDirectory
      */
     public function names(array $customerIds): array;
 
+    /**
+     * Inactive customers too.
+     *
+     * @param  list<int>  $customerIds
+     * @return array<int, array{name: string, phone: string|null, area_id: int}> by id
+     */
+    public function contacts(array $customerIds): array;
+
+    /** @return list<int> customers whose name or phone contains the text, inactive ones too */
+    public function matching(string $text): array;
+
     /** @return list<array{id: int, area_id: int, name: string, phone: string|null, address: string|null}> */
     public function activeCustomers(): array;
 

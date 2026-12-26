@@ -7,6 +7,7 @@ return [
     'disk' => env('MEDIA_DISK', 's3'),
 
     'upload_url_minutes' => 10,
+    'view_url_minutes' => 10,
 
     // The phone compresses to about 0.4 MB. This only stops a broken or hostile client.
     'max_photo_bytes' => 5 * 1024 * 1024,

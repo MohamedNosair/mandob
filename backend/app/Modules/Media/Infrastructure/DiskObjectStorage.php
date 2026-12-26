@@ -24,6 +24,11 @@ final class DiskObjectStorage implements ObjectStorage
         return new UploadTicket($signed['url'], ['Content-Type' => $mime]);
     }
 
+    public function viewUrl(string $disk, string $key): string
+    {
+        return Storage::disk($disk)->temporaryUrl($key, now()->addMinutes((int) config('media.view_url_minutes')));
+    }
+
     public function read(string $disk, string $key, int $maxBytes): ?string
     {
         $storage = Storage::disk($disk);

@@ -7,6 +7,7 @@ import type { Area, Customer } from '@/services/records'
 import AppIcon from '@/shared/components/AppIcon.vue'
 import LoadState from '@/shared/components/LoadState.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
+import PageTurner from '@/shared/components/PageTurner.vue'
 import { useLoad } from '@/shared/composables/useLoad'
 
 const { filters, data, errorKey, isLoading, reload, goTo } = useCustomers()
@@ -53,11 +54,7 @@ function onSaved() {
           </button>
         </li>
       </ul>
-      <nav v-if="data.meta.last_page > 1" :aria-label="$t('common.pages')" class="mt-4 flex items-center justify-between gap-3">
-        <button type="button" class="btn btn-plain" :disabled="isLoading || data.meta.current_page === 1" @click="goTo(data.meta.current_page - 1)">{{ $t('common.previous') }}</button>
-        <span class="text-muted">{{ $t('common.pageOf', { page: data.meta.current_page, count: data.meta.last_page }) }}</span>
-        <button type="button" class="btn btn-plain" :disabled="isLoading || data.meta.current_page === data.meta.last_page" @click="goTo(data.meta.current_page + 1)">{{ $t('common.next') }}</button>
-      </nav>
+      <PageTurner :meta="data.meta" :is-loading="isLoading" @go="goTo" />
     </template>
     <CustomerForm v-if="edited !== undefined" :customer="edited" :areas="areas ?? []" @close="edited = undefined" @saved="onSaved" />
   </section>

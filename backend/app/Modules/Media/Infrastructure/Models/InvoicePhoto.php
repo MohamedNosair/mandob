@@ -12,6 +12,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
+ * @property PhotoType $type
  * @property string $storage_disk
  * @property string $object_key
  * @property string $mime
@@ -19,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property int $width
  * @property int $height
  * @property string $sha256
+ * @property Carbon $captured_at
  * @property Carbon|null $uploaded_at
  */
 #[Fillable(['uuid', 'invoice_id', 'type', 'storage_disk', 'object_key', 'mime', 'size_bytes', 'width', 'height', 'sha256', 'captured_at'])]

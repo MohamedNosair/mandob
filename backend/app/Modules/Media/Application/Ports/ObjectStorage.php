@@ -13,6 +13,9 @@ interface ObjectStorage
 
     public function uploadTicket(string $key, string $mime): UploadTicket;
 
+    /** A link for a browser that stops working after a few minutes. */
+    public function viewUrl(string $disk, string $key): string;
+
     /** Null when there is no such file, or when it is larger than the limit. */
     public function read(string $disk, string $key, int $maxBytes): ?string;
 }

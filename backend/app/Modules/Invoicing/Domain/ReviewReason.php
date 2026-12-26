@@ -12,4 +12,5 @@ enum ReviewReason: string
     case IssuedAfterDeactivation = 'issued_after_deactivation';
     case ArrivedAfterCustodyClosed = 'arrived_after_custody_closed';
     case DeviceClockAhead = 'device_clock_ahead';
+    case Overpaid = 'overpaid';
 }

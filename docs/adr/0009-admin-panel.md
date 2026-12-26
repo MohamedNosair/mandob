@@ -2,7 +2,7 @@
 
 Status: accepted, 2026-12-26
 
-**Decision (product owner).** The panel is a separate web app on the same API. The first slice runs one working day: sellers, products and prices, customers and areas, daily custody. Invoices, reconciliation and the map follow.
+**Decision (product owner).** The panel is a separate web app on the same API. The first slice runs one working day: sellers, products and prices, customers and areas, daily custody. Invoices, debts, reconciliation and the map followed on the same day.
 
 **How it works (engineering choices, open to change).**
 
@@ -28,4 +28,17 @@ Status: accepted, 2026-12-26
 - **Cash is a running figure:** everything the seller ever took, minus what earlier settlements expected. An invoice that arrives after its day was settled is therefore asked for at the next settlement. A shortage stays on the settlement where it happened and is not asked for again.
 - The page shows when the seller's phone was last seen, because only synced sales are counted.
 
-**Known gaps.** The first admin of a real company is still created by hand.
+## Invoices, debts and the map
+
+**How it works (engineering choices, open to change).**
+
+- The read side lives in the `Reporting` module. It joins what the other modules answer through their contracts, so none of them has to know the others.
+- **Debts** follow the oldest-first rule of ADR 0008. An invoice to be paid "later" has no due date, so it counts in the balance and never as overdue.
+- **Reviewing** an invoice stores who and when. The panel sends the reasons that were on screen, so one that arrives meanwhile stays open.
+- **Photos** are shown through links that expire after 10 minutes. A photo that has not arrived is shown as missing.
+- **The map** shows the latest 500 matching invoices and says when there are more. Sales within about 11 metres share a marker.
+- **Leaflet** is a new dependency, because browsers have no map of their own. The background comes from OpenStreetMap's public server, which learns the admin's IP address and which area is on screen, but no names or invoices. That server is for light use only and promises nothing. For heavier use set `VITE_MAP_TILES_URL` to a paid or own server at build time.
+
+**Database.** Connections use `READ COMMITTED`. MySQL's default keeps reading an old snapshot after waiting for a lock, which let simultaneous corrections of one custody all pass.
+
+**Known gaps.** A wrong payment cannot be corrected and two records of one customer cannot be merged. The first admin of a real company is still created by hand.

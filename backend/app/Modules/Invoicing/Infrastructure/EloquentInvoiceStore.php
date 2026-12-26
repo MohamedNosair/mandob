@@ -31,6 +31,7 @@ final readonly class EloquentInvoiceStore implements InvoiceStore
             'uuid' => $submitted->uuid,
             'device_number' => $submitted->deviceNumber,
             'seller_id' => $invoice->device->sellerId,
+            'collector_id' => $invoice->device->sellerId,
             'device_id' => $invoice->device->deviceId,
             'customer_id' => $customer->id,
             'area_id' => $customer->areaId,

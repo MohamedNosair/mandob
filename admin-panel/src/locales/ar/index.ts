@@ -1,6 +1,6 @@
 export default {
   language: { switchTo: 'Passer au français' },
-  nav: { label: 'التنقل الرئيسي', custody: 'العهدة', sellers: 'المناديب', products: 'المنتجات', customers: 'العملاء', areas: 'المناطق' },
+  nav: { label: 'التنقل الرئيسي', custody: 'العهدة', invoices: 'الفواتير', debts: 'المديونيات', map: 'الخريطة', more: 'المزيد', account: 'حسابي', sellers: 'المناديب', products: 'المنتجات', customers: 'العملاء', areas: 'المناطق' },
   common: {
     save: 'احفظ', saving: 'بنحفظ…', cancel: 'إلغاء', close: 'اقفل', retry: 'جرّب تاني', loading: 'بنحمّل…', noMatch: 'مفيش نتيجة. جرّب كلمة تانية.',
     pages: 'الصفحات', previous: 'السابق', next: 'التالي', pageOf: 'صفحة {page} من {count}',
@@ -36,6 +36,33 @@ export default {
     cashDue: 'الكاش المطلوب منه', cashExpected: 'الكاش المطلوب', cashReceived: 'الكاش اللي استلمته', cashShort: 'عجز في الكاش', cashOver: 'زيادة في الكاش',
     settleConfirm: 'بعد التسوية العهدة هتتقفل وتختفي من موبايل المندوب، ومش هينفع تتفتح تاني.',
   },
+  invoices: {
+    title: 'الفواتير', search: 'دوّر باسم العميل أو رقم الفاتورة', filter: 'فلترة', onMap: 'على الخريطة', empty: 'لسه مفيش فواتير. هتظهر هنا مع أول مزامنة للمناديب.', noMatch: 'مفيش فواتير بالاختيارات دي.',
+    from: 'من يوم', to: 'لحد يوم', seller: 'المندوب', allSellers: 'كل المناديب', payment: 'السداد', any: 'الكل', open: 'عليها فلوس', ofCustomer: 'فواتير', allCustomers: 'كل العملاء',
+    totals: 'الإجمالي', count: 'مفيش فواتير | فاتورة واحدة | فاتورتين | {n} فواتير | {n} فاتورة', leftToCollect: 'لسه ما اتحصّلش',
+    types: { cash: 'كاش', installments: 'تقسيط', deferred: 'بعدين' }, statuses: { paid: 'مدفوعة', partial: 'مدفوع جزء', unpaid: 'مش مدفوعة' },
+    needsReview: 'محتاجة مراجعة', missingPhotos: 'ناقصة صور', noLocation: 'من غير موقع', weakLocation: 'الموقع مش دقيق',
+    items: 'المنتجات', total: 'الإجمالي', paidAtSale: 'اتدفع وقت البيع', left: 'المتبقي', leftOf: 'فاضل {amount}', installments: 'الأقساط', payments: 'التحصيلات',
+    collect: 'حصّل فلوس', collectFrom: 'تحصيل من {name}', amount: 'المبلغ اللي استلمته', wholeAmount: 'المبلغ كله', collectHint: 'هيتسجل باسمك، ومش هيتحسب على المندوب. المندوب هيشوفه مع أول مزامنة.',
+    photos: { paper_invoice: 'الفاتورة الورق', place: 'المكان' }, photoNotReceived: 'لسه ما وصلتش',
+    locations: { captured: 'الموقع بدقة {metres} متر.', low_accuracy: 'الموقع مش دقيق، ممكن يفرق {metres} متر.', unavailable: 'الموبايل ما قدرش يحدد الموقع.', permission_denied: 'المندوب ما سمحش بالموقع.', timeout: 'الموبايل اتأخر في تحديد الموقع.' },
+    paperNumber: 'الرقم على الورق', officialNumber: 'الرقم الرسمي', type: 'طريقة الدفع', soldBy: 'البائع', collector: 'المسؤول عن التحصيل', issuedAt: 'وقت البيع', receivedAt: 'وصلت السيرفر',
+    moved: 'اتنقلت من {from} إلى {to} بواسطة {admin}، {time}',
+    markReviewed: 'راجعتها', reviewedBy: '(راجعها {name}، {time})',
+    reasons: {
+      different_price: 'اتباعت بسعر غير السعر الحالي.', exceeds_stock: 'باع أكتر من اللي في عهدته.', issued_after_deactivation: 'اتعملت بعد ما حسابه اتوقف.',
+      arrived_after_custody_closed: 'وصلت بعد تسوية العهدة.', device_clock_ahead: 'ساعة الموبايل كانت سابقة الوقت الحقيقي.', overpaid: 'اتحصّل من العميل أكتر من اللي عليه.',
+    },
+    soldAt: '{name}: باعه بـ {sold} والسعر {price}', soldBeyond: '{name}: زيادة {quantity} عن العهدة', excess: 'زيادة {amount}',
+  },
+  debts: {
+    title: 'مديونيات العملاء', search: 'دوّر باسم العميل أو تليفونه', empty: 'مفيش عميل عليه فلوس.', balance: 'إجمالي المديونيات', overdue: 'متأخر', dueToday: 'مستحق النهارده',
+    onlyOverdue: 'المتأخرين بس', overdueSince: 'متأخر {amount} من {date}', dueTodayAmount: 'مستحق النهارده {amount}',
+  },
+  map: {
+    title: 'خريطة الفواتير', hint: 'دوس على أي نقطة تشوف الفاتورة وصورها.', asList: 'اعرضها كقائمة', empty: 'مفيش فواتير بموقع في الاختيارات دي.', isCut: 'دي أحدث 500 فاتورة بس. اختار أيام أقل عشان تشوف الباقي.',
+    withoutLocation: 'كل الفواتير ليها موقع | فاتورة واحدة من غير موقع | فاتورتين من غير موقع | {n} فواتير من غير موقع | {n} فاتورة من غير موقع', samePlace: 'مفيش فواتير هنا | فاتورة واحدة هنا | فاتورتين في نفس المكان | {n} فواتير في نفس المكان | {n} فاتورة في نفس المكان', openInvoice: 'افتح الفاتورة',
+  },
   sellers: {
     title: 'المناديب', add: 'ضيف مندوب', edit: 'عدّل البيانات', empty: 'لسه مفيش مناديب. ضيف أول مندوب.', gone: 'المندوب ده مش موجود أو حسابه موقوف.',
     name: 'الاسم', phone: 'رقم التليفون', phoneHint: 'بيدخل بيه على التطبيق.', password: 'الباسورد', passwordHint: '6 حروف أو أرقام على الأقل. قوله للمندوب بنفسك.',
@@ -45,6 +72,9 @@ export default {
     startTitle: 'تفعّل حساب {name}؟', startHint: 'هيقدر يدخل ويشتغل زي الأول.',
     reset: 'غيّر الباسورد', resetTitle: 'باسورد جديد لـ {name}', resetHint: 'هيخرج من كل موبايلاته، ولازم يدخل بالباسورد الجديد وفيه نت. شغله اللي لسه ما اترفعش هيفضل على الموبايل.', newPassword: 'الباسورد الجديد',
     revoke: 'الغي الموبايل', revokeTitle: 'تلغي الموبايل {device}؟', revokeHint: 'اعمل كده لو الموبايل ضاع أو اتسرق. أي فواتير أو تحصيلات لسه عليه مش هتترفع، ومش هينفع ترجّعه.',
+    move: 'انقل فواتيره', moveTitle: 'نقل فواتير {name}', moveTo: 'اللي هيحصّلها', chooseSeller: 'اختار مندوب', nothingToMove: 'مفيش فواتير عليها فلوس معاه.',
+    moveSyncFirst: 'لو موبايله لسه موجود، خلّيه يعمل مزامنة الأول، عشان أي فلوس حصّلها توصل.',
+    moveHint: 'الفواتير هتظهر عند المندوب الجديد مع أول مزامنة، وهتختفي من القديم. المبيعات بتفضل متسجلة باسم اللي باع.',
   },
   products: {
     title: 'المنتجات والأسعار', add: 'ضيف منتج', search: 'دوّر باسم المنتج أو الكود', empty: 'لسه مفيش منتجات. ضيف أول منتج.',

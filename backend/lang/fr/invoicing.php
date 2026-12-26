@@ -15,4 +15,6 @@ return [
     'area' => 'Zone introuvable.',
     'product' => 'Un produit est introuvable.',
     'assignment' => 'Dotation introuvable ou attribuée à un autre vendeur.',
+    'active_collector' => 'Choisissez un vendeur actif.',
+    'nothing_to_move' => 'Ce vendeur n\'a aucune facture à encaisser.',
 ];
