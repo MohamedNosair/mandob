@@ -19,4 +19,7 @@ interface InvoiceStore
 
     /** @param list<ReviewFlag> $flags */
     public function flag(int $invoiceId, array $flags): IngestedInvoice;
+
+    /** Moves every invoice of one customer to another. */
+    public function changeCustomer(int $fromId, int $toId): void;
 }

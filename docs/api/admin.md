@@ -19,6 +19,7 @@ Money is in minor units (`*_minor`), quantities in thousandths (`*_milli`).
 | `POST areas`, `PUT areas/{id}` | `name` |
 | `GET customers?search=&area_id=&needs_review=&page=` | 50 a page, with `meta` |
 | `POST customers`, `PUT customers/{id}` | `name`, `area_id`, `phone`, `address`, `is_active`. An update clears `needs_review` |
+| `POST customers/{id}/merge` | `into_id`: the customer to keep. Moves the invoices and hides this one for good |
 | `GET custodies?date=YYYY-MM-DD` | Today by default |
 | `POST custodies` | `seller_id`, `notes`, `items: [{ product_id, quantity_milli }]` |
 | `GET custodies/{id}` | |

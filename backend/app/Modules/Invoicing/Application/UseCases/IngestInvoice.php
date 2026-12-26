@@ -111,7 +111,7 @@ final readonly class IngestInvoice implements InvoiceIntake
 
         $customer = $invoice->customer instanceof NewCustomer
             ? $this->customers->register($invoice->customer, $new->device->sellerId)
-            : $this->customers->find($invoice->customer);
+            : $this->customers->hold($invoice->customer);
 
         $invoiceId = $this->invoices->add($new, $customer ?? throw new InvoiceRejected(['customer_id' => 'invoicing.customer']));
         $this->locations->record($invoiceId, $invoice->location);

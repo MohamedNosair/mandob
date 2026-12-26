@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { reactive } from 'vue'
+import { computed, reactive, ref } from 'vue'
+import MergeCustomerDialog from './MergeCustomerDialog.vue'
 import { apiSend } from '@/services/apiClient'
 import type { Area, Customer } from '@/services/records'
 import ActiveSwitch from '@/shared/components/ActiveSwitch.vue'
@@ -18,6 +19,8 @@ const form = reactive({
   address: props.customer?.address ?? '',
   is_active: props.customer?.is_active ?? true,
 })
+const isMerging = ref(false)
+const areaNames = computed(() => new Map(props.areas.map(({ id, name }) => [id, name])))
 const { fieldErrors, errorKey, isSubmitting, submit } = useSubmit()
 
 async function save() {
@@ -28,7 +31,8 @@ async function save() {
 </script>
 
 <template>
-  <AppDialog :title="customer ? customer.name : $t('customers.add')" @close="emit('close')">
+  <MergeCustomerDialog v-if="customer && isMerging" :duplicate="customer" :area-names="areaNames" @close="isMerging = false" @merged="emit('saved')" />
+  <AppDialog v-else :title="customer ? customer.name : $t('customers.add')" @close="emit('close')">
     <form class="flex flex-col gap-4" novalidate @submit.prevent="save">
       <p v-if="customer?.needs_review" class="notice bg-wait/10 text-wait">{{ $t('customers.reviewHint') }}</p>
       <FormField v-slot="field" :label="$t('customers.name')" :error="fieldErrors.name?.[0]">
@@ -50,6 +54,7 @@ async function save() {
       </FormField>
       <ActiveSwitch v-model="form.is_active" :label="$t('customers.isActive')" :hint="$t('customers.isActiveHint')" />
       <SubmitRow :label="$t('common.save')" :is-submitting="isSubmitting" :error-key="errorKey" />
+      <button v-if="customer" type="button" class="text-action self-center" @click="isMerging = true">{{ $t('customers.isDuplicate') }}</button>
     </form>
   </AppDialog>
 </template>

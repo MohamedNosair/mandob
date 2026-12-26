@@ -93,6 +93,8 @@ const fr: typeof ar = {
     name: 'Nom du client', area: 'Zone', chooseArea: 'Choisir une zone', allAreas: 'Toutes les zones', phone: 'Téléphone (facultatif)', address: 'Adresse (facultatif)',
     onlyReview: 'Seulement à vérifier', needsReview: 'À vérifier', reviewHint: 'Un vendeur a ajouté ce client en tournée. Vérifiez ses informations puis enregistrez.',
     isActive: 'Client actif', isActiveHint: "Arrêté, il n'apparaît plus dans les nouvelles factures. Sa dette est conservée.", stopped: 'Arrêté',
+    isDuplicate: 'Ce client est enregistré deux fois ?', mergeTitle: 'Fusionner {name}', mergeHint: 'Choisissez le client à conserver.', chooseAnother: 'Choisir un autre client', merge: 'Fusionner',
+    mergeConfirm: "Toutes les factures et la dette de {duplicate} passeront à {kept}, et {duplicate} disparaîtra des listes. Cette fusion est définitive.",
   },
   areas: { title: 'Zones', hint: 'Chaque client appartient à une zone.', add: 'Ajouter une zone', name: 'Nom de la zone', empty: 'Aucune zone. Ajoutez la première.' },
 }

@@ -54,6 +54,11 @@ final readonly class EloquentInvoiceStore implements InvoiceStore
         return $record->id;
     }
 
+    public function changeCustomer(int $fromId, int $toId): void
+    {
+        Invoice::query()->where('customer_id', $fromId)->update(['customer_id' => $toId]);
+    }
+
     public function flag(int $invoiceId, array $flags): IngestedInvoice
     {
         $invoice = Invoice::query()->findOrFail($invoiceId);

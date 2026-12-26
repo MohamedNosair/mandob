@@ -6,6 +6,8 @@ namespace App\Modules\Customers\Infrastructure\Models;
 
 use App\Shared\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -17,11 +19,19 @@ use Illuminate\Database\Eloquent\Model;
  * @property bool $is_active
  * @property string|null $uuid
  * @property bool $needs_review
+ * @property int|null $merged_into_id
  */
 #[Fillable(['area_id', 'name', 'phone', 'address', 'is_active'])]
 final class Customer extends Model
 {
     use BelongsToTenant;
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function unmerged(Builder $query): void
+    {
+        $query->whereNull('merged_into_id');
+    }
 
     /** @return array<string, string> */
     protected function casts(): array

@@ -134,6 +134,21 @@ describe('customers', () => {
     expect(wrapper.text()).not.toContain('القديم')
   })
 
+  it('merges a customer into the one chosen, and never offers itself', async () => {
+    const list = page([customer, { ...customer, id: 4, name: 'النور الأصلي', needs_review: false }])
+    const calls = serve({ 'GET admin/areas': { data: [{ id: 1, name: 'المعادي' }] }, 'GET admin/customers?page=1': list, 'GET admin/customers?page=1&search=': list, 'POST admin/customers/3/merge': { data: { id: 4 } } })
+    const { wrapper } = await open('/customers')
+    await wrapper.get('main li button').trigger('click')
+    await press(wrapper, 'العميل ده متسجل مرتين؟')
+    expect(wrapper.findAll('dialog li')).toHaveLength(1)
+
+    await wrapper.get('dialog li button').trigger('click')
+    expect(wrapper.get('dialog').text()).toContain('مش هينفع يترجع فيه')
+    await submit(wrapper)
+    expect(calls.find(({ method }) => method === 'POST')?.body).toEqual({ into_id: 4 })
+    expect(wrapper.find('dialog').exists()).toBe(false)
+  })
+
   it('sends empty optional fields as nothing', async () => {
     const calls = serve({ 'GET admin/areas': { data: [{ id: 1, name: 'المعادي' }] }, 'GET admin/customers?page=1': page([customer]), 'PUT admin/customers/3': { data: customer } })
     const { wrapper } = await open('/customers')
