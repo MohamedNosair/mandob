@@ -14,6 +14,7 @@ export function createAppRouter(history: RouterHistory = createWebHistory()) {
     history,
     routes: [
       ...tabRoutes,
+      { path: '/account', name: 'account', component: () => import('@/features/account/AccountPage.vue') },
       { path: '/login', name: 'login', component: () => import('@/features/auth/LoginPage.vue') },
       { path: '/:pathMatch(.*)*', redirect: { name: 'home' } },
     ],

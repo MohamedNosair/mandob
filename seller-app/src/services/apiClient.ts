@@ -21,7 +21,7 @@ export class NetworkError extends Error {}
 export class UploadError extends Error {}
 
 interface ApiRequest {
-  method: 'GET' | 'POST'
+  method: 'GET' | 'POST' | 'PUT'
   body?: unknown
   token?: string
   etag?: string
@@ -34,6 +34,10 @@ export interface ApiReply<T> {
 
 export async function apiPost<T>(path: string, body: unknown, token?: string): Promise<T> {
   return (await read<T>(await send(path, { method: 'POST', body, token }))).data
+}
+
+export async function apiPut<T>(path: string, body: unknown, token: string): Promise<T> {
+  return (await read<T>(await send(path, { method: 'PUT', body, token }))).data
 }
 
 /** Null when the server says nothing changed since the given etag. */

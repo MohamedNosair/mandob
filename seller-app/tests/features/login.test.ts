@@ -94,6 +94,18 @@ describe('login', () => {
       expect(await db.invoices.count()).toBe(1)
     })
 
+    it('is refused after the first seller logged out too', async () => {
+      const store = useSessionStore()
+      store.session = { ...granted, user: { ...granted.user, id: 2 } }
+      await db.invoices.add(makeInvoice())
+      vi.stubGlobal('fetch', respond(200, { data: {} }))
+      await store.logOut()
+      vi.stubGlobal('fetch', respond(200, { data: granted }))
+
+      expect((await submitLogin()).get('[role=alert]').text()).toContain('لمندوب تاني')
+      expect(await db.invoices.count()).toBe(1)
+    })
+
     it('starts clean but never reuses invoice numbers', async () => {
       await db.invoices.add(makeInvoice({ sync_status: 'synced' }))
       await db.meta.put({ key: 'invoice_counter:D07', value: 41 })

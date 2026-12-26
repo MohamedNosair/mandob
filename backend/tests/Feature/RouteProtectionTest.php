@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 use Illuminate\Routing\Route;
 
-/** Endpoints a deactivated seller's device may still call, to hand in sales it already made. */
+/** Endpoints a deactivated seller's device may still call: to hand in sales it already made, and to log out. */
 const SYNC_API_ROUTES = [
+    'api/v1/auth/logout',
     'api/v1/sync/invoices',
     'api/v1/sync/invoices/{invoice}/photos/{photo}/upload-url',
     'api/v1/sync/invoices/{invoice}/photos/{photo}/complete',

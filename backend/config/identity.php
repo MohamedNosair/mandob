@@ -6,6 +6,11 @@ return [
     // Used when a phone is typed in its local form, such as 010...
     'default_country_code' => env('DEFAULT_COUNTRY_CODE', '20'),
 
+    'min_password_length' => 6,
+
+    // Per user and minute: whoever holds an unlocked phone must not be able to guess the password.
+    'password_change_attempts' => 5,
+
     // Per minute. Sellers on one office network share an IP, so its limit is higher.
     'login_attempts' => ['per_phone' => 5, 'per_ip' => 20],
 ];

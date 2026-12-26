@@ -33,6 +33,8 @@ final class IdentityServiceProvider extends ModuleServiceProvider
 
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
         RateLimiter::for('login', $this->loginLimits(...));
+        RateLimiter::for('password-change', fn (Request $request): Limit => Limit::perMinute(config('identity.password_change_attempts'))
+            ->by('user:'.$request->user()?->getAuthIdentifier()));
     }
 
     /**

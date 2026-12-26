@@ -1,16 +1,14 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useLoginForm } from './useLoginForm'
-import AppIcon from '@/shared/components/AppIcon.vue'
 import FormField from '@/shared/components/FormField.vue'
 import LanguageSwitch from '@/shared/components/LanguageSwitch.vue'
+import PasswordField from '@/shared/components/PasswordField.vue'
 
 const router = useRouter()
 const { form, fieldErrors, deviceError, errorKey, isSubmitting, needsTenantCode, submit } = useLoginForm(() =>
   router.replace({ name: 'home' }),
 )
-const isPasswordVisible = ref(false)
 </script>
 
 <template>
@@ -31,25 +29,7 @@ const isPasswordVisible = ref(false)
         <input v-bind="field" v-model="form.phone" type="tel" inputmode="tel" autocomplete="username" dir="ltr" class="w-full bg-transparent px-4 outline-none" />
       </FormField>
 
-      <FormField v-slot="field" :label="$t('login.password')" :error="fieldErrors.password?.[0]">
-        <input
-          v-bind="field"
-          v-model="form.password"
-          :type="isPasswordVisible ? 'text' : 'password'"
-          autocomplete="current-password"
-          dir="ltr"
-          class="min-w-0 flex-1 bg-transparent px-4 outline-none"
-        />
-        <button
-          type="button"
-          class="grid w-14 place-items-center text-muted"
-          :aria-label="isPasswordVisible ? $t('login.hidePassword') : $t('login.showPassword')"
-          :aria-pressed="isPasswordVisible"
-          @click="isPasswordVisible = !isPasswordVisible"
-        >
-          <AppIcon :name="isPasswordVisible ? 'eyeOff' : 'eye'" />
-        </button>
-      </FormField>
+      <PasswordField v-model="form.password" :label="$t('login.password')" :error="fieldErrors.password?.[0]" autocomplete="current-password" />
 
       <FormField v-if="needsTenantCode" v-slot="field" :label="$t('login.tenantCode')" :error="fieldErrors.tenant_code?.[0]">
         <input v-bind="field" v-model="form.tenantCode" autocapitalize="none" autocomplete="organization" dir="ltr" class="w-full bg-transparent px-4 outline-none" />

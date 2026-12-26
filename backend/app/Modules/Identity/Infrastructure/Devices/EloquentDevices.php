@@ -37,6 +37,16 @@ final readonly class EloquentDevices implements Devices
         }, self::DEADLOCK_ATTEMPTS);
     }
 
+    public function revokeOtherTokens(int $userId, int $keptTokenId): void
+    {
+        User::query()->findOrFail($userId)->tokens()->whereKeyNot($keptTokenId)->delete();
+    }
+
+    public function revokeToken(int $tokenId): void
+    {
+        PersonalAccessToken::query()->whereKey($tokenId)->delete();
+    }
+
     private function newDevice(int $userId, string $deviceUuid): Device
     {
         return new Device()->forceFill([

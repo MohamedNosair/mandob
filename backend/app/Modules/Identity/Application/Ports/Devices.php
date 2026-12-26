@@ -10,4 +10,9 @@ interface Devices
 {
     /** Registers the device on first use and replaces its token. Null when the device was revoked. */
     public function grantAccess(int $userId, string $deviceUuid, ?string $appVersion): ?DeviceAccess;
+
+    /** Logs the user out everywhere except where this token is used. */
+    public function revokeOtherTokens(int $userId, int $keptTokenId): void;
+
+    public function revokeToken(int $tokenId): void;
 }

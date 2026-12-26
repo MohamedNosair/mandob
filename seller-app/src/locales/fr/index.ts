@@ -32,6 +32,13 @@ const fr: typeof ar = {
     offlineReady: "L'application est prête à fonctionner hors ligne",
     preparing: "Préparation du mode hors ligne. Gardez la connexion active.",
   },
+  account: {
+    title: 'Mon compte', open: 'Mon compte : {name}', device: 'Appareil',
+    changePassword: 'Changer le mot de passe', currentPassword: 'Mot de passe actuel', newPassword: 'Nouveau mot de passe', savePassword: 'Enregistrer',
+    passwordChanged: 'Mot de passe changé. Vos autres téléphones ont été déconnectés.',
+    logOut: 'Se déconnecter', logOutQuestion: 'Se déconnecter ?', logOutHint: 'Vous ne pourrez pas vous reconnecter sans internet.',
+    logOutUnsent: "Des éléments ne sont pas encore envoyés. Ils resteront sur le téléphone jusqu'à votre prochaine connexion.", stay: 'Rester',
+  },
   payment: { cash: 'Comptant', installments: 'Échelonné', deferred: 'Différé' },
   invoices: { empty: 'Aucune facture sur ce téléphone.' },
   syncStatus: { photos: 'Photos en attente', pending: 'En attente', syncing: 'Envoi en cours', synced: 'Envoyée', failed: 'À vérifier' },

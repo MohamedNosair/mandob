@@ -1,9 +1,9 @@
 import { computed, reactive, ref } from 'vue'
-import { ApiError, NetworkError } from '@/services/apiClient'
+import { ApiError } from '@/services/apiClient'
+import { errorKeyOf } from '@/services/errorKey'
 import { UnsentWorkOfAnotherSeller, useSessionStore } from './sessionStore'
 
 const HTTP_UNPROCESSABLE = 422
-const HTTP_TOO_MANY_REQUESTS = 429
 
 export function useLoginForm(onSuccess: () => unknown) {
   const store = useSessionStore()
@@ -22,10 +22,7 @@ export function useLoginForm(onSuccess: () => unknown) {
       needsTenantCode.value ||= 'tenant_code' in error.fieldErrors
       return
     }
-    const isThrottled = error instanceof ApiError && error.status === HTTP_TOO_MANY_REQUESTS
-    if (error instanceof NetworkError) errorKey.value = 'errors.network'
-    else if (error instanceof UnsentWorkOfAnotherSeller) errorKey.value = 'errors.anotherSeller'
-    else errorKey.value = isThrottled ? 'errors.tooManyAttempts' : 'errors.unexpected'
+    errorKey.value = error instanceof UnsentWorkOfAnotherSeller ? 'errors.anotherSeller' : errorKeyOf(error)
   }
 
   async function submit(): Promise<void> {

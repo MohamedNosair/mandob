@@ -30,6 +30,13 @@ export default {
     offlineReady: 'التطبيق جاهز يشتغل من غير نت',
     preparing: 'بنجهّز التطبيق للشغل من غير نت. سيب النت شغال.',
   },
+  account: {
+    title: 'حسابي', open: 'حسابي: {name}', device: 'جهاز',
+    changePassword: 'غيّر الباسورد', currentPassword: 'الباسورد الحالي', newPassword: 'الباسورد الجديد', savePassword: 'احفظ الباسورد',
+    passwordChanged: 'الباسورد اتغيّر، وأي موبايل تاني داخل بحسابك خرج.',
+    logOut: 'تسجيل خروج', logOutQuestion: 'تخرج من الحساب؟', logOutHint: 'مش هتعرف تدخل تاني من غير نت.',
+    logOutUnsent: 'لسه عندك حاجات ما اترفعتش. هتفضل على الموبايل لحد ما تدخل تاني.', stay: 'خليني داخل',
+  },
   payment: { cash: 'كاش', installments: 'تقسيط', deferred: 'آجل' },
   invoices: { empty: 'لسه مفيش فواتير على الموبايل ده.' },
   syncStatus: { photos: 'فاضل الصور', pending: 'مستنية النت', syncing: 'بتترفع', synced: 'اترفعت', failed: 'محتاجة مراجعة' },

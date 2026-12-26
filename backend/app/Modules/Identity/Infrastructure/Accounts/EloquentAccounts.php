@@ -29,4 +29,11 @@ final readonly class EloquentAccounts implements Accounts
             ? new Account($user->id, $user->name, $user->phone, $user->role->value, $user->is_active)
             : null;
     }
+
+    public function changePassword(int $userId, #[SensitiveParameter] string $current, #[SensitiveParameter] string $new): bool
+    {
+        $user = User::query()->lockForUpdate()->findOrFail($userId);
+
+        return $this->hasher->check($current, $user->password) && $user->fill(['password' => $new])->save();
+    }
 }
