@@ -50,6 +50,8 @@ return [
             'driver' => 'mysql',
             // Without it MySQL uses the machine's zone and rejects times inside its daylight-saving gap.
             'timezone' => '+00:00',
+            // MySQL's default keeps reading an old snapshot after waiting for a lock, so a check made under the lock could pass on stale rows.
+            'isolation_level' => 'READ COMMITTED',
             'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3306'),
