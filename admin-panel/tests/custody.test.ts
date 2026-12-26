@@ -3,7 +3,7 @@ import { open, product, Refusal, seller, serve, settle } from './support/server'
 
 const line = { product_id: 1, product_name: 'زيت', assigned_milli: 12500, sold_milli: 2500, returned_milli: 0, short_milli: 0, balance_milli: 10000 }
 const custody = { id: 1, seller_id: 5, seller_name: 'سيد', date: '2026-12-27', is_closed: false, notes: null, settlement: null, lines: [line] }
-const details = { ...custody, today: '2026-12-27', cash_due_minor: 15000, seller_last_seen_at: null, changes: [] }
+const details = { ...custody, today: '2026-12-27', cash_due_minor: 15000, seller_phones: [{ invoice_prefix: 'D07', last_seen_at: '2026-12-27T09:00:00Z' }, { invoice_prefix: 'D08', last_seen_at: null }], changes: [] }
 const other = { ...seller, id: 6, name: 'منى' }
 const stopped = { ...seller, id: 7, name: 'علي', is_active: false }
 const day = (date: string, custodies: unknown[], unsettled: unknown[] = []) => ({ data: { date, today: '2026-12-27', custodies, unsettled } })
@@ -126,6 +126,16 @@ describe('custody', () => {
       await cashInput?.setValue(cash)
       return { calls, wrapper }
     }
+
+    it('shows every phone of the seller, so one that synced does not hide another', async () => {
+      serve({ 'GET admin/custodies/1': { data: details } })
+      const { wrapper } = await open('/custody/1/settle')
+      const phones = wrapper.findAll('.notice li').map((item) => item.text())
+
+      expect(phones).toHaveLength(2)
+      expect(phones[0]).toMatch(/D07.*آخر اتصال/s)
+      expect(phones[1]).toMatch(/D08.*مش داخل دلوقتي/s)
+    })
 
     it('shows the differences and sends the count with what was expected', async () => {
       const { calls, wrapper } = await count('9', '149.5')

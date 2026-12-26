@@ -1,20 +1,21 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import PhoneContacts from './PhoneContacts.vue'
 import { apiGet, apiSend } from '@/services/apiClient'
-import type { Seller } from '@/services/records'
+import type { PhoneContact, Seller } from '@/services/records'
 import AppDialog from '@/shared/components/AppDialog.vue'
 import FormField from '@/shared/components/FormField.vue'
 import LoadState from '@/shared/components/LoadState.vue'
 import SubmitRow from '@/shared/components/SubmitRow.vue'
 import { useLoad } from '@/shared/composables/useLoad'
 import { useSubmit } from '@/shared/composables/useSubmit'
-import { formatDateTime, formatMoney } from '@/shared/format'
+import { formatMoney } from '@/shared/format'
 
 const props = defineProps<{ seller: Seller; sellers: Seller[] }>()
 const emit = defineEmits<{ close: []; saved: [] }>()
 
 const { data: open, errorKey: loadErrorKey, isLoading, reload } = useLoad(() =>
-  apiGet<{ count: number; balance_minor: number; last_seen_at: string | null }>(`admin/sellers/${props.seller.id}/open-invoices`),
+  apiGet<{ count: number; balance_minor: number; phones: PhoneContact[] }>(`admin/sellers/${props.seller.id}/open-invoices`),
 )
 const { fieldErrors, errorKey, isSubmitting, submit } = useSubmit()
 const target = ref('')
@@ -30,10 +31,10 @@ async function move() {
     <LoadState :is-loading="isLoading" :error-key="loadErrorKey" :is-empty="!open?.count" :empty="$t('sellers.nothingToMove')" @retry="reload" />
     <form v-if="open?.count" class="flex flex-col gap-4" novalidate @submit.prevent="move">
       <p class="flex justify-between gap-4 text-lg font-semibold">{{ $t('invoices.count', open.count) }} <span class="tabular-nums">{{ formatMoney(open.balance_minor) }}</span></p>
-      <p class="notice bg-wait/10 text-wait">
+      <div class="notice bg-wait/10 text-wait">
         {{ $t('sellers.moveSyncFirst') }}
-        <span class="block font-normal">{{ open.last_seen_at ? $t('sellers.lastSeen', { time: formatDateTime(open.last_seen_at) }) : $t('custody.neverSeen') }}</span>
-      </p>
+        <PhoneContacts :phones="open.phones" />
+      </div>
       <FormField v-slot="field" :label="$t('sellers.moveTo')" :error="(fieldErrors.to_seller_id ?? fieldErrors.from_seller_id)?.[0]">
         <select v-bind="field" v-model="target" class="field">
           <option value="" disabled>{{ $t('sellers.chooseSeller') }}</option>

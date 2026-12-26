@@ -13,10 +13,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class InvoiceTransfersController
 {
-    /** What would move, and whether the seller's phone may still hold money the server has not heard of. */
+    /** What would move, and which of the seller's phones may still hold money the server has not heard of. */
     public function preview(int $seller, Collectors $collectors, SellerDirectory $sellers): JsonResponse
     {
-        return new JsonResponse(['data' => [...$collectors->open($seller), 'last_seen_at' => $sellers->lastSeenAt($seller)?->format(DATE_ATOM)]]);
+        return new JsonResponse(['data' => [...$collectors->open($seller), 'phones' => $sellers->phones($seller)]]);
     }
 
     public function store(MoveInvoicesRequest $request, MoveInvoices $move): JsonResponse

@@ -1,9 +1,13 @@
 /** What the admin API answers. */
-export interface Phone {
-  id: number
+export interface PhoneContact {
   invoice_prefix: string
-  is_revoked: boolean
+  /** Null when logged out. */
   last_seen_at: string | null
+}
+
+export interface Phone extends PhoneContact {
+  id: number
+  is_revoked: boolean
 }
 
 export interface Seller {
@@ -62,7 +66,7 @@ export interface CustodyDetails extends Custody {
   today: string
   /** Null once settled. */
   cash_due_minor: number | null
-  seller_last_seen_at: string | null
+  seller_phones: PhoneContact[]
   changes: { product_name: string; delta_milli: number; admin_name: string; changed_at: string }[]
 }
 

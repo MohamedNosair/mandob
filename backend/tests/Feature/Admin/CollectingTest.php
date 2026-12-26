@@ -83,7 +83,8 @@ describe("moving a seller's invoices", function (): void {
 
     it('moves the debts to the other phone and keeps who sold', function (): void {
         ($this->admin)('GET', "sellers/{$this->company->seller->id}/open-invoices")->assertOk()
-            ->assertJsonPath('data.count', 1)->assertJsonPath('data.balance_minor', 2100)->assertJsonPath('data.last_seen_at', '2026-12-26T09:00:00+00:00');
+            ->assertJsonPath('data.count', 1)->assertJsonPath('data.balance_minor', 2100)
+            ->assertJsonPath('data.phones', [['invoice_prefix' => $this->company->prefix, 'last_seen_at' => '2026-12-26T09:00:00+00:00']]);
 
         ($this->move)($this->company->seller->id, $this->colleague->id)->assertCreated()->assertJsonPath('data.moved', 1);
 

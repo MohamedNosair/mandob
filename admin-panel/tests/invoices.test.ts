@@ -158,7 +158,7 @@ describe('one invoice', () => {
 
 describe("moving a seller's invoices", () => {
   it('warns about the old phone and moves to the chosen seller', async () => {
-    const calls = serve({ ...lookups, 'GET admin/sellers/5/open-invoices': { data: { count: 3, balance_minor: 9000, last_seen_at: null } }, 'POST admin/invoice-transfers': { data: { moved: 3 } } })
+    const calls = serve({ ...lookups, 'GET admin/sellers/5/open-invoices': { data: { count: 3, balance_minor: 9000, phones: [] } }, 'POST admin/invoice-transfers': { data: { moved: 3 } } })
     const { wrapper } = await open('/sellers')
     await wrapper.findAll('article button').find((button) => button.text() === 'انقل فواتيره')?.trigger('click')
     await settle()
@@ -172,7 +172,7 @@ describe("moving a seller's invoices", () => {
   })
 
   it('has nothing to offer when no invoice is open', async () => {
-    serve({ ...lookups, 'GET admin/sellers/5/open-invoices': { data: { count: 0, balance_minor: 0, last_seen_at: null } } })
+    serve({ ...lookups, 'GET admin/sellers/5/open-invoices': { data: { count: 0, balance_minor: 0, phones: [] } } })
     const { wrapper } = await open('/sellers')
     await wrapper.findAll('article button').find((button) => button.text() === 'انقل فواتيره')?.trigger('click')
     await settle()

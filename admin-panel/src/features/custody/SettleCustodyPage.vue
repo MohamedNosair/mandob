@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useSettlement } from './useSettlement'
+import PhoneContacts from '@/features/sellers/PhoneContacts.vue'
 import { apiGet } from '@/services/apiClient'
 import type { CustodyDetails } from '@/services/records'
 import ConfirmDialog from '@/shared/components/ConfirmDialog.vue'
@@ -10,7 +11,7 @@ import FormField from '@/shared/components/FormField.vue'
 import LoadState from '@/shared/components/LoadState.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { useLoad } from '@/shared/composables/useLoad'
-import { formatDate, formatDateTime, formatMoney, formatQuantity } from '@/shared/format'
+import { formatDate, formatMoney, formatQuantity } from '@/shared/format'
 
 const props = defineProps<{ id: number }>()
 const { t } = useI18n()
@@ -40,10 +41,10 @@ function closeQuestion() {
     <LoadState :is-loading="isLoading" :error-key="errorKey" :is-empty="!custody" empty="" @retry="reload" />
     <template v-if="custody">
       <PageHeader :title="$t('custody.settleFor', { name: custody.seller_name })" :hint="formatDate(custody.date)" />
-      <p class="notice mb-5 bg-wait/10 text-wait">
+      <div class="notice mb-5 bg-wait/10 text-wait">
         {{ $t('custody.syncFirst') }}
-        <span class="block font-normal">{{ custody.seller_last_seen_at ? $t('sellers.lastSeen', { time: formatDateTime(custody.seller_last_seen_at) }) : $t('custody.neverSeen') }}</span>
-      </p>
+        <PhoneContacts :phones="custody.seller_phones" />
+      </div>
 
       <h2 class="mb-2 font-semibold">{{ $t('custody.goods') }}</h2>
       <ul class="mb-6 divide-y divide-line overflow-hidden rounded-2xl bg-paper">

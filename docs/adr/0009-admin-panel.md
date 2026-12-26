@@ -29,7 +29,7 @@ Status: accepted, 2026-12-26
 - **An earlier custody has to be settled before a new one is handed over.** Otherwise goods would be counted twice.
 - A settlement records what came back and the cash received, stores any shortage, and closes the custody in one step. It cannot be reopened. It carries the figures the admin was shown and is refused if a sync changed them.
 - **Cash is a running figure:** everything the seller ever took, minus what earlier settlements expected. An invoice that arrives after its day was settled is therefore asked for at the next settlement. A shortage stays on the settlement where it happened and is not asked for again.
-- The page shows when the seller's phone was last seen, because only synced sales are counted.
+- The page lists each of the seller's phones and when it was last seen, because only synced sales are counted (ADR 0010).
 
 ## Invoices, debts and the map
 

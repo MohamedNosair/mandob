@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Application\Contracts;
 
-use DateTimeImmutable;
-
 interface SellerDirectory
 {
     /** False for an unknown user and for an admin too. */
     public function isActiveSeller(int $userId): bool;
 
-    /** When one of the seller's phones last reached the server. Null when none is logged in. */
-    public function lastSeenAt(int $sellerId): ?DateTimeImmutable;
+    /**
+     * Every phone that may still hold work the server has not heard of, each on its own: one that synced says nothing about another.
+     *
+     * @return list<array{invoice_prefix: string, last_seen_at: string|null}> null when logged out; revoked phones are left out
+     */
+    public function phones(int $sellerId): array;
 
     /**
      * Deactivated sellers too: their earlier work stays. Admins too, for who did what.

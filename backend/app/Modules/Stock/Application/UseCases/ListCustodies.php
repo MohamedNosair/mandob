@@ -59,7 +59,7 @@ final readonly class ListCustodies
             ...$this->describe([$custody])[0],
             'today' => $this->day->today(),
             'cash_due_minor' => $custody->isClosed ? null : $this->cash->dueMinor($custody->sellerId),
-            'seller_last_seen_at' => $this->sellers->lastSeenAt($custody->sellerId)?->format(DATE_ATOM),
+            'seller_phones' => $this->sellers->phones($custody->sellerId),
             'changes' => array_map(fn (CustodyChange $change): array => [
                 'product_name' => $products[$change->productId]->name,
                 'delta_milli' => $change->deltaMilli,

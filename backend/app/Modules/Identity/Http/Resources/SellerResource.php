@@ -24,7 +24,7 @@ final class SellerResource extends JsonResource
                 'id' => $device->id,
                 'invoice_prefix' => $device->invoicePrefix(),
                 'is_revoked' => $device->revoked_at !== null,
-                'last_seen_at' => $device->token?->last_used_at?->toIso8601String(),
+                'last_seen_at' => $device->lastSeenAt()?->toIso8601String(),
             ]),
         ];
     }

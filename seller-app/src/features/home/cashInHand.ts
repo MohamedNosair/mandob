@@ -1,6 +1,6 @@
 import type { MandoobDatabase } from '@/db/database'
 
-/** The cash the seller must hand over for the day: cash sales, down payments and collections. */
+/** The day's cash taken on this phone: cash sales, down payments and collections. A seller's other phone adds its own. */
 export async function cashInHand(db: MandoobDatabase, businessDate: string): Promise<number> {
   const [invoices, payments] = await Promise.all([
     db.invoices.where({ business_date: businessDate }).toArray(),

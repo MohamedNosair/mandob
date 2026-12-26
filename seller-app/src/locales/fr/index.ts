@@ -29,7 +29,7 @@ const fr: typeof ar = {
     today: 'Ventes du jour',
     invoiceCount: 'Aucune facture | {n} facture | {n} factures',
     newInvoice: 'Nouvelle facture',
-    cashInHand: 'Espèces du jour en main',
+    cashInHand: 'Espèces du jour (ce téléphone)',
     offlineReady: "L'application est prête à fonctionner hors ligne",
     preparing: "Préparation du mode hors ligne. Gardez la connexion active.",
   },

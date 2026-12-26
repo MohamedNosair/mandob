@@ -36,7 +36,7 @@ An account with the second step on also needs `code`, from the authenticator app
 
 The list and `POST custodies` answer `{ date, today, custodies, unsettled }`; `unsettled` holds open custodies of earlier days. A custody is
 `{ id, seller_id, seller_name, date, is_closed, notes, settlement, lines: [{ product_id, product_name, assigned_milli, sold_milli, returned_milli, short_milli, balance_milli }] }`, where `settlement` is `null` or `{ cash_expected_minor, cash_received_minor, notes }`.
-A single custody adds `today`, `cash_due_minor` (`null` once settled), `seller_last_seen_at` and `changes: [{ product_name, delta_milli, admin_name, changed_at }]`. Synced sales only are counted.
+A single custody adds `today`, `cash_due_minor` (`null` once settled), `seller_phones: [{ invoice_prefix, last_seen_at }]` and `changes: [{ product_name, delta_milli, admin_name, changed_at }]`. Synced sales only are counted, so look at every phone: revoked ones are left out, and `last_seen_at` is `null` on one that is logged out.
 
 ## Invoices, collections and debts
 
@@ -49,7 +49,7 @@ A single custody adds `today`, `cash_due_minor` (`null` once settled), `seller_l
 | `POST invoices/{uuid}/payments/{payment uuid}/corrections` | `was_minor` (the amount the admin was shown), `amount_minor` (what was really taken, `0` for nothing), `reason` |
 | `GET debts` | `seller_id` (who collects), `search`, `only_overdue`, `page` |
 | `GET map` | The same filters as `GET invoices` |
-| `GET sellers/{id}/open-invoices` | What a move would take: `{ count, balance_minor, last_seen_at }` |
+| `GET sellers/{id}/open-invoices` | What a move would take: `{ count, balance_minor, phones }` |
 | `POST invoice-transfers` | `from_seller_id`, `to_seller_id`. Answers `{ moved }` |
 
 Lists have 50 a page, newest or most overdue first, with `meta` and `totals`. Totals cover every page: by payment type for invoices, and `{ balance_minor, overdue_minor, due_today_minor }` for debts.

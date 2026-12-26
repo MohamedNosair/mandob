@@ -23,7 +23,7 @@ Both sides are built.
 **The admin actions (engineering choices, open to change).**
 - Moving invoices changes who collects, not who sold. The invoice keeps `seller_id`, because sales reports, custody, photo uploads and repeated syncs depend on it. `collector_id` decides whose phone gets the debt. Each move is recorded in `invoice_transfers`: who, when, from and to.
 - A move takes all of the seller's open invoices. Paid ones stay. Invoices that arrive from the old phone after the move belong to the old seller, so the admin moves again.
-- The admin sees when the old seller's phone last reached the server and is asked to have it synced before the move. This cannot be enforced: the phone may be lost or offline, and the server cannot see what is still on it.
+- The admin sees when each of the old seller's phones last reached the server and is asked to have them synced before the move. This cannot be enforced: a phone may be lost or offline, and the server cannot see what is still on it.
 - Money an earlier collector took is still accepted when it uploads after the move.
 - An admin payment stores the admin as collector and has no device. It never counts as cash the seller must hand over. More than the debt is refused, because the admin records it while it happens.
 - A phone learns about admin payments and moves at its next sync. Until then the same debt can be collected twice. The server keeps both payments, stores the extra in `excess_amount` and marks the invoice `overpaid` for review.

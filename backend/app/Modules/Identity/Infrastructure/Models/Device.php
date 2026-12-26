@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Identity\Infrastructure\Models;
 
 use App\Shared\Tenancy\BelongsToTenant;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -35,6 +36,12 @@ final class Device extends Model
     public function invoicePrefix(): string
     {
         return sprintf('D%02d', $this->number);
+    }
+
+    /** The login counts too, before the phone asks for anything else. Null when logged out. */
+    public function lastSeenAt(): ?CarbonInterface
+    {
+        return $this->token->last_used_at ?? $this->token?->created_at;
     }
 
     /** @return array<string, string> */

@@ -6,8 +6,8 @@ namespace App\Modules\Identity\Infrastructure\Accounts;
 
 use App\Modules\Identity\Application\Contracts\SellerDirectory;
 use App\Modules\Identity\Domain\UserRole;
+use App\Modules\Identity\Infrastructure\Models\Device;
 use App\Modules\Identity\Infrastructure\Models\User;
-use DateTimeImmutable;
 
 final class EloquentSellerDirectory implements SellerDirectory
 {
@@ -16,11 +16,15 @@ final class EloquentSellerDirectory implements SellerDirectory
         return User::query()->whereKey($userId)->where(['role' => UserRole::Seller, 'is_active' => true])->exists();
     }
 
-    public function lastSeenAt(int $sellerId): ?DateTimeImmutable
+    public function phones(int $sellerId): array
     {
-        $lastUsed = User::query()->findOrFail($sellerId)->tokens()->max('last_used_at');
+        $seller = User::query()->findOrFail($sellerId); // 404 for another company's seller
 
-        return $lastUsed === null ? null : new DateTimeImmutable((string) $lastUsed);
+        return array_values(Device::query()->where('user_id', $seller->id)->whereNull('revoked_at')->with('token')->orderBy('number')->get()
+            ->map(fn (Device $device): array => [
+                'invoice_prefix' => $device->invoicePrefix(),
+                'last_seen_at' => $device->lastSeenAt()?->toIso8601String(),
+            ])->all());
     }
 
     public function names(array $userIds): array
