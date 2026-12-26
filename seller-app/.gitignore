@@ -26,3 +26,4 @@ dist-ssr
 # Local HTTPS certificates
 certs
 coverage
+e2e-results

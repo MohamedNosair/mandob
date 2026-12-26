@@ -70,3 +70,16 @@ The camera, GPS and offline mode need HTTPS, and offline mode needs the producti
 1. Install the root certificate on the phone. `npm run certs` prints its path. Only copy `rootCA.pem`, never `rootCA-key.pem`.
 2. Run the backend, then `npm run build && npm run preview`.
 3. On the same Wi-Fi open the address `npm run certs` printed. Run it again if the computer's IP changes.
+
+## Before a release
+
+The full offline day of the plan: 50 invoices with photos without internet, the app closed and reopened in the middle, then everything arrives once, even when the server's first answer is lost.
+
+It makes real invoices, so run it only on a freshly seeded demo database with a photo bucket set up, never on a real company. It needs Google Chrome, the backend, and `npm run build && npm run preview` in `seller-app/`. Then, with the logins the seeder printed:
+
+```sh
+cd seller-app
+SELLER_PHONE=... SELLER_PASSWORD=... ADMIN_PHONE=... ADMIN_PASSWORD=... npm run test:e2e
+```
+
+`SALES=4` makes it a quick try. It does not replace a day on a real phone: the camera, the GPS and the phone's own battery saving are not part of it.

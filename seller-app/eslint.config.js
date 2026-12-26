@@ -4,7 +4,7 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist', 'dev-dist', 'coverage', 'node_modules'] },
+  { ignores: ['dist', 'dev-dist', 'coverage', 'e2e-results', 'node_modules'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   ...pluginVue.configs['flat/essential'],
@@ -23,5 +23,5 @@ export default tseslint.config(
   },
   // A <script setup> block or a describe() counts as one function for ESLint.
   // So does a composable or a store: one closure by design, whose inner functions stay short.
-  { files: ['**/*.vue', 'tests/**', 'src/**/use*.ts', 'src/**/*Store.ts'], rules: { 'max-lines-per-function': 'off' } },
+  { files: ['**/*.vue', 'tests/**', 'e2e/**', 'src/**/use*.ts', 'src/**/*Store.ts'], rules: { 'max-lines-per-function': 'off' } },
 )
