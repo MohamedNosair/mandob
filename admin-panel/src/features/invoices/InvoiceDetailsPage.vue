@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import CollectForm from './CollectForm.vue'
 import CorrectPaymentForm from './CorrectPaymentForm.vue'
+import InvoiceHistory from './InvoiceHistory.vue'
 import InvoiceMoney from './InvoiceMoney.vue'
 import InvoicePhotos from './InvoicePhotos.vue'
 import InvoiceStatus from './InvoiceStatus.vue'
@@ -39,16 +41,20 @@ function onMoneyChanged() {
     <LoadState :is-loading="isLoading" :error-key="errorKey" :is-empty="!invoice" empty="" @retry="reload" />
     <template v-if="invoice">
       <PageHeader :title="invoice.customer_name" :hint="`${invoice.area_name} · ${formatDate(invoice.business_date)}`">
-        <InvoiceStatus :status="invoice.payment_status" />
+        <div class="flex items-center gap-3">
+          <InvoiceStatus :status="invoice.payment_status" />
+          <RouterLink :to="{ name: 'editInvoice', params: { uuid } }" class="btn btn-plain">{{ $t('invoices.edit.open') }}</RouterLink>
+        </div>
       </PageHeader>
       <ReviewNotice :invoice="invoice" @reviewed="reload" />
+      <InvoiceHistory :invoice="invoice" />
       <div class="grid items-start gap-4 lg:grid-cols-2">
         <div>
           <InvoiceMoney :invoice="invoice" @correct="corrected = $event" />
           <button v-if="invoice.balance_minor" type="button" class="btn btn-main mt-4 w-full" @click="isCollecting = true">{{ $t('invoices.collect') }}</button>
         </div>
         <div class="flex flex-col gap-4">
-          <div class="rounded-2xl bg-paper px-5 py-4"><InvoicePhotos :photos="invoice.photos" /></div>
+          <div class="rounded-2xl bg-paper px-5 py-4"><InvoicePhotos :photos="invoice.photos" :is-optional="invoice.payment_type === 'cash'" /></div>
           <div class="overflow-hidden rounded-2xl bg-paper">
             <PlacesMap v-if="places.length" :places="places" class="h-56" />
             <p class="px-5 py-3 text-sm" :class="invoice.location.status === 'captured' ? 'text-muted' : 'font-semibold text-wait'">

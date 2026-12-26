@@ -29,7 +29,7 @@ php84 artisan migrate --seed   # demo company; prints the seller's and the admin
 php84 artisan serve
 ```
 
-For a real company, instead of the demo one, leave out `--seed` and run `php84 artisan company:create`, then `php84 artisan admin:create`. An admin who lost the authenticator app and the recovery codes: `php84 artisan admin:reset-second-factor`.
+For a real company, instead of the demo one, leave out `--seed` and run `php84 artisan company:create`, then `php84 artisan admin:create`. The super admin, who manages companies and subscriptions at `/platform` of the panel, is added with `php84 artisan platform:admin`. An admin who lost the authenticator app and the recovery codes: `php84 artisan admin:reset-second-factor`.
 
 Photos need a private bucket. In Supabase:
 
@@ -37,7 +37,7 @@ Photos need a private bucket. In Supabase:
 2. Storage settings > S3 connection: enable it and create an access key.
 3. Put the endpoint, region, key id and secret in `backend/.env` (`AWS_*`). They bypass all storage policies, so they belong nowhere else.
 
-Without a bucket everything else works, and the photos wait on the phone.
+Without a bucket everything else works, and the photos wait on the phone. To try the photos on your own machine, set `MEDIA_DISK=local_photos`: they go to `backend/storage/app/private/photos`. It is refused in production.
 
 Checks: `php84 vendor/bin/pest`, `php84 vendor/bin/phpstan analyse --memory-limit=1G`, `php84 vendor/bin/pint --test`.
 Tests use `mandoob_test` and empty it.
@@ -62,6 +62,8 @@ npm run dev                  # http://localhost:5174, needs the backend running
 ```
 
 Checks: `npm test`, `npm run lint`, `npm run build`. Seeding again changes both demo passwords.
+
+The two apps link to each other for admins. Set `VITE_SELLER_APP_URL` when building the panel and `VITE_ADMIN_PANEL_URL` when building the seller app; without them the links are hidden.
 
 ## Testing on a phone
 

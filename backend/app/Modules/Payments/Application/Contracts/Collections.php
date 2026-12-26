@@ -6,8 +6,13 @@ namespace App\Modules\Payments\Application\Contracts;
 
 interface Collections
 {
-    /** All the money this person ever took on earlier invoices, any excess included, corrections counted. */
-    public function collectedBy(int $userId): int;
+    /**
+     * All the money each person ever took on earlier invoices, any excess included, corrections counted.
+     *
+     * @param  list<int>  $userIds
+     * @return array<int, int> by user id; one who took nothing may be left out
+     */
+    public function collectedBy(array $userIds): array;
 
     /**
      * Amounts are after corrections.

@@ -10,6 +10,7 @@ use App\Modules\Invoicing\Application\Contracts\InvoiceDetails;
 use App\Modules\Media\Application\Contracts\InvoicePhotos;
 use App\Modules\Payments\Application\Contracts\Collections;
 use App\Modules\Reporting\Application\Names;
+use App\Modules\Reporting\Application\RefusedVersions;
 
 /** One invoice with everything known about it. */
 final readonly class ShowInvoice
@@ -20,6 +21,7 @@ final readonly class ShowInvoice
         private InvoicePhotos $photos,
         private InvoiceLocations $locations,
         private Names $names,
+        private RefusedVersions $refused,
     ) {}
 
     /** @return array<string, mixed> */
@@ -36,6 +38,14 @@ final readonly class ShowInvoice
             'collector_name' => $people[$invoice->collectorId],
             'issued_at' => $invoice->issuedAt->format(DATE_ATOM),
             'received_at' => $invoice->receivedAt->format(DATE_ATOM),
+            'corrected_at' => $invoice->correctedAt?->format(DATE_ATOM),
+            'refused_versions' => $this->refused->of($invoice->summary),
+            'corrections' => array_map(fn (array $correction): array => [
+                ...$correction['before'],
+                'admin_name' => $people[$correction['corrected_by']],
+                'corrected_at' => $correction['corrected_at'],
+                'reason' => $correction['reason'],
+            ], $invoice->corrections),
             'paid_at_sale_minor' => $invoice->paidAtSaleMinor,
             'items' => $invoice->items,
             'installments' => $invoice->installments,
@@ -83,6 +93,7 @@ final readonly class ShowInvoice
             ...array_column($invoice->transfers, 'from_id'),
             ...array_column($invoice->transfers, 'to_id'),
             ...array_column($invoice->transfers, 'moved_by'),
+            ...array_column($invoice->corrections, 'corrected_by'),
         ]);
     }
 }

@@ -26,20 +26,28 @@ const routes: RouteRecordRaw[] = [
   { path: '/custody/:id(\\d+)/settle', name: 'settleCustody', component: () => import('@/features/custody/SettleCustodyPage.vue'), props: numericId },
   { path: '/sellers/:id(\\d+)/custodies', name: 'sellerCustodies', component: () => import('@/features/custody/SellerCustodiesPage.vue'), props: numericId },
   { path: '/invoices/:uuid', name: 'invoiceDetails', component: () => import('@/features/invoices/InvoiceDetailsPage.vue'), props: true },
+  { path: '/invoices/:uuid/edit', name: 'editInvoice', component: () => import('@/features/invoices/EditInvoicePage.vue'), props: true },
   { path: '/more', name: 'more', component: () => import('./MorePage.vue') },
   { path: '/account', name: 'account', component: () => import('@/features/account/AccountPage.vue') },
-  { path: '/login', name: 'login', component: () => import('@/features/auth/LoginPage.vue') },
+  { path: '/login', name: 'login', component: () => import('@/features/auth/LoginPage.vue'), meta: { isStandalone: true } },
+  { path: '/platform', name: 'platform', component: () => import('@/features/platform/PlatformPage.vue'), meta: { isPlatform: true, isStandalone: true } },
+  { path: '/platform/login', name: 'platformLogin', component: () => import('@/features/auth/LoginPage.vue'), props: { isPlatform: true }, meta: { isPlatform: true, isStandalone: true } },
   { path: '/:pathMatch(.*)*', redirect: { name: 'custody' } },
 ]
+
+/** Where someone belongs: the companies' panel and the platform have a login and a home each. */
+export const loginOf = (isPlatform: boolean) => ({ name: isPlatform ? 'platformLogin' : 'login' })
+export const homeOf = (isPlatform: boolean) => ({ name: isPlatform ? 'platform' : 'custody' })
 
 export function createAppRouter(history: RouterHistory = createWebHistory()) {
   const router = createRouter({ history, routes })
 
   router.beforeEach((to) => {
-    const { isLoggedIn } = useSessionStore()
-    if (!isLoggedIn && to.name !== 'login') return { name: 'login' }
-    if (isLoggedIn && to.name === 'login') return { name: 'custody' }
-    return true
+    const { isLoggedIn, isPlatform } = useSessionStore()
+    const isForPlatform = to.meta.isPlatform === true
+    const isLogin = to.name === loginOf(isForPlatform).name
+    if (!isLoggedIn) return isLogin || loginOf(isForPlatform)
+    return (!isLogin && isForPlatform === isPlatform) || homeOf(isPlatform)
   })
 
   return router

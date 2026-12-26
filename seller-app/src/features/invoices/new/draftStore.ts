@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, reactive, ref, toRaw, watch } from 'vue'
-import { DRAFT_KEYS, emptyDraft, isStepComplete, STEPS, type DraftPhotos, type InvoiceDraft, type Step } from '../draft'
+import { draftOfRefused } from '../correctInvoice'
+import { DRAFT_KEYS, emptyDraft, isStepComplete, isUntouched, STEPS, stepToCorrect, stepToResume, type DraftPhotos, type InvoiceDraft, type Step } from '../draft'
 import { invoiceTotal } from '../invoiceMath'
 import { db } from '@/db'
 import { readMeta, writeMeta } from '@/db/meta'
@@ -24,7 +25,7 @@ export const useDraftStore = defineStore('invoiceDraft', () => {
     const saved = await readMeta(db, 'invoice_draft')
     if (saved) draft.value = saved
     for (const type of PHOTO_TYPES) photos[type] = await readMeta(db, photoKey(type))
-    step.value = STEPS.find((candidate) => !isStepComplete(candidate, draft.value, photos)) ?? 'review'
+    step.value = stepToResume(draft.value, photos)
     isLoaded = true
   }
 
@@ -41,6 +42,22 @@ export const useDraftStore = defineStore('invoiceDraft', () => {
     await writeMeta(db, photoKey(type), toRaw(photo))
   }
 
+  /** False when another invoice is being written: it must not be lost. */
+  async function startCorrection(uuid: string): Promise<boolean> {
+    await load()
+    if (draft.value.correcting?.uuid === uuid) return true
+    if (!isUntouched(draft.value, photos)) return false
+
+    const refused = await draftOfRefused(db, uuid)
+    for (const type of PHOTO_TYPES) {
+      const photo = refused.photos[type]
+      if (photo) await setPhoto(type, photo)
+    }
+    draft.value = refused.draft
+    step.value = stepToCorrect(refused.draft, photos)
+    return true
+  }
+
   async function clear(): Promise<void> {
     isLoaded = false
     draft.value = emptyDraft()
@@ -54,5 +71,5 @@ export const useDraftStore = defineStore('invoiceDraft', () => {
     step.value = STEPS[STEPS.indexOf(step.value) + offset] ?? step.value
   }
 
-  return { draft, photos, step, total, isCurrentStepComplete, load, setPhoto, clear, move }
+  return { draft, photos, step, total, isCurrentStepComplete, load, setPhoto, startCorrection, clear, move }
 })

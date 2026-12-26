@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Shared\Database\CheckConstraint;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -27,7 +27,7 @@ return new class extends Migration
             $table->index(['assignment_id', 'product_id']);
         });
 
-        DB::statement("ALTER TABLE stock_movements ADD CONSTRAINT stock_movements_type_check CHECK (type IN ('assign', 'sale', 'return', 'adjustment'))");
+        CheckConstraint::alter("ALTER TABLE stock_movements ADD CONSTRAINT stock_movements_type_check CHECK (type IN ('assign', 'sale', 'return', 'adjustment'))");
     }
 
     public function down(): void

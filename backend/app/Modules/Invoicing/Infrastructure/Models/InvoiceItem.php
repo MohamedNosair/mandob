@@ -21,4 +21,10 @@ use Illuminate\Database\Eloquent\Model;
 final class InvoiceItem extends Model
 {
     use BelongsToTenant;
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['quantity' => 'decimal:3', 'unit_price' => 'decimal:2', 'line_total' => 'decimal:2'];
+    }
 }

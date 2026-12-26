@@ -26,8 +26,8 @@ export class Refusal {
   }
 }
 
-export const seller: Seller = { id: 5, name: 'سيد', phone: '+201012345678', is_active: true, devices: [{ id: 9, invoice_prefix: 'D07', is_revoked: false, last_seen_at: null }] }
-export const product: Product = { id: 1, sku: 'P1', name: 'زيت', unit_price_minor: 7250, is_active: true }
+export const seller: Seller = { id: 5, name: 'سيد', phone: '+201012345678', is_active: true, is_admin: false, devices: [{ id: 9, invoice_prefix: 'D07', is_revoked: false, last_seen_at: null }] }
+export const product: Product = { id: 1, sku: 'P1', name: 'زيت', unit_price_minor: 7250, is_active: true, restock_at_milli: null }
 
 /** A server that knows these answers by "METHOD path", and records every call. */
 export function serve(answers: Record<string, Answer>): Call[] {
@@ -49,9 +49,9 @@ export function serve(answers: Record<string, Answer>): Call[] {
 }
 
 /** The whole panel at an address, logged in unless told otherwise. */
-export async function open(path: string, { isLoggedIn = true } = {}) {
+export async function open(path: string, { isLoggedIn = true, isPlatform = false } = {}) {
   sessionStorage.clear()
-  if (isLoggedIn) sessionStorage.setItem('session', JSON.stringify({ token: 'abc', user: { name: 'أسماء', phone: '+201000000000' } }))
+  if (isLoggedIn) sessionStorage.setItem('session', JSON.stringify({ token: 'abc', user: { name: 'أسماء', phone: '+201000000000' }, is_platform: isPlatform }))
   setActivePinia(createPinia())
   const { useSessionStore } = await import('@/features/auth/sessionStore')
   useSessionStore().restore()

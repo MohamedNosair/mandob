@@ -21,6 +21,7 @@ final class InvoiceFilterRequest extends FormRequest
             'customer_id' => ['nullable', 'integer'],
             'search' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', 'in:open,paid'],
+            'payment_type' => ['nullable', 'in:cash,installments,deferred'],
             'needs_review' => ['nullable', 'boolean'],
             'page' => ['nullable', 'integer', 'min:1'],
         ];
@@ -44,6 +45,7 @@ final class InvoiceFilterRequest extends FormRequest
                 default => null,
             },
             $this->boolean('needs_review'),
+            $this->validated('payment_type'),
         );
     }
 }

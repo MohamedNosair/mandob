@@ -17,12 +17,18 @@ const store = useDraftStore()
 const router = useRouter()
 const { isSaving, savedInvoice, failure, save, startAnother } = useSaveInvoice()
 const isReady = ref(false)
+const isSkippingPhoto = computed(() => (store.step === 'paper' && !store.photos.paper_invoice) || (store.step === 'place' && !store.photos.place))
 const position = computed(() => STEPS.indexOf(store.step) + 1)
 
 onMounted(async () => {
   await store.load()
   isReady.value = true
 })
+
+async function stopCorrecting() {
+  await store.clear()
+  await router.replace({ name: 'sync' })
+}
 
 function goBack() {
   if (store.step === 'customer') void router.push({ name: 'home' })
@@ -47,6 +53,11 @@ function goBack() {
       </div>
     </header>
 
+    <div v-if="store.draft.correcting" class="flex items-center justify-between gap-3 bg-wait/10 px-5 py-2 text-wait">
+      <p class="font-semibold">{{ $t('newInvoice.correcting') }} <bdi dir="ltr">{{ store.draft.correcting.device_number }}</bdi></p>
+      <button type="button" class="min-h-touch shrink-0 font-semibold underline underline-offset-4" :disabled="isSaving" @click="stopCorrecting">{{ $t('newInvoice.stopCorrecting') }}</button>
+    </div>
+
     <main v-if="isReady" class="flex-1 px-5 py-5">
       <CustomerStep v-if="store.step === 'customer'" />
       <ItemsStep v-else-if="store.step === 'items'" />
@@ -69,7 +80,8 @@ function goBack() {
           :disabled="!store.isCurrentStepComplete || isSaving"
           @click="store.step === 'review' ? save() : store.move(1)"
         >
-          <template v-if="isSaving">{{ $t('newInvoice.locating') }}</template>
+          <template v-if="isSaving">{{ $t(store.draft.correcting ? 'newInvoice.saving' : 'newInvoice.locating') }}</template>
+          <template v-else-if="isSkippingPhoto && store.isCurrentStepComplete">{{ $t('newInvoice.skipPhoto') }}</template>
           <template v-else>{{ store.step === 'review' ? $t('newInvoice.create') : $t('newInvoice.next') }}</template>
         </button>
       </div>

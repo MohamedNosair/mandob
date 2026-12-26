@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
 import SecondFactorCard from './SecondFactorCard.vue'
+import LogOutButton from '@/features/auth/LogOutButton.vue'
 import { useSessionStore } from '@/features/auth/sessionStore'
 import { apiSend } from '@/services/apiClient'
 import PageHeader from '@/shared/components/PageHeader.vue'
@@ -12,7 +13,6 @@ const store = useSessionStore()
 const form = reactive({ current: '', next: '' })
 const isChanged = ref(false)
 const { fieldErrors, errorKey, isSubmitting, submit } = useSubmit()
-const leaving = useSubmit()
 
 async function changePassword() {
   isChanged.value = await submit(() => apiSend('PUT', 'me/password', { current_password: form.current, password: form.next }))
@@ -33,7 +33,6 @@ async function changePassword() {
       <SubmitRow :label="$t('account.savePassword')" :is-submitting="isSubmitting" :error-key="errorKey" />
     </form>
     <SecondFactorCard class="mt-4" />
-    <p v-if="leaving.errorKey.value" role="alert" class="notice mt-4 bg-danger/10 text-danger">{{ $t(leaving.errorKey.value) }}</p>
-    <button type="button" class="btn btn-plain mt-4 w-full text-danger" :disabled="leaving.isSubmitting.value" @click="leaving.submit(store.logOut)">{{ $t('account.logOut') }}</button>
+    <LogOutButton class="btn btn-plain mt-4 w-full gap-2 text-danger" />
   </section>
 </template>

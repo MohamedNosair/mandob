@@ -17,4 +17,8 @@ return [
     'assignment' => 'Dotation introuvable ou attribuée à un autre vendeur.',
     'active_collector' => 'Choisissez un vendeur actif.',
     'nothing_to_move' => 'Ce vendeur n\'a aucune facture à encaisser.',
+    'changed' => "La facture vient d'être modifiée. Rouvrez-la pour voir la dernière version.",
+    'nothing_changed' => "Rien n'a changé dans la facture.",
+    'too_large' => 'Le total de la facture dépasse la limite.',
+    'beyond_custody' => "La quantité dépasse ce que le vendeur détient de :name. Corrigez d'abord la dotation.",
 ];

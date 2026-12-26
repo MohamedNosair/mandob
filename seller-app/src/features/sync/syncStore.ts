@@ -25,7 +25,7 @@ export const useSyncStore = defineStore('sync', () => {
 
     try {
       await syncNow(db, createSyncApi(session.session.token))
-      errorKey.value = null
+      errorKey.value = (await isServerBehind()) ? 'errors.notTaken' : null
       failures = 0
       nextAutomaticAttempt = 0
     } catch (error) {
@@ -33,6 +33,12 @@ export const useSyncStore = defineStore('sync', () => {
     } finally {
       isSyncing.value = false
     }
+  }
+
+  /** Something was sent and the server asked for it again, which would otherwise look like a sync that did nothing. */
+  async function isServerBehind(): Promise<boolean> {
+    const pending = [...(await db.invoices.where({ sync_status: 'pending' }).toArray()), ...(await db.payments.where({ sync_status: 'pending' }).toArray())]
+    return pending.some(({ attempts }) => attempts > 0)
   }
 
   /** Waits longer after each failure, to spare the battery and the data plan. */

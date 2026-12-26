@@ -8,6 +8,7 @@ import { openDebts } from '@/features/collections/debts'
 import SyncPanel from '@/features/sync/SyncPanel.vue'
 import AppIcon from '@/shared/components/AppIcon.vue'
 import { useLiveQuery } from '@/shared/composables/useLiveQuery'
+import AdminPanelLink from '@/features/account/AdminPanelLink.vue'
 import { useOfflineReady } from '@/shared/composables/useOfflineReady'
 import { businessDate, formatMoney } from '@/shared/format'
 
@@ -31,6 +32,7 @@ const dueCount = useLiveQuery(async () => {
 
 <template>
   <section class="flex flex-col gap-5">
+    <AdminPanelLink />
     <div class="drop-shadow-sm">
       <div class="receipt-edge rounded-t-2xl bg-paper px-5 pt-5">
         <div class="flex items-baseline justify-between gap-3">

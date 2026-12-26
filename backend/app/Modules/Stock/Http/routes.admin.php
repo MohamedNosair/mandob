@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Stock\Http\Controllers\CustodiesController;
+use App\Modules\Stock\Http\Controllers\StoreController;
 use Illuminate\Support\Facades\Route;
 
 Route::controller(CustodiesController::class)->prefix('custodies')->whereNumber('custody')->group(function (): void {
@@ -14,3 +15,6 @@ Route::controller(CustodiesController::class)->prefix('custodies')->whereNumber(
 });
 
 Route::get('sellers/{seller}/custodies', [CustodiesController::class, 'ofSeller'])->whereNumber('seller')->name('admin.sellers.custodies');
+Route::get('seller-cash', [CustodiesController::class, 'cash'])->name('admin.seller-cash');
+Route::get('store', [StoreController::class, 'index'])->name('admin.store.index');
+Route::put('store/{product}', [StoreController::class, 'count'])->whereNumber('product')->name('admin.store.count');

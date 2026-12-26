@@ -6,7 +6,6 @@ namespace App\Modules\Identity\Http\Controllers;
 
 use App\Modules\Identity\Application\Ports\Sellers;
 use App\Modules\Identity\Application\UseCases\ResetSellerPassword;
-use App\Modules\Identity\Domain\UserRole;
 use App\Modules\Identity\Http\Requests\AddSellerRequest;
 use App\Modules\Identity\Http\Requests\ResetPasswordRequest;
 use App\Modules\Identity\Http\Requests\SellerRequest;
@@ -23,7 +22,7 @@ final readonly class SellersController
 
     public function index(): AnonymousResourceCollection
     {
-        return SellerResource::collection(User::query()->where('role', UserRole::Seller)->with('devices.token')->orderBy('name')->get());
+        return SellerResource::collection(User::query()->whoSell()->with('devices.token')->orderBy('name')->get());
     }
 
     public function store(AddSellerRequest $request): JsonResponse

@@ -6,7 +6,7 @@ namespace App\Modules\Identity\Application\Contracts;
 
 interface SellerDirectory
 {
-    /** False for an unknown user and for an admin too. */
+    /** False for an unknown user, and for an admin who never logged in to the seller app. */
     public function isActiveSeller(int $userId): bool;
 
     /**
@@ -15,6 +15,9 @@ interface SellerDirectory
      * @return list<array{invoice_prefix: string, last_seen_at: string|null}> null when logged out; revoked phones are left out
      */
     public function phones(int $sellerId): array;
+
+    /** @return array<int, string> names by id of all who sell, deactivated ones and selling admins too */
+    public function all(): array;
 
     /**
      * Deactivated sellers too: their earlier work stays. Admins too, for who did what.

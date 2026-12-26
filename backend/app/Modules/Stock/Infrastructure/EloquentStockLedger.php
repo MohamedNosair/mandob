@@ -30,15 +30,26 @@ final readonly class EloquentStockLedger implements StockLedger
 
     public function recordSale(Custody $custody, Sale $sale): array
     {
+        return $this->record($custody, $sale, null);
+    }
+
+    public function correctSale(Custody $custody, Sale $difference, int $adminId): array
+    {
+        return $this->record($custody, $difference, $adminId);
+    }
+
+    /** @return array<int, int> */
+    private function record(Custody $custody, Sale $sale, ?int $adminId): array
+    {
         // A closed custody was already counted and settled, so its balance says nothing about this sale.
         $missing = $custody->isClosed ? [] : $this->missingQuantities($custody, $sale);
 
         foreach ($sale->quantitiesMilli as $productId => $milli) {
-            $this->move($custody, $sale, MovementType::Sale, $productId, -$milli);
+            $this->move($custody, $sale, $adminId, [MovementType::Sale, $productId, -$milli]);
 
             if ($custody->isClosed) {
                 // The goods were settled as returned or short; take that back now that a sale explains them.
-                $this->move($custody, $sale, MovementType::Adjustment, $productId, $milli);
+                $this->move($custody, $sale, $adminId, [MovementType::Adjustment, $productId, $milli]);
             }
         }
 
@@ -88,8 +99,11 @@ final readonly class EloquentStockLedger implements StockLedger
         return $missing;
     }
 
-    private function move(Custody $custody, Sale $sale, MovementType $type, int $productId, int $milli): void
+    /** @param array{MovementType, int, int} $movement type, product id and signed thousandths */
+    private function move(Custody $custody, Sale $sale, ?int $adminId, array $movement): void
     {
+        [$type, $productId, $milli] = $movement;
+
         StockMovement::query()->create([
             'seller_id' => $custody->sellerId,
             'product_id' => $productId,
@@ -97,6 +111,7 @@ final readonly class EloquentStockLedger implements StockLedger
             'invoice_id' => $sale->invoiceId,
             'type' => $type->value,
             'quantity' => Decimal::quantity($milli),
+            'created_by' => $adminId,
             'occurred_at' => $sale->occurredAt,
             'created_at' => now(),
         ]);

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Shared\Database\CheckConstraint;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -22,9 +22,9 @@ return new class extends Migration
             $table->timestamp('captured_at')->nullable();
         });
 
-        DB::statement("ALTER TABLE invoice_locations ADD CONSTRAINT invoice_locations_status_check CHECK (status IN ('captured', 'low_accuracy', 'unavailable', 'permission_denied', 'timeout'))");
-        DB::statement("ALTER TABLE invoice_locations ADD CONSTRAINT invoice_locations_coordinates_check CHECK ((status IN ('captured', 'low_accuracy')) = (latitude IS NOT NULL AND longitude IS NOT NULL AND accuracy_m IS NOT NULL AND captured_at IS NOT NULL))");
-        DB::statement('ALTER TABLE invoice_locations ADD CONSTRAINT invoice_locations_range_check CHECK (latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180)');
+        CheckConstraint::alter("ALTER TABLE invoice_locations ADD CONSTRAINT invoice_locations_status_check CHECK (status IN ('captured', 'low_accuracy', 'unavailable', 'permission_denied', 'timeout'))");
+        CheckConstraint::alter("ALTER TABLE invoice_locations ADD CONSTRAINT invoice_locations_coordinates_check CHECK ((status IN ('captured', 'low_accuracy')) = (latitude IS NOT NULL AND longitude IS NOT NULL AND accuracy_m IS NOT NULL AND captured_at IS NOT NULL))");
+        CheckConstraint::alter('ALTER TABLE invoice_locations ADD CONSTRAINT invoice_locations_range_check CHECK (latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180)');
     }
 
     public function down(): void

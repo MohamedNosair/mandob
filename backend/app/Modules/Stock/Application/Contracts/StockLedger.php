@@ -19,6 +19,13 @@ interface StockLedger
      */
     public function recordSale(Custody $custody, Sale $sale): array;
 
+    /**
+     * Records how a correction changes a sale. Quantities are what was sold on top of it, below zero for less.
+     *
+     * @return array<int, int> quantity missing in thousandths, keyed by product id
+     */
+    public function correctSale(Custody $custody, Sale $difference, int $adminId): array;
+
     /** The seller's latest custody that is not closed. */
     public function currentCustody(int $sellerId): ?CustodyBalance;
 }

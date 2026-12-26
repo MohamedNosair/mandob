@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Shared\Database\CheckConstraint;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -32,7 +32,7 @@ return new class extends Migration
             $table->unique(['invoice_id', 'type']);
         });
 
-        DB::statement("ALTER TABLE invoice_photos ADD CONSTRAINT invoice_photos_type_check CHECK (type IN ('paper_invoice', 'place'))");
+        CheckConstraint::alter("ALTER TABLE invoice_photos ADD CONSTRAINT invoice_photos_type_check CHECK (type IN ('paper_invoice', 'place'))");
     }
 
     public function down(): void

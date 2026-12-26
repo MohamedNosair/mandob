@@ -14,5 +14,6 @@ final readonly class LoginAttempt
         public string $deviceUuid,
         public ?string $tenantCode,
         public ?string $appVersion,
+        #[SensitiveParameter] public ?string $code,
     ) {}
 }

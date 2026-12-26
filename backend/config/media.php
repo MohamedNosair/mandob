@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    // Any private S3-compatible bucket. Supabase Storage in production (ADR 0006).
+    // Any private S3-compatible bucket. Supabase Storage in production (ADR 0006); local_photos keeps them on this machine.
     'disk' => env('MEDIA_DISK', 's3'),
 
     'upload_url_minutes' => 10,

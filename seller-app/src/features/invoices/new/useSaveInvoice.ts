@@ -1,5 +1,7 @@
 import { onMounted, onUnmounted, ref, toRaw } from 'vue'
+import { correctInvoice, NotRefusedAnymore } from '../correctInvoice'
 import { createInvoice, NotEnoughStock } from '../createInvoice'
+import type { InvoiceDraft } from '../draft'
 import { useDraftStore } from './draftStore'
 import { db } from '@/db'
 import type { LocalInvoice } from '@/db/types'
@@ -37,12 +39,7 @@ export function useSaveInvoice() {
     stopGps()
 
     try {
-      savedInvoice.value = await createInvoice(db, {
-        draft: JSON.parse(JSON.stringify(store.draft)),
-        photos: { paper_invoice: toRaw(store.photos.paper_invoice), place: toRaw(store.photos.place) },
-        location: await captureLocation(),
-        invoicePrefix: session.session.invoice_prefix,
-      })
+      savedInvoice.value = await write(session.session.invoice_prefix)
       navigator.vibrate?.(80)
       await store.clear()
       void useSyncStore().syncIfDue()
@@ -53,8 +50,17 @@ export function useSaveInvoice() {
     }
   }
 
+  async function write(invoicePrefix: string): Promise<LocalInvoice> {
+    const draft: InvoiceDraft = JSON.parse(JSON.stringify(store.draft))
+    const photos = { paper_invoice: toRaw(store.photos.paper_invoice), place: toRaw(store.photos.place) }
+    if (draft.correcting) return correctInvoice(db, draft.correcting.uuid, { draft, photos, invoicePrefix })
+
+    return createInvoice(db, { draft, photos, location: await captureLocation(), invoicePrefix })
+  }
+
   function explain(error: unknown): { key: string; product?: string } {
     if (error instanceof NotEnoughStock) return { key: 'newInvoice.notEnoughStock', product: error.productName }
+    if (error instanceof NotRefusedAnymore) return { key: 'newInvoice.notRefusedAnymore' }
     console.error('The invoice was not saved', error)
     const isFull = error instanceof Error && error.name === 'QuotaExceededError'
     return { key: isFull ? 'newInvoice.phoneFull' : 'newInvoice.saveFailed' }

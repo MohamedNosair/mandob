@@ -21,12 +21,12 @@ final class DiskObjectStorage implements ObjectStorage
         $signed = Storage::disk($this->disk())->temporaryUploadUrl($key, $expiresAt, ['ContentType' => $mime]);
 
         // The signed list also names the host, which a browser sets itself and refuses to take from a script.
-        return new UploadTicket($signed['url'], ['Content-Type' => $mime]);
+        return new UploadTicket($this->reachable($this->disk(), $signed['url']), ['Content-Type' => $mime]);
     }
 
     public function viewUrl(string $disk, string $key): string
     {
-        return Storage::disk($disk)->temporaryUrl($key, now()->addMinutes((int) config('media.view_url_minutes')));
+        return $this->reachable($disk, Storage::disk($disk)->temporaryUrl($key, now()->addMinutes((int) config('media.view_url_minutes'))));
     }
 
     public function read(string $disk, string $key, int $maxBytes): ?string
@@ -35,5 +35,13 @@ final class DiskObjectStorage implements ObjectStorage
 
         // The size is asked first: a client could upload far more than it announced.
         return $storage->exists($key) && $storage->size($key) <= $maxBytes ? $storage->get($key) : null;
+    }
+
+    /** Files on this machine are reached through each app's own address, which only the browser knows: it gets the path alone. */
+    private function reachable(string $disk, string $url): string
+    {
+        return config("filesystems.disks.{$disk}.driver") === 'local'
+            ? parse_url($url, PHP_URL_PATH).'?'.parse_url($url, PHP_URL_QUERY)
+            : $url;
     }
 }

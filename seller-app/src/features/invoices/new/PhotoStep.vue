@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { nextDeviceNumber } from '../createInvoice'
+import { needsPhotos } from '../draft'
 import { useDraftStore } from './draftStore'
 import { db } from '@/db'
 import type { PhotoType } from '@/db/types'
@@ -17,7 +18,7 @@ const isWorking = ref(false)
 const hasFailed = ref(false)
 const previewUrl = ref<string | null>(null)
 const photo = computed(() => store.photos[type])
-const number = useLiveQuery(() => nextDeviceNumber(db, session.session?.invoice_prefix ?? ''), '')
+const number = useLiveQuery(async () => store.draft.correcting?.device_number ?? (await nextDeviceNumber(db, session.session?.invoice_prefix ?? '')), '')
 
 const releasePreview = () => previewUrl.value && URL.revokeObjectURL(previewUrl.value)
 watch(
@@ -56,6 +57,8 @@ async function take(event: Event) {
       <p dir="ltr" class="mt-1 text-3xl font-semibold tracking-wide tabular-nums">{{ number }}</p>
     </div>
     <p v-else class="text-muted">{{ $t('newInvoice.placeHint') }}</p>
+
+    <p v-if="!needsPhotos(store.draft)" class="text-muted">{{ $t('newInvoice.photoOptional') }}</p>
 
     <img v-if="previewUrl" :src="previewUrl" :alt="$t(`newInvoice.photoAlt.${type}`)" class="max-h-[45dvh] w-full rounded-2xl bg-paper object-contain" />
 

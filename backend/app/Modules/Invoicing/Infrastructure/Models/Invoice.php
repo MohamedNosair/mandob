@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property int $collector_id
  * @property int $customer_id
  * @property int $area_id
+ * @property int $assignment_id
  * @property string $device_number
  * @property string $business_date
  * @property string $payment_type
@@ -28,8 +29,9 @@ use Illuminate\Support\Carbon;
  * @property string $balance_due
  * @property Carbon $issued_at
  * @property Carbon $received_at
+ * @property Carbon|null $corrected_at
  */
-#[Fillable(['uuid', 'device_number', 'seller_id', 'collector_id', 'device_id', 'customer_id', 'area_id', 'assignment_id', 'business_date', 'payment_type', 'total', 'issued_at', 'received_at'])]
+#[Fillable(['uuid', 'device_number', 'seller_id', 'collector_id', 'device_id', 'customer_id', 'area_id', 'assignment_id', 'business_date', 'payment_type', 'total', 'issued_at', 'received_at', 'corrected_at'])]
 final class Invoice extends Model
 {
     use BelongsToTenant;
@@ -37,7 +39,15 @@ final class Invoice extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['issued_at' => 'datetime', 'received_at' => 'datetime'];
+        return [
+            'total' => 'decimal:2',
+            'paid_at_sale' => 'decimal:2',
+            'paid_amount' => 'decimal:2',
+            'balance_due' => 'decimal:2',
+            'issued_at' => 'datetime',
+            'received_at' => 'datetime',
+            'corrected_at' => 'datetime',
+        ];
     }
 
     /** @return HasMany<InvoiceItem, $this> */
@@ -56,6 +66,12 @@ final class Invoice extends Model
     public function transfers(): HasMany
     {
         return $this->hasMany(InvoiceTransfer::class);
+    }
+
+    /** @return HasMany<InvoiceCorrection, $this> */
+    public function corrections(): HasMany
+    {
+        return $this->hasMany(InvoiceCorrection::class);
     }
 
     /** @return HasMany<InvoiceReviewFlag, $this> */

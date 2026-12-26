@@ -7,7 +7,7 @@ namespace App\Modules\Media\Application\Contracts;
 /** Stored photos, for the admin. One still waiting for its file counts as missing. */
 interface InvoicePhotos
 {
-    /** Every invoice needs one photo of each type. */
+    /** One photo of each type. */
     public const int PER_INVOICE = 2;
 
     /**

@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import CustodyCard from './CustodyCard.vue'
+import SellerCashCard from './SellerCashCard.vue'
 import { apiGet } from '@/services/apiClient'
 import type { CustodyDay, Seller } from '@/services/records'
 import LoadState from '@/shared/components/LoadState.vue'
@@ -42,6 +43,8 @@ function show(event: Event) {
         <input type="date" class="field w-auto" :value="data?.day.date" :max="data?.day.today" @change="show" />
       </label>
     </PageHeader>
+    <!-- What they carry now, so it does not belong to an earlier day. -->
+    <SellerCashCard v-if="isToday" />
     <LoadState :is-loading="isLoading" :error-key="errorKey" :is-empty="!waiting.length && !data?.day.custodies.length" :empty="isToday ? $t('custody.noSellers') : $t('custody.emptyDay')" @retry="reload" />
 
     <template v-if="waiting.length">

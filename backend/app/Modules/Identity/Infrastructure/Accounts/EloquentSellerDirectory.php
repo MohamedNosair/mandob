@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Modules\Identity\Infrastructure\Accounts;
 
 use App\Modules\Identity\Application\Contracts\SellerDirectory;
-use App\Modules\Identity\Domain\UserRole;
 use App\Modules\Identity\Infrastructure\Models\Device;
 use App\Modules\Identity\Infrastructure\Models\User;
 
@@ -13,7 +12,7 @@ final class EloquentSellerDirectory implements SellerDirectory
 {
     public function isActiveSeller(int $userId): bool
     {
-        return User::query()->whereKey($userId)->where(['role' => UserRole::Seller, 'is_active' => true])->exists();
+        return User::query()->whoSell()->whereKey($userId)->where('is_active', true)->exists();
     }
 
     public function phones(int $sellerId): array
@@ -25,6 +24,11 @@ final class EloquentSellerDirectory implements SellerDirectory
                 'invoice_prefix' => $device->invoicePrefix(),
                 'last_seen_at' => $device->lastSeenAt()?->toIso8601String(),
             ])->all());
+    }
+
+    public function all(): array
+    {
+        return User::query()->whoSell()->orderBy('name')->pluck('name', 'id')->all();
     }
 
     public function names(array $userIds): array

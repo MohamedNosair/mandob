@@ -14,13 +14,16 @@ use ReflectionClass;
  * Http/routes.php is private by default (token, tenant, active user). A module that
  * needs an unauthenticated endpoint has to say so by putting it in Http/routes.public.php.
  * Http/routes.admin.php is for admins only and lives under /admin.
- * Http/routes.sync.php stays open to a deactivated seller, who may still hold unsent sales (ADR 0004).
+ * Http/routes.platform.php is for the super admin, who belongs to no company, and lives under /platform.
+ * Http/routes.sync.php stays open to a deactivated seller, who may still hold unsent sales (ADR 0004), and to a stopped company (ADR 0011).
  */
 abstract class ModuleServiceProvider extends ServiceProvider
 {
     private const string API_PREFIX = 'api/v1';
 
     private const string ADMIN_PREFIX = 'api/v1/admin';
+
+    private const string PLATFORM_PREFIX = 'api/v1/platform';
 
     public function boot(): void
     {
@@ -32,6 +35,7 @@ abstract class ModuleServiceProvider extends ServiceProvider
 
         $this->registerRoutes('Http/routes.php', ['api', 'api.private']);
         $this->registerRoutes('Http/routes.admin.php', ['api', 'api.admin'], self::ADMIN_PREFIX);
+        $this->registerRoutes('Http/routes.platform.php', ['api', 'api.platform'], self::PLATFORM_PREFIX);
         $this->registerRoutes('Http/routes.sync.php', ['api', 'api.sync']);
         $this->registerRoutes('Http/routes.public.php', ['api']);
     }

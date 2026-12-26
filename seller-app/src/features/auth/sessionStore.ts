@@ -14,6 +14,8 @@ export interface Credentials {
   phone: string
   password: string
   tenant_code: string | null
+  /** Only for an admin who switched the second step on. */
+  code: string | null
 }
 
 /** The phone still holds sales of the seller who used it before. */

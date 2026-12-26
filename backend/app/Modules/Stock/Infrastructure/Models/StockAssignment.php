@@ -27,6 +27,6 @@ final class StockAssignment extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['assigned_at' => 'datetime', 'closed_at' => 'datetime'];
+        return ['cash_expected' => 'decimal:2', 'cash_received' => 'decimal:2', 'assigned_at' => 'datetime', 'closed_at' => 'datetime'];
     }
 }

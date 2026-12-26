@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Identity\Application\Ports\Devices;
 use App\Modules\Identity\Infrastructure\Models\User;
+use App\Modules\Media\Application\Ports\ObjectStorage;
 use App\Modules\Media\Infrastructure\Models\InvoicePhoto;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -160,4 +161,19 @@ it('signs a link for a private S3 bucket that carries no secret and expires', fu
         ->toMatch('/X-Amz-Expires=(600|59\d)&/')
         ->toContain('X-Amz-Signature=')
         ->not->toContain('top-secret', 'checksum');
+});
+
+it('takes, checks and shows a photo without a bucket, through links that work under any address', function (): void {
+    config(['media.disk' => 'local_photos', 'filesystems.disks.local_photos.root' => Storage::fake('photos-test')->path('')]);
+
+    $url = (string) ($this->request)(photoOf(picture()))->assertOk()->json('data.upload.url');
+    expect($url)->toStartWith("/api/local-photos/{$this->key}?");
+
+    $this->call('PUT', strtok($url, '?').'?upload=1&signature=wrong', content: picture())->assertForbidden();
+    $this->call('PUT', $url, content: picture())->assertNoContent();
+    ($this->complete)()->assertOk()->assertJsonPath('data.status', 'uploaded');
+
+    $view = app(ObjectStorage::class)->viewUrl('local_photos', $this->key);
+    expect($this->get($view)->assertOk()->streamedContent())->toBe(picture());
+    $this->get("/api/local-photos/{$this->key}")->assertForbidden();
 });

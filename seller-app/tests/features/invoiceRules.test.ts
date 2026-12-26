@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makePhoto, makeSale } from '../support/factories'
-import { isStepComplete } from '@/features/invoices/draft'
+import { isStepComplete, stepToResume } from '@/features/invoices/draft'
 import { fitToStock } from '@/features/invoices/fitToStock'
 import { addMonths, lineTotal, splitInstallments } from '@/features/invoices/invoiceMath'
 import { businessDate } from '@/shared/format'
@@ -44,12 +44,20 @@ describe('the draft', () => {
   const photos = { paper_invoice: makePhoto(), place: makePhoto() }
 
   it('can be saved only with a customer, goods, a payment plan and both photos', () => {
-    const { draft } = makeSale()
+    const { draft } = makeSale({ payment_type: 'deferred' })
 
     expect(isStepComplete('review', draft, photos)).toBe(true)
     expect(isStepComplete('review', { ...draft, customer: null }, photos)).toBe(false)
     expect(isStepComplete('review', { ...draft, lines: [] }, photos)).toBe(false)
     expect(isStepComplete('review', draft, { paper_invoice: photos.paper_invoice })).toBe(false)
+  })
+
+  it('ADR 0004 #8: leaves the photos of a cash sale to the seller, but still offers them after a restart', () => {
+    const { draft } = makeSale()
+
+    expect(isStepComplete('review', draft, {})).toBe(true)
+    expect(isStepComplete('review', { ...draft, payment_type: 'deferred' }, {})).toBe(false)
+    expect([stepToResume(draft, {}), stepToResume(draft, { paper_invoice: photos.paper_invoice }), stepToResume(draft, photos)]).toEqual(['paper', 'place', 'review'])
   })
 
   it('needs installments that match the total', () => {

@@ -15,6 +15,7 @@ use App\Modules\Stock\Infrastructure\Models\StockAssignment;
 use App\Modules\Stock\Infrastructure\Models\StockAssignmentItem;
 use App\Modules\Stock\Infrastructure\Models\StockMovement;
 use App\Shared\Numbers\Decimal;
+use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
 final readonly class EloquentCustodies implements Custodies
@@ -122,9 +123,17 @@ final readonly class EloquentCustodies implements Custodies
         ])->save();
     }
 
-    public function cashAlreadySettled(int $sellerId): int
+    public function settledCash(array $sellerIds): array
     {
-        return Decimal::minor((string) StockAssignment::query()->where('seller_id', $sellerId)->sum('cash_expected'));
+        return StockAssignment::query()->whereIn('seller_id', $sellerIds)->whereNotNull('cash_expected')->groupBy('seller_id')
+            ->selectRaw('seller_id, SUM(cash_expected) AS cash, MAX(closed_at) AS last_at')
+            ->toBase()
+            ->get()
+            ->mapWithKeys(fn (object $row): array => [(int) $row->seller_id => [
+                'cash_minor' => Decimal::minor((string) $row->cash),
+                'last_at' => new DateTimeImmutable((string) $row->last_at),
+            ]])
+            ->all();
     }
 
     /** @param array{MovementType, int, int} $movement type, product id and signed thousandths */

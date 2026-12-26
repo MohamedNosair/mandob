@@ -14,6 +14,7 @@ final readonly class SubmittedInvoice
     /**
      * @param  non-empty-list<SubmittedItem>  $items
      * @param  list<SubmittedInstallment>  $installments
+     * @param  array<string, mixed>  $payload  as it arrived, to compare with what was refused before
      */
     public function __construct(
         public string $uuid,
@@ -28,5 +29,7 @@ final readonly class SubmittedInvoice
         public array $items,
         public array $installments,
         public LocationFix $location,
+        public ?DateTimeImmutable $correctedAt,
+        public array $payload,
     ) {}
 }

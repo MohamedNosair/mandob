@@ -25,9 +25,12 @@ Hands in invoices saved on a device. Safe to repeat: `uuid` is the idempotency k
 }
 ```
 
+`customer_name` and `corrected_at` are optional: the name as the phone shows it, and when the seller corrected the invoice after a refusal.
+
 `paid_minor` is the whole total for `cash`, 0 for `deferred`, and the down payment for `installments`.
 For a customer registered offline, send `new_customer` instead of `customer_id`:
-`{ "uuid", "name", "area_id", "phone" }`. Several invoices may carry the same one; it is stored once and marked for review.
+`{ "uuid", "name", "area_id" or "area_name", "address", "phone" }`; `address` and `phone` may be null.
+`area_name` is for an area that is not in the list: one with that name is used, or added with the customer. Several invoices may carry the same one; it is stored once and marked for review.
 When there is no location, send its `status` only.
 
 The answer is 200 with one result per invoice, in the same order:
@@ -40,4 +43,6 @@ The answer is 200 with one result per invoice, in the same order:
 | `retry` | The server failed on this one | keeps it pending |
 
 `created` and `duplicate` carry `server_id`, `customer_id`, `invoice_number` and `review_reasons`:
-`different_price`, `exceeds_stock`, `issued_after_deactivation`, `arrived_after_custody_closed`, `device_clock_ahead`.
+`different_price`, `exceeds_stock`, `issued_after_deactivation`, `arrived_after_custody_closed`, `device_clock_ahead`, `corrected_after_refusal`.
+
+The server keeps a copy of every rejected invoice that has a readable `uuid`. If the copy cannot be saved, the answer is `retry` instead of `rejected`.

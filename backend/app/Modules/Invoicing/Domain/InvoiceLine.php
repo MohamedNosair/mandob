@@ -15,10 +15,15 @@ final readonly class InvoiceLine
     ) {}
 
     /** Rounds half up, exactly like the app does. */
+    public static function priced(int $quantityMilli, int $unitPriceMinor): self
+    {
+        $exact = $quantityMilli * $unitPriceMinor;
+
+        return new self($quantityMilli, $unitPriceMinor, intdiv($exact + intdiv(self::MILLI_PER_UNIT, 2), self::MILLI_PER_UNIT));
+    }
+
     public function isPricedCorrectly(): bool
     {
-        $exact = $this->quantityMilli * $this->unitPriceMinor;
-
-        return $this->lineTotalMinor === intdiv($exact + intdiv(self::MILLI_PER_UNIT, 2), self::MILLI_PER_UNIT);
+        return $this->lineTotalMinor === self::priced($this->quantityMilli, $this->unitPriceMinor)->lineTotalMinor;
     }
 }

@@ -53,6 +53,18 @@ it('asks for the code at login once it was confirmed', function (): void {
     ($this->logIn)(mb_substr($arabic, 0, 3).' '.mb_substr($arabic, 3))->assertOk()->assertJsonStructure(['data' => ['token']]);
 });
 
+it('asks for the code in the seller app too, so a password alone opens nothing', function (): void {
+    ($this->turnOn)();
+    $onPhone = function (?string $code): TestResponse {
+        $this->travel(1)->minutes();
+
+        return $this->flushHeaders()->postJson('api/v1/auth/login', ['phone' => $this->world->admin->phone, 'password' => 'secret-for-tests', 'device_uuid' => '7f3e8a52-6a0b-4a51-9a53-0d6f3c1d2e4b', 'code' => $code]);
+    };
+
+    $onPhone(null)->assertUnprocessable()->assertJsonPath('errors.code.0', __('identity.code_needed'));
+    $onPhone(appCode($this->secret, 60))->assertOk();
+});
+
 it('accepts a code once', function (): void {
     ($this->turnOn)();
     $code = appCode($this->secret, 60);

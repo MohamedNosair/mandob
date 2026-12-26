@@ -11,4 +11,5 @@ return [
     'closed' => 'Cette dotation est déjà clôturée.',
     'changed' => 'Les chiffres ont changé depuis l\'ouverture de la page. Vérifiez-les à nouveau.',
     'below_sold' => 'Le vendeur a déjà vendu plus de « :name » que cette quantité.',
+    'store_changed' => 'Le stock a changé depuis l\'ouverture de la page. Fermez puis rouvrez le produit.',
 ];

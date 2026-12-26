@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Customers\Infrastructure\Models\Area;
 use App\Modules\Customers\Infrastructure\Models\Customer;
 use App\Modules\Stock\Infrastructure\Models\StockMovement;
 use Illuminate\Support\Str;
@@ -43,6 +44,37 @@ it("refuses an area that is not the company's", function (): void {
     ($this->sync)(($this->invoice)())->assertJsonPath('data.0.status', 'rejected');
     $this->assertDatabaseMissing('customers', ['uuid' => $this->newCustomer['uuid']]);
 });
+
+it('adds an area the seller typed once, with the address, however many customers name it', function (): void {
+    $typed = fn (string $area): array => ['new_customer' => ['uuid' => (string) Str::uuid(), 'name' => 'محل', 'area_id' => null, 'area_name' => $area, 'phone' => null, 'address' => '5 شارع النصر، الدور الأول']];
+
+    $results = ($this->sync)(($this->invoice)($typed('دار السلام')), ($this->invoice)($typed(' دار  السلام ')), ($this->invoice)($typed('المعادي')))->json('data');
+    $customers = $this->world->inside(fn () => Customer::query()->whereNotNull('uuid')->orderBy('id')->get());
+    $areas = $this->world->inside(fn () => Area::query()->pluck('id', 'name'));
+
+    expect(array_column($results, 'status'))->toBe(['created', 'created', 'created'])
+        ->and($areas->keys()->sort()->values()->all())->toBe(['المعادي', 'دار السلام'])
+        ->and($customers->pluck('area_id')->all())->toBe([$areas['دار السلام'], $areas['دار السلام'], $areas['المعادي']])
+        ->and($customers->pluck('address')->unique()->all())->toBe(['5 شارع النصر، الدور الأول']);
+});
+
+it('does not keep a typed area when its invoice cannot be stored', function (): void {
+    StockMovement::creating(fn () => throw new RuntimeException('disk full'));
+    $this->newCustomer = [...$this->newCustomer, 'area_id' => null, 'area_name' => 'دار السلام'];
+
+    ($this->sync)(($this->invoice)())->assertJsonPath('data.0.status', 'retry');
+    $this->assertDatabaseMissing('areas', ['name' => 'دار السلام']);
+});
+
+it('needs an area id or an area name, not both and not neither', function (array $area): void {
+    $this->newCustomer = [...$this->newCustomer, ...$area];
+
+    ($this->sync)(($this->invoice)())->assertJsonPath('data.0.status', 'rejected');
+})->with([
+    'both' => [['area_name' => 'دار السلام']],
+    'neither' => [['area_id' => null]],
+    'an empty name' => [['area_id' => null, 'area_name' => '  ']],
+]);
 
 it('needs a known customer or a new one, not both and not neither', function (): void {
     $neither = $this->world->invoice();

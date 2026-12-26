@@ -49,6 +49,16 @@ return [
             'report' => false,
         ],
 
+        // Invoice photos without a bucket, for trying the apps on one machine. Under /api, which both apps already pass on.
+        'local_photos' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/photos'),
+            'url' => '/api/local-photos',
+            'serve' => env('APP_ENV', 'production') !== 'production',
+            'throw' => true,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

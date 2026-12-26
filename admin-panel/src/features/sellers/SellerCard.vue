@@ -14,6 +14,7 @@ const emit = defineEmits<{ edit: []; reset: []; toggle: []; move: []; revoke: [p
         <h2 dir="auto" class="typed-name text-lg font-semibold">{{ seller.name }}</h2>
         <p class="text-muted"><bdi dir="ltr">{{ seller.phone }}</bdi></p>
       </div>
+      <span v-if="seller.is_admin" class="shrink-0 rounded-full bg-ok/10 px-3 py-1 text-sm font-semibold text-ok">{{ $t('sellers.isAdmin') }}</span>
       <span v-if="!seller.is_active" class="shrink-0 rounded-full bg-wait/10 px-3 py-1 text-sm font-semibold text-wait">{{ $t('sellers.stopped') }}</span>
     </div>
 
@@ -30,11 +31,11 @@ const emit = defineEmits<{ edit: []; reset: []; toggle: []; move: []; revoke: [p
     <p v-else class="mt-2 text-sm text-muted">{{ $t('sellers.noDevice') }}</p>
 
     <div class="-mx-2 mt-1 flex flex-wrap gap-x-3">
-      <button type="button" class="text-action" @click="emit('edit')">{{ $t('sellers.edit') }}</button>
-      <button v-if="seller.is_active" type="button" class="text-action" @click="emit('reset')">{{ $t('sellers.reset') }}</button>
+      <button v-if="!seller.is_admin" type="button" class="text-action" @click="emit('edit')">{{ $t('sellers.edit') }}</button>
+      <button v-if="seller.is_active && !seller.is_admin" type="button" class="text-action" @click="emit('reset')">{{ $t('sellers.reset') }}</button>
       <RouterLink :to="{ name: 'sellerCustodies', params: { id: seller.id } }" class="text-action">{{ $t('custody.history') }}</RouterLink>
       <button type="button" class="text-action" @click="emit('move')">{{ $t('sellers.move') }}</button>
-      <button type="button" class="text-action" :class="{ 'text-danger': seller.is_active }" @click="emit('toggle')">{{ seller.is_active ? $t('sellers.stop') : $t('sellers.start') }}</button>
+      <button v-if="!seller.is_admin" type="button" class="text-action" :class="{ 'text-danger': seller.is_active }" @click="emit('toggle')">{{ seller.is_active ? $t('sellers.stop') : $t('sellers.start') }}</button>
     </div>
   </article>
 </template>

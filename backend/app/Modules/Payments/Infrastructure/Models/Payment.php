@@ -28,7 +28,7 @@ final class Payment extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['collected_at' => 'datetime', 'received_at' => 'datetime'];
+        return ['amount' => 'decimal:2', 'excess_amount' => 'decimal:2', 'collected_at' => 'datetime', 'received_at' => 'datetime'];
     }
 
     /** @return HasMany<PaymentCorrection, $this> */

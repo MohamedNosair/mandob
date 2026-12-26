@@ -59,12 +59,20 @@ final class EloquentPaymentStore implements Collections, PaymentStore
         }
     }
 
-    public function collectedBy(int $userId): int
+    public function collectedBy(array $userIds): array
     {
-        $payments = Payment::query()->where('collected_by', $userId);
-        $corrections = PaymentCorrection::query()->whereIn('payment_id', $payments->clone()->select('id'));
+        // Without a device the money was taken in the office, so nobody has to hand it over.
+        $payments = Payment::query()->whereIn('collected_by', $userIds)->whereNotNull('device_id')->groupBy('collected_by')
+            ->selectRaw('collected_by, SUM(amount) AS taken')
+            ->toBase()->pluck('taken', 'collected_by');
+        $corrections = PaymentCorrection::query()->join('payments', 'payments.id', '=', 'payment_corrections.payment_id')
+            ->whereIn('payments.collected_by', $userIds)->whereNotNull('payments.device_id')->groupBy('payments.collected_by')
+            ->selectRaw('payments.collected_by, SUM(payment_corrections.amount_change) AS changed')
+            ->toBase()->pluck('changed', 'collected_by');
 
-        return Decimal::minor((string) $payments->sum('amount')) + Decimal::minor((string) $corrections->sum('amount_change'));
+        return $payments
+            ->map(fn (mixed $sum, int $userId): int => Decimal::minor((string) $sum) + Decimal::minor((string) ($corrections[$userId] ?? '0')))
+            ->all();
     }
 
     public function onInvoice(int $invoiceId): array

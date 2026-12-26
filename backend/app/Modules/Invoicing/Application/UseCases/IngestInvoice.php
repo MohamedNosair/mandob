@@ -12,6 +12,7 @@ use App\Modules\Identity\Application\Contracts\SellerDevice;
 use App\Modules\Invoicing\Application\Contracts\IngestedInvoice;
 use App\Modules\Invoicing\Application\Contracts\InvoiceIntake;
 use App\Modules\Invoicing\Application\Contracts\InvoiceRejected;
+use App\Modules\Invoicing\Application\Contracts\RefusedInvoices;
 use App\Modules\Invoicing\Application\Contracts\SubmittedInvoice;
 use App\Modules\Invoicing\Application\Contracts\SubmittedItem;
 use App\Modules\Invoicing\Application\Data\NewInvoice;
@@ -37,6 +38,7 @@ final readonly class IngestInvoice implements InvoiceIntake
         private InvoiceLocations $locations,
         private InvoiceStore $invoices,
         private ReviewPolicy $review,
+        private RefusedInvoices $refused,
     ) {}
 
     public function ingest(SellerDevice $device, SubmittedInvoice $invoice): IngestedInvoice
@@ -78,9 +80,12 @@ final readonly class IngestInvoice implements InvoiceIntake
     /** @return array<string, string|null> */
     private function customerViolations(int|NewCustomer $customer): array
     {
-        return $customer instanceof NewCustomer
-            ? ['new_customer.area_id' => $this->customers->hasArea($customer->areaId) ? null : 'invoicing.area']
-            : ['customer_id' => $this->customers->find($customer) === null ? 'invoicing.customer' : null];
+        if (! $customer instanceof NewCustomer) {
+            return ['customer_id' => $this->customers->find($customer) === null ? 'invoicing.customer' : null];
+        }
+
+        // An area sent by name is added with the customer.
+        return ['new_customer.area_id' => is_string($customer->area) || $this->customers->hasArea($customer->area) ? null : 'invoicing.area'];
     }
 
     private function termsOf(SubmittedInvoice $invoice): InvoiceTerms
@@ -121,6 +126,8 @@ final readonly class IngestInvoice implements InvoiceIntake
             $invoice->issuedAt,
         ));
 
-        return $this->invoices->flag($invoiceId, $this->review->flagsFor($new, $custody, $missing));
+        $isCorrected = $this->refused->hasOtherVersion($new->device->sellerId, $invoice);
+
+        return $this->invoices->flag($invoiceId, $this->review->flagsFor($new, $custody, $missing, $isCorrected));
     }
 }

@@ -25,4 +25,10 @@ final class PaymentCorrection extends Model
     use BelongsToTenant;
 
     public const UPDATED_AT = null;
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['amount_change' => 'decimal:2', 'excess_change' => 'decimal:2'];
+    }
 }

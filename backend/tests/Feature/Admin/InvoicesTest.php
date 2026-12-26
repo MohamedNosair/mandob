@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Customers\Infrastructure\Models\Area;
 use App\Modules\Customers\Infrastructure\Models\Customer;
 use App\Modules\Invoicing\Infrastructure\Models\Invoice;
+use App\Modules\Invoicing\Infrastructure\Models\InvoiceRefusal;
 use App\Modules\Media\Infrastructure\Models\InvoicePhoto;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -37,7 +38,7 @@ describe('the list', function (): void {
             ->assertJsonPath('data.0.area_name', 'المعادي')
             ->assertJsonPath('data.0.balance_minor', 1050)
             ->assertJsonPath('data.*.location_status', ['timeout', 'captured'])
-            ->assertJsonPath('data.*.missing_photos', [2, 2])
+            ->assertJsonPath('data.*.missing_photos', [2, 0])
             ->assertJsonPath('meta.total', 2)
             ->assertJsonPath('totals', [
                 'cash' => ['count' => 1, 'total_minor' => 2100, 'balance_minor' => 0],
@@ -62,6 +63,8 @@ describe('the list', function (): void {
         'by another customer' => [fn (): array => ['customer_id' => $this->company->customer->id + 1], false],
         'open ones' => [fn (): array => ['status' => 'open'], true],
         'paid ones' => [fn (): array => ['status' => 'paid'], false],
+        'by type' => [fn (): array => ['payment_type' => 'deferred'], true],
+        'by another type' => [fn (): array => ['payment_type' => 'cash'], false],
         'to review' => [fn (): array => ['needs_review' => 1], false],
         'by number on the paper' => [fn (array $invoice): array => ['search' => $invoice['device_number']], true],
         'by customer name' => [fn (): array => ['search' => 'النور'], true],
@@ -106,7 +109,7 @@ describe('one invoice', function (): void {
 
     it('links to stored photos only, for a short time', function (): void {
         Storage::fake('s3');
-        $invoice = ($this->sell)();
+        $invoice = ($this->sellOnCredit)();
         $this->company->inside(function () use ($invoice): void {
             $id = Invoice::query()->where('uuid', $invoice['uuid'])->sole()->id;
             foreach (['paper_invoice' => now(), 'place' => null] as $type => $uploadedAt) {
@@ -195,4 +198,67 @@ it('puts invoices with a location on the map and counts the others', function ()
         ->assertJsonPath('data.without_location', 1)
         ->assertJsonPath('data.is_cut', false);
     ($this->admin)('GET', 'map?from=2026-12-27')->assertJsonCount(0, 'data.points');
+});
+
+describe('ADR 0004 #9: an invoice corrected after a refusal', function (): void {
+    beforeEach(function (): void {
+        $this->send = fn (array $invoice): TestResponse => ($this->as)($this->company->token, 'POST', 'sync/invoices', ['invoices' => [$invoice]]);
+        $this->refused = $this->company->invoice(['customer_id' => 999999, 'customer_name' => 'بقالة الحاج محمود', 'items' => [$this->company->item(3000)], 'total_minor' => 3150, 'paid_minor' => 3150]);
+        $this->accepted = [...$this->refused, 'customer_id' => $this->company->customer->id, 'items' => [$this->company->item(2000)], 'total_minor' => 2100, 'paid_minor' => 2100, 'corrected_at' => '2026-12-26T08:50:00+00:00'];
+    });
+
+    it('shows the admin what it was, why it was refused and when it changed', function (): void {
+        ($this->send)($this->refused)->assertJsonPath('data.0.status', 'rejected');
+        ($this->send)($this->accepted)->assertJsonPath('data.0.review_reasons', ['corrected_after_refusal']);
+
+        ($this->admin)('GET', "invoices/{$this->refused['uuid']}")->assertOk()
+            ->assertJsonPath('data.corrected_at', '2026-12-26T08:50:00+00:00')
+            ->assertJsonPath('data.total_minor', 2100)
+            ->assertJsonPath('data.refused_versions', [[
+                'refused_at' => '2026-12-26T09:00:00+00:00', 'errors' => [__('invoicing.customer')],
+                'customer_id' => 999999, 'customer_name' => 'بقالة الحاج محمود', 'payment_type' => 'cash', 'total_minor' => 3150, 'paid_minor' => 3150,
+                'items' => [['product_id' => $this->company->product->id, 'product_name' => 'منتج 1', 'quantity_milli' => 3000, 'unit_price_minor' => 1050]],
+            ]]);
+    });
+
+    it('is found out even when the phone does not say it was corrected', function (): void {
+        ($this->send)($this->refused);
+        unset($this->accepted['corrected_at']);
+
+        ($this->send)($this->accepted)->assertJsonPath('data.0.review_reasons', ['corrected_after_refusal']);
+    });
+
+    it('keeps one copy of the same refused invoice, as it arrived', function (): void {
+        ($this->send)($this->refused);
+        ($this->send)($this->refused);
+
+        $this->assertDatabaseCount('invoice_refusals', 1);
+        expect($this->company->inside(fn () => InvoiceRefusal::query()->sole()->data))->toEqual($this->refused);
+    });
+
+    it('is not marked when it is accepted unchanged', function (): void {
+        $custody = $this->company->assignment->seller_id;
+        $this->company->inside(fn () => $this->company->assignment->forceFill(['seller_id' => $this->world->admin->id])->save());
+        $invoice = $this->company->invoice();
+        ($this->send)($invoice)->assertJsonPath('data.0.status', 'rejected');
+        $this->company->inside(fn () => $this->company->assignment->forceFill(['seller_id' => $custody])->save());
+
+        ($this->send)($invoice)->assertJsonPath('data.0.status', 'created')->assertJsonPath('data.0.review_reasons', []);
+    });
+
+    it('keeps data that cannot be read, and shows the rest of it', function (): void {
+        ($this->send)([...$this->refused, 'total_minor' => 'x', 'items' => 'none'])->assertJsonPath('data.0.status', 'rejected');
+        ($this->send)($this->accepted)->assertJsonPath('data.0.status', 'created');
+
+        ($this->admin)('GET', "invoices/{$this->refused['uuid']}")->assertOk()
+            ->assertJsonPath('data.refused_versions.0.total_minor', null)
+            ->assertJsonPath('data.refused_versions.0.items', [])
+            ->assertJsonPath('data.refused_versions.0.paid_minor', 3150);
+    });
+
+    it('asks the phone to send it again when the copy could not be kept', function (): void {
+        InvoiceRefusal::creating(fn () => throw new RuntimeException('disk full'));
+
+        ($this->send)($this->refused)->assertJsonPath('data.0.status', 'retry');
+    });
 });

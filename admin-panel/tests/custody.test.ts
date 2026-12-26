@@ -19,6 +19,24 @@ describe('custody', () => {
     expect(wrapper.findAll('td').map((cell) => cell.text())).toEqual(['12.5', '2.5', '10'])
   })
 
+  it('shows the money each seller carries and where it came from, today only', async () => {
+    const cash = { seller_id: 5, seller_name: 'سيد', cash_sales_minor: 2100, down_payments_minor: 600, collections_minor: 1000, total_minor: 3700 }
+    serve({
+      'GET admin/custodies': day('2026-12-27', []), 'GET admin/custodies?date=2026-12-20': day('2026-12-20', []), 'GET admin/sellers': { data: [seller] },
+      'GET admin/seller-cash': { data: [cash, { ...cash, seller_id: 6, seller_name: 'منى', total_minor: 300 }] },
+    })
+    const { wrapper } = await open('/')
+
+    expect(wrapper.get('[aria-labelledby=seller-cash]').text()).toContain('40.00')
+    expect(wrapper.get('article').findAll('dd').map((amount) => amount.text())).toEqual(['21.00', '6.00', '10.00'])
+
+    const input = wrapper.get<HTMLInputElement>('input[type=date]')
+    input.element.value = '2026-12-20'
+    await input.trigger('change')
+    await settle()
+    expect(wrapper.find('[aria-labelledby=seller-cash]').exists()).toBe(false)
+  })
+
   it('offers no handover on an earlier day', async () => {
     serve({ 'GET admin/custodies': day('2026-12-27', []), 'GET admin/custodies?date=2026-12-20': day('2026-12-20', []), 'GET admin/sellers': { data: [seller] } })
     const { wrapper } = await open('/')
@@ -51,7 +69,7 @@ describe('custody', () => {
   })
 
   describe('handing over', () => {
-    const answers = { 'GET admin/sellers': { data: [seller] }, 'GET admin/products': { data: [product, { ...product, id: 2, name: 'سكر' }, { ...product, id: 3, name: 'شاي', is_active: false }] } }
+    const answers = { 'GET admin/store': { data: [{ product_id: 1, balance_milli: 10000 }] }, 'GET admin/sellers': { data: [seller] }, 'GET admin/products': { data: [product, { ...product, id: 2, name: 'سكر' }, { ...product, id: 3, name: 'شاي', is_active: false }] } }
     async function type(quantities: string[], extra: Record<string, unknown> = {}) {
       const calls = serve({ ...answers, ...extra })
       const { wrapper, router } = await open('/custody/new/5')
@@ -79,6 +97,15 @@ describe('custody', () => {
 
       expect(button('راجع العهدة')?.attributes('disabled')).toBeDefined()
       expect(wrapper.find('[role=alert]').exists()).toBe(isUnreadable)
+    })
+
+    it('warns when more is given than the store holds, without standing in the way', async () => {
+      const { wrapper, button } = await type(['10'])
+      expect(wrapper.text()).toContain('في المخزن: 10')
+      await wrapper.get('main li input').setValue('11')
+
+      expect(wrapper.text()).toContain('أكتر من اللي في المخزن: 10')
+      expect(button('راجع العهدة')?.attributes('disabled')).toBeUndefined()
     })
 
     it('explains a refusal and keeps what was typed', async () => {

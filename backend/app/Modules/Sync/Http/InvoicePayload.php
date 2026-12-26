@@ -29,11 +29,14 @@ final readonly class InvoicePayload
         'new_customer' => ['array'],
         'new_customer.uuid' => ['required_with:new_customer', 'uuid'],
         'new_customer.name' => ['required_with:new_customer', 'string', 'max:255'],
-        'new_customer.area_id' => ['required_with:new_customer', 'integer', 'min:1'],
+        'new_customer.area_id' => ['exclude_without:new_customer', 'required_without:new_customer.area_name', 'prohibits:new_customer.area_name', 'nullable', 'integer', 'min:1'],
+        'new_customer.area_name' => ['nullable', 'string', 'max:255'],
+        'new_customer.address' => ['nullable', 'string', 'max:255'],
         'new_customer.phone' => ['nullable', 'string', 'max:30'],
         'assignment_id' => ['required', 'integer', 'min:1'],
         'business_date' => ['required', 'date_format:Y-m-d'],
         'issued_at' => ['required', 'date', 'after:2020-01-01', 'before:2038-01-01'],
+        'corrected_at' => ['nullable', 'date', 'after:2020-01-01', 'before:2038-01-01'],
         'payment_type' => ['required', 'in:cash,installments,deferred'],
         'total_minor' => ['required', 'integer', 'min:0', self::AMOUNT],
         'paid_minor' => ['required', 'integer', 'min:0', self::AMOUNT],
@@ -65,8 +68,8 @@ final readonly class InvoicePayload
         $validator = Validator::make($this->payload, self::RULES);
 
         return $validator->fails()
-            ? new SyncEntry($uuid, null, $validator->errors()->toArray())
-            : new SyncEntry($uuid, $this->toInvoice($validator->validated()));
+            ? new SyncEntry($uuid, null, $validator->errors()->toArray(), $this->payload)
+            : new SyncEntry($uuid, $this->toInvoice($validator->validated()), payload: $this->payload);
     }
 
     /** @param array<string, mixed> $data */
@@ -85,13 +88,21 @@ final readonly class InvoicePayload
             items: array_map($this->toItem(...), $data['items']),
             installments: array_map($this->toInstallment(...), $data['installments'] ?? []),
             location: $this->toLocation($data['location']),
+            correctedAt: isset($data['corrected_at']) ? CarbonImmutable::parse($data['corrected_at'])->utc() : null,
+            payload: $this->payload,
         );
     }
 
     /** @param array<string, mixed> $customer */
     private function toNewCustomer(array $customer): NewCustomer
     {
-        return new NewCustomer(strtolower($customer['uuid']), $customer['name'], (int) $customer['area_id'], $customer['phone'] ?? null);
+        return new NewCustomer(
+            strtolower($customer['uuid']),
+            $customer['name'],
+            isset($customer['area_id']) ? (int) $customer['area_id'] : Str::squish($customer['area_name']),
+            $customer['phone'] ?? null,
+            $customer['address'] ?? null,
+        );
     }
 
     /** @param array<string, mixed> $item */

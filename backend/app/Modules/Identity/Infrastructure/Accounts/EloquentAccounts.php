@@ -6,20 +6,32 @@ namespace App\Modules\Identity\Infrastructure\Accounts;
 
 use App\Modules\Identity\Application\Data\Account;
 use App\Modules\Identity\Application\Ports\Accounts;
+use App\Modules\Identity\Application\Ports\PlatformAccounts;
 use App\Modules\Identity\Domain\UserRole;
 use App\Modules\Identity\Infrastructure\Models\User;
 use App\Shared\Exceptions\BusinessRuleException;
+use App\Shared\Tenancy\TenantScope;
 use Illuminate\Contracts\Hashing\Hasher;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use SensitiveParameter;
 
-final readonly class EloquentAccounts implements Accounts
+final readonly class EloquentAccounts implements Accounts, PlatformAccounts
 {
     public function __construct(private Hasher $hasher) {}
 
     public function verify(string $phone, #[SensitiveParameter] string $password): ?Account
     {
-        $user = User::query()->where('phone', $phone)->first();
+        return $this->check(User::query()->where('phone', $phone)->first(), $password);
+    }
 
+    public function verifySuperAdmin(string $phone, #[SensitiveParameter] string $password): ?Account
+    {
+        return $this->check($this->superAdmins()->where('phone', $phone)->first(), $password);
+    }
+
+    private function check(?User $user, #[SensitiveParameter] string $password): ?Account
+    {
         if ($user === null) {
             // Spend the same time as a real check, so timing does not reveal which phones exist.
             $this->hasher->make($password);
@@ -57,7 +69,33 @@ final readonly class EloquentAccounts implements Accounts
 
     public function issueExpiringToken(int $userId): string
     {
-        $user = User::query()->findOrFail($userId);
+        return $this->tokenFor(User::query()->findOrFail($userId));
+    }
+
+    public function issueSuperAdminToken(int $userId): string
+    {
+        return $this->tokenFor($this->superAdmins()->findOrFail($userId));
+    }
+
+    public function saveSuperAdmin(string $name, string $phone, #[SensitiveParameter] string $password): void
+    {
+        DB::transaction(function () use ($name, $phone, $password): void {
+            $user = $this->superAdmins()->where('phone', $phone)->lockForUpdate()->first() ?? new User;
+            $user->fill(['name' => $name, 'phone' => $phone, 'password' => $password])->forceFill(['role' => UserRole::SuperAdmin]);
+            // Quietly: the model event would ask for a company, and this account has none.
+            $user->saveQuietly();
+            $user->tokens()->delete();
+        });
+    }
+
+    /** @return Builder<User> */
+    private function superAdmins(): Builder
+    {
+        return User::query()->withoutGlobalScope(TenantScope::class)->where('role', UserRole::SuperAdmin);
+    }
+
+    private function tokenFor(User $user): string
+    {
         $user->tokens()->where('expires_at', '<', now())->delete();
 
         return $user->createToken('admin-panel', ['*'], now()->addHours(config('identity.admin_token_hours')))->plainTextToken;

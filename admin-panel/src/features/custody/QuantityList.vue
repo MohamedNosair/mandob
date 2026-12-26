@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import type { StoreLevels } from '@/features/products/store'
 import type { Product } from '@/services/records'
+import { formatQuantity } from '@/shared/format'
+import { MILLI_PER_UNIT, parseScaled } from '@/shared/numbers'
 import { searchable } from '@/shared/search'
 
-const props = defineProps<{ products: Product[]; isUnreadable: (id: number) => boolean }>()
+const props = defineProps<{ products: Product[]; isUnreadable: (id: number) => boolean; store?: StoreLevels }>()
 const typed = defineModel<Record<number, string>>({ required: true })
 const search = ref('')
 const found = computed(() => props.products.filter(({ name, sku }) => searchable(`${name} ${sku}`).includes(searchable(search.value))))
+/** Only a warning: the goods in the admin's hands are more certain than the count. */
+const isMoreThanLeft = (id: number) => (parseScaled(typed.value[id] ?? '', MILLI_PER_UNIT) ?? 0) > (props.store?.get(id) ?? Infinity)
 </script>
 
 <template>
@@ -18,6 +23,9 @@ const found = computed(() => props.products.filter(({ name, sku }) => searchable
         <label :for="`quantity-${product.id}`" class="min-w-0 flex-1">
           <span dir="auto" class="typed-name block font-semibold">{{ product.name }}</span>
           <span class="text-sm text-muted"><bdi>{{ product.sku }}</bdi></span>
+          <span v-if="store?.has(product.id)" class="block text-sm" :class="isMoreThanLeft(product.id) ? 'font-semibold text-danger' : 'text-muted'">
+            {{ $t(isMoreThanLeft(product.id) ? 'products.moreThanLeft' : 'products.inStore', { quantity: formatQuantity(store.get(product.id) ?? 0) }) }}
+          </span>
         </label>
         <input
           :id="`quantity-${product.id}`"

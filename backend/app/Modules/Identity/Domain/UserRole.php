@@ -9,6 +9,12 @@ enum UserRole: string
     case Admin = 'admin';
     case Seller = 'seller';
 
-    /** Reserved for the SaaS phase. Lives outside every tenant. */
+    /** Runs the platform: companies and their subscriptions. Lives outside every tenant. */
     case SuperAdmin = 'super_admin';
+
+    /** In a small company the admin also goes out selling, with the same account. */
+    public function maySell(): bool
+    {
+        return $this === self::Seller || $this === self::Admin;
+    }
 }

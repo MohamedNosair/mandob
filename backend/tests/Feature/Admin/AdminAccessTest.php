@@ -30,9 +30,8 @@ it('ends the admin session after its time', function (): void {
     $this->withToken($this->world->token)->getJson('api/v1/admin/sellers')->assertUnauthorized();
 });
 
-it('keeps sellers out of the panel and admins out of the seller app', function (): void {
-    ($this->logIn)($this->world->company->seller->phone)->assertUnprocessable()->assertJsonPath('errors.phone.0', __('identity.admins_only'));
-    ($this->logIn)($this->world->admin->phone, 'login')->assertUnprocessable()->assertJsonPath('errors.phone.0', __('identity.sellers_only'));
+it('keeps sellers out of the panel', function (): void {
+    ($this->logIn)($this->world->company->seller->phone)->assertUnprocessable()->assertJsonPath('errors.phone.0', __('identity.not_allowed_here'));
 });
 
 it('refuses a wrong password and a deactivated admin', function (): void {
@@ -43,9 +42,11 @@ it('refuses a wrong password and a deactivated admin', function (): void {
     $this->withToken($this->world->token)->getJson('api/v1/admin/sellers')->assertForbidden();
 });
 
-it("answers a seller's token with 403 and no token with 401 on every admin route", function (): void {
+it("answers a seller's token and an admin's phone with 403 and no token with 401 on every admin route", function (): void {
     $routes = collect(app('router')->getRoutes()->getRoutes())->filter(fn (Route $route): bool => str_starts_with($route->uri(), 'api/v1/admin/'));
     expect($routes->count())->toBeGreaterThan(10);
+
+    $phone = ($this->logIn)($this->world->admin->phone, 'login')->assertOk()->json('data.token');
 
     foreach ($routes as $route) {
         $uri = (string) preg_replace('/\{\w+\}/', '1', $route->uri());
@@ -53,5 +54,7 @@ it("answers a seller's token with 403 and no token with 401 on every admin route
         $this->flushHeaders()->json($route->methods()[0], $uri)->assertUnauthorized();
         $this->app['auth']->forgetGuards();
         $this->withToken($this->world->company->token)->json($route->methods()[0], $uri)->assertForbidden();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($phone)->json($route->methods()[0], $uri)->assertForbidden();
     }
 });

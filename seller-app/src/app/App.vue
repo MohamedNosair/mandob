@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterLink, RouterView, useRoute } from 'vue-router'
+import BackButton from './BackButton.vue'
 import BottomNavigation from './BottomNavigation.vue'
 import UpdatePrompt from './UpdatePrompt.vue'
 import { useSessionStore } from '@/features/auth/sessionStore'
@@ -25,6 +26,7 @@ useAutoSync()
       <LanguageSwitch class="shrink-0" />
     </header>
     <main class="flex-1 px-5 py-5">
+      <BackButton />
       <RouterView />
     </main>
     <div class="sticky bottom-0 z-10">

@@ -9,7 +9,7 @@ return [
     'tenant_code' => "Saisissez le bon code de l'entreprise.",
     'device_revoked' => "Ce téléphone a été révoqué. Contactez l'administration.",
     'admins_only' => 'Ce compte n\'est pas un compte administrateur.',
-    'sellers_only' => 'C\'est un compte administrateur. Connectez-vous depuis le panneau d\'administration.',
+    'not_allowed_here' => 'Ce compte ne peut pas se connecter ici.',
     'phone_taken' => 'Ce numéro appartient déjà à un autre compte.',
     'activate_first' => 'Réactivez d\'abord le compte du vendeur.',
     'code_needed' => "Saisissez le code affiché par votre application d'authentification.",

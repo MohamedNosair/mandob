@@ -11,6 +11,7 @@ use App\Modules\Invoicing\Application\Contracts\InvoicePage;
 use App\Modules\Invoicing\Application\Contracts\InvoiceSummary;
 use App\Modules\Invoicing\Domain\InstallmentPlan;
 use App\Modules\Invoicing\Infrastructure\Models\Invoice;
+use App\Modules\Invoicing\Infrastructure\Models\InvoiceCorrection;
 use App\Modules\Invoicing\Infrastructure\Models\InvoiceInstallment;
 use App\Modules\Invoicing\Infrastructure\Models\InvoiceItem;
 use App\Modules\Invoicing\Infrastructure\Models\InvoiceReviewFlag;
@@ -51,7 +52,7 @@ final class EloquentInvoiceBook implements InvoiceBook
 
     public function get(string $uuid): InvoiceDetails
     {
-        $invoice = Invoice::query()->where('uuid', $uuid)->with(['items', 'installments', 'reviewFlags', 'transfers'])->firstOrFail();
+        $invoice = Invoice::query()->where('uuid', $uuid)->with(['items', 'installments', 'reviewFlags', 'transfers', 'corrections'])->firstOrFail();
 
         return new InvoiceDetails(
             $this->summarize($invoice),
@@ -63,6 +64,13 @@ final class EloquentInvoiceBook implements InvoiceBook
             $this->installments($invoice),
             array_values($invoice->reviewFlags->sortBy('id')->map($this->flag(...))->all()),
             array_values($invoice->transfers->sortBy('id')->map($this->transfer(...))->all()),
+            $invoice->corrected_at?->toDateTimeImmutable(),
+            array_values($invoice->corrections->sortBy('id')->map(fn (InvoiceCorrection $correction): array => [
+                'corrected_by' => $correction->corrected_by,
+                'corrected_at' => $correction->corrected_at->format(DATE_ATOM),
+                'reason' => $correction->reason,
+                'before' => $correction->data,
+            ])->all()),
         );
     }
 
@@ -78,7 +86,7 @@ final class EloquentInvoiceBook implements InvoiceBook
         $like = '%'.addcslashes((string) $filter->search, '%_\\').'%';
 
         return Invoice::query()
-            ->where(array_filter(['seller_id' => $filter->sellerId, 'area_id' => $filter->areaId, 'customer_id' => $filter->customerId]))
+            ->where(array_filter(['seller_id' => $filter->sellerId, 'area_id' => $filter->areaId, 'customer_id' => $filter->customerId, 'payment_type' => $filter->paymentType]))
             ->when($filter->from, fn (Builder $query, string $from) => $query->where('business_date', '>=', $from))
             ->when($filter->to, fn (Builder $query, string $to) => $query->where('business_date', '<=', $to))
             ->when($filter->search, fn (Builder $query) => $query->where(fn (Builder $either) => $either

@@ -9,7 +9,16 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class LoginRequest extends FormRequest
 {
-    use NormalizesPhone;
+    use NormalizesPhone, ReadsCode {
+        NormalizesPhone::prepareForValidation as private normalizePhone;
+        ReadsCode::prepareForValidation as private readCode;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->normalizePhone();
+        $this->readCode();
+    }
 
     /** @return array<string, list<string>> */
     public function rules(): array
@@ -20,6 +29,7 @@ final class LoginRequest extends FormRequest
             'device_uuid' => ['required', 'uuid'],
             'tenant_code' => ['nullable', 'string', 'max:63'],
             'app_version' => ['nullable', 'string', 'max:20'],
+            'code' => ['nullable', 'string', 'max:20'],
         ];
     }
 
@@ -31,6 +41,7 @@ final class LoginRequest extends FormRequest
             deviceUuid: $this->validated('device_uuid'),
             tenantCode: $this->validated('tenant_code'),
             appVersion: $this->validated('app_version'),
+            code: $this->validated('code'),
         );
     }
 }

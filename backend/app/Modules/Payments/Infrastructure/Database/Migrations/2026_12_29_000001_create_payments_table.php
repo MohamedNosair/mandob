@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Shared\Database\CheckConstraint;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -28,7 +28,7 @@ return new class extends Migration
             $table->index(['seller_id', 'business_date']);
         });
 
-        DB::statement('ALTER TABLE payments ADD CONSTRAINT payments_amounts_check CHECK (amount > 0 AND excess_amount >= 0 AND excess_amount <= amount)');
+        CheckConstraint::alter('ALTER TABLE payments ADD CONSTRAINT payments_amounts_check CHECK (amount > 0 AND excess_amount >= 0 AND excess_amount <= amount)');
     }
 
     public function down(): void

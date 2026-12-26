@@ -41,9 +41,10 @@ final class EloquentCustomerDirectory implements CustomerDirectory
 
         if ($record === null) {
             $record = new Customer([
-                'area_id' => $customer->areaId,
+                'area_id' => $this->areaId($customer->area),
                 'name' => $customer->name,
                 'phone' => $customer->phone,
+                'address' => $customer->address,
             ])->forceFill(['uuid' => $customer->uuid, 'registered_by' => $sellerId, 'needs_review' => true]);
             $record->save();
         }
@@ -108,6 +109,12 @@ final class EloquentCustomerDirectory implements CustomerDirectory
             ->get(['id', 'name'])
             ->map(fn (Area $area): array => ['id' => $area->id, 'name' => $area->name])
             ->all());
+    }
+
+    /** Two phones may name the same new area, even at the same moment: it is added once. */
+    private function areaId(int|string $area): int
+    {
+        return is_int($area) ? $area : Area::query()->firstOrCreate(['name' => $area])->id;
     }
 
     private function refTo(?Customer $customer): ?CustomerRef

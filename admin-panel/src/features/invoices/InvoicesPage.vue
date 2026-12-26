@@ -5,7 +5,7 @@ import InvoiceFilters from './InvoiceFilters.vue'
 import InvoiceRow from './InvoiceRow.vue'
 import InvoiceTotalsCard from './InvoiceTotalsCard.vue'
 import { apiPage, type Page } from '@/services/apiClient'
-import type { InvoiceTotals, ListedInvoice } from '@/services/records'
+import type { InvoiceTotals, ListedInvoice, PaymentType } from '@/services/records'
 import AppIcon from '@/shared/components/AppIcon.vue'
 import LoadState from '@/shared/components/LoadState.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
@@ -13,12 +13,13 @@ import PageTurner from '@/shared/components/PageTurner.vue'
 import { useLoad } from '@/shared/composables/useLoad'
 import { useUrlFilters } from '@/shared/composables/useUrlFilters'
 
-const FILTERS = ['search', 'from', 'to', 'seller_id', 'area_id', 'customer_id', 'status', 'needs_review'] as const
+const TYPES: PaymentType[] = ['cash', 'installments', 'deferred']
+const FILTERS = ['search', 'payment_type', 'from', 'to', 'seller_id', 'area_id', 'customer_id', 'status', 'needs_review'] as const
 const { filters, chosen, goTo, query } = useUrlFilters(FILTERS, () => reload())
 const { data, errorKey, isLoading, reload } = useLoad(() => apiPage<ListedInvoice>(`admin/invoices?${query()}`) as Promise<Page<ListedInvoice> & { totals: InvoiceTotals }>)
 
-/** The search box is always in sight, so it does not count. */
-const hiddenCount = computed(() => FILTERS.filter((name) => name !== 'search' && filters[name]).length)
+/** The search box and the type are always in sight, so they do not count. */
+const hiddenCount = computed(() => FILTERS.filter((name) => name !== 'search' && name !== 'payment_type' && filters[name]).length)
 const mapQuery = computed(() => {
   const { from, to, seller_id, area_id } = filters
   return Object.fromEntries(Object.entries({ from, to, seller_id, area_id }).filter(([, value]) => value))
@@ -30,7 +31,13 @@ const mapQuery = computed(() => {
     <PageHeader :title="$t('invoices.title')">
       <RouterLink :to="{ name: 'map', query: mapQuery }" class="btn btn-plain"><AppIcon name="map" />{{ $t('invoices.onMap') }}</RouterLink>
     </PageHeader>
-    <input v-model="filters.search" type="search" :aria-label="$t('invoices.search')" :placeholder="$t('invoices.search')" class="field mb-3" />
+    <div class="mb-3 grid gap-3 sm:grid-cols-[1fr_14rem]">
+      <input v-model="filters.search" type="search" :aria-label="$t('invoices.search')" :placeholder="$t('invoices.search')" class="field" />
+      <select v-model="filters.payment_type" :aria-label="$t('invoices.type')" class="field">
+        <option value="">{{ $t('invoices.allTypes') }}</option>
+        <option v-for="type in TYPES" :key="type" :value="type">{{ $t(`invoices.types.${type}`) }}</option>
+      </select>
+    </div>
     <details class="mb-4" :open="hiddenCount > 0">
       <summary class="text-action cursor-pointer">{{ $t('invoices.filter') }}<template v-if="hiddenCount"> ({{ hiddenCount }})</template></summary>
       <InvoiceFilters v-model="filters" class="mt-2">

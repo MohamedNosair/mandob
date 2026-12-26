@@ -6,7 +6,6 @@ namespace App\Modules\Identity\Infrastructure\Devices;
 
 use App\Modules\Identity\Application\Contracts\CurrentSellerDevice;
 use App\Modules\Identity\Application\Contracts\SellerDevice;
-use App\Modules\Identity\Domain\UserRole;
 use App\Modules\Identity\Infrastructure\Models\Device;
 use App\Modules\Identity\Infrastructure\Models\PersonalAccessToken;
 use App\Modules\Identity\Infrastructure\Models\User;
@@ -21,7 +20,7 @@ final readonly class TokenSellerDevice implements CurrentSellerDevice
         $user = $this->request->user();
         $token = $user instanceof User ? $user->currentAccessToken() : null;
 
-        if (! $token instanceof PersonalAccessToken || $user->role !== UserRole::Seller) {
+        if (! $token instanceof PersonalAccessToken || ! $user->role->maySell()) {
             return null;
         }
 

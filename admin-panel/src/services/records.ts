@@ -15,7 +15,29 @@ export interface Seller {
   name: string
   phone: string
   is_active: boolean
+  /** An admin who also sells. Only sellers can be edited or stopped from the panel. */
+  is_admin: boolean
   devices: Phone[]
+}
+
+/** A customer of the platform, as its super admin sees it. */
+export interface Company {
+  id: number
+  name: string
+  code: string
+  is_active: boolean
+  /** The last paid day. Null: no end. */
+  ends_on: string | null
+  /** 0 on the last paid day, negative once it ended. */
+  days_left: number | null
+  renewals: { id: number; amount_minor: number; ends_on: string; recorded_at: string }[]
+}
+
+export interface CompanyPeople {
+  company_id: number
+  admins: { name: string; phone: string }[]
+  sellers_count: number
+  last_seen_at: string | null
 }
 
 export interface Product {
@@ -24,6 +46,8 @@ export interface Product {
   name: string
   unit_price_minor: number
   is_active: boolean
+  /** Buy more once the store holds this much or less. */
+  restock_at_milli: number | null
 }
 
 export interface Area {
@@ -70,6 +94,16 @@ export interface CustodyDetails extends Custody {
   changes: { product_name: string; delta_milli: number; admin_name: string; changed_at: string }[]
 }
 
+/** What a seller took since the last settlement and still has to hand over. */
+export interface SellerCash {
+  seller_id: number
+  seller_name: string
+  cash_sales_minor: number
+  down_payments_minor: number
+  collections_minor: number
+  total_minor: number
+}
+
 export interface CustodyDay {
   date: string
   today: string
@@ -79,7 +113,7 @@ export interface CustodyDay {
 }
 
 export type PaymentType = 'cash' | 'installments' | 'deferred'
-export type ReviewReason = 'different_price' | 'exceeds_stock' | 'issued_after_deactivation' | 'arrived_after_custody_closed' | 'device_clock_ahead' | 'overpaid'
+export type ReviewReason = 'different_price' | 'exceeds_stock' | 'issued_after_deactivation' | 'arrived_after_custody_closed' | 'device_clock_ahead' | 'overpaid' | 'corrected_after_refusal'
 export type LocationStatus = 'captured' | 'low_accuracy' | 'unavailable' | 'permission_denied' | 'timeout'
 
 export interface Invoice {
@@ -131,10 +165,28 @@ export interface Payment {
   corrections: { change_minor: number; reason: string; admin_name: string; corrected_at: string }[]
 }
 
+/** What an invoice said at some point. Null is what could not be read in one the server refused. */
+export interface InvoiceVersion {
+  customer_id: number | null
+  customer_name: string | null
+  payment_type: string | null
+  total_minor: number | null
+  paid_minor: number | null
+  items: { product_id: number; product_name: string | null; quantity_milli: number; unit_price_minor: number }[]
+  /** Missing in one the server refused. */
+  installments?: { due_date: string; amount_minor: number }[]
+}
+
 export interface InvoiceDetails extends Invoice {
   collector_name: string
   issued_at: string
   received_at: string
+  /** When the seller last corrected it on the phone, by the clock of the phone. */
+  corrected_at: string | null
+  /** Oldest first. */
+  refused_versions: (InvoiceVersion & { refused_at: string; errors: string[] })[]
+  /** By admins, oldest first: what it said before each one. */
+  corrections: (InvoiceVersion & { corrected_at: string; admin_name: string; reason: string })[]
   paid_at_sale_minor: number
   items: { product_id: number; product_name: string; quantity_milli: number; unit_price_minor: number; line_total_minor: number }[]
   installments: { due_date: string; amount_minor: number; remaining_minor: number }[]

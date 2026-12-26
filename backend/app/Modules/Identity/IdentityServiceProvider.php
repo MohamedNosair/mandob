@@ -7,13 +7,17 @@ namespace App\Modules\Identity;
 use App\Modules\Identity\Application\Contracts\CurrentSellerDevice;
 use App\Modules\Identity\Application\Contracts\SellerDirectory;
 use App\Modules\Identity\Application\Ports\Accounts;
+use App\Modules\Identity\Application\Ports\CompanyPeople;
 use App\Modules\Identity\Application\Ports\Devices;
+use App\Modules\Identity\Application\Ports\PlatformAccounts;
 use App\Modules\Identity\Application\Ports\SecondFactors;
 use App\Modules\Identity\Application\Ports\Sellers;
 use App\Modules\Identity\Console\CreateAdmin;
 use App\Modules\Identity\Console\ResetSecondFactor;
+use App\Modules\Identity\Console\SaveSuperAdmin;
 use App\Modules\Identity\Domain\PhoneNumber;
 use App\Modules\Identity\Infrastructure\Accounts\EloquentAccounts;
+use App\Modules\Identity\Infrastructure\Accounts\EloquentCompanyPeople;
 use App\Modules\Identity\Infrastructure\Accounts\EloquentSellerDirectory;
 use App\Modules\Identity\Infrastructure\Accounts\EloquentSellers;
 use App\Modules\Identity\Infrastructure\Devices\EloquentDevices;
@@ -32,6 +36,8 @@ final class IdentityServiceProvider extends ModuleServiceProvider
     public array $bindings = [
         CurrentSellerDevice::class => TokenSellerDevice::class,
         Accounts::class => EloquentAccounts::class,
+        CompanyPeople::class => EloquentCompanyPeople::class,
+        PlatformAccounts::class => EloquentAccounts::class,
         Devices::class => EloquentDevices::class,
         SecondFactors::class => EloquentSecondFactors::class,
         SellerDirectory::class => EloquentSellerDirectory::class,
@@ -42,7 +48,7 @@ final class IdentityServiceProvider extends ModuleServiceProvider
     {
         parent::boot();
 
-        $this->commands([CreateAdmin::class, ResetSecondFactor::class]);
+        $this->commands([CreateAdmin::class, ResetSecondFactor::class, SaveSuperAdmin::class]);
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
         RateLimiter::for('login', $this->loginLimits(...));
         RateLimiter::for('password-change', fn (Request $request): Limit => Limit::perMinute(config('identity.password_change_attempts'))

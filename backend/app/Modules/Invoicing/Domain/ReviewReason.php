@@ -13,4 +13,5 @@ enum ReviewReason: string
     case ArrivedAfterCustodyClosed = 'arrived_after_custody_closed';
     case DeviceClockAhead = 'device_clock_ahead';
     case Overpaid = 'overpaid';
+    case CorrectedAfterRefusal = 'corrected_after_refusal';
 }

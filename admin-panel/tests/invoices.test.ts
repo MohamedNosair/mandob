@@ -1,6 +1,6 @@
 import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { open, Refusal, seller, serve, settle } from './support/server'
+import { open, product, Refusal, seller, serve, settle } from './support/server'
 import type { InvoiceDetails, ListedInvoice, MapInvoice } from '@/services/records'
 
 const uuid = '11111111-1111-4111-8111-111111111111'
@@ -14,7 +14,7 @@ const details: InvoiceDetails = {
   items: [{ product_id: 1, product_name: 'زيت', quantity_milli: 2000, unit_price_minor: 10500, line_total_minor: 21000 }],
   installments: [{ due_date: '2027-01-26', amount_minor: 5000, remaining_minor: 0 }, { due_date: '2027-02-26', amount_minor: 15000, remaining_minor: 15000 }],
   payments: [{ uuid: 'pay-1', corrections: [], amount_minor: 5000, excess_minor: 0, collector_name: 'سيد', collected_at: '2026-12-26T11:00:00+00:00' }],
-  flags: [], transfers: [], photos: [], location: { status: 'timeout', latitude: null, longitude: null, accuracy_m: null },
+  corrected_at: null, refused_versions: [], corrections: [], flags: [], transfers: [], photos: [], location: { status: 'timeout', latitude: null, longitude: null, accuracy_m: null },
 }
 const page = (data: unknown[], extra = {}, last = 1) => ({ data, meta: { current_page: 1, last_page: last, total: data.length }, ...extra })
 const list = (data: unknown[], last = 1) => page(data, { totals: { installments: { count: 1, total_minor: 21000, balance_minor: 15000 } } }, last)
@@ -50,12 +50,25 @@ describe('the invoice list', () => {
     const calls = serve({ ...lookups, 'GET admin/invoices?page=2': list([listed], 3), 'GET admin/invoices?seller_id=5&page=1': list([listed]) })
     const { wrapper, router } = await open('/invoices?page=2')
 
-    await wrapper.findAll('main select')[0]?.setValue('5')
+    await wrapper.get('main details select').setValue('5')
     vi.runAllTimers()
     await settle()
 
     expect(router.currentRoute.value.query).toEqual({ seller_id: '5' })
     expect(calls.at(-1)?.path).toBe('admin/invoices?seller_id=5&page=1')
+  })
+
+  it('narrows the list to one type from the first screen', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const calls = serve({ ...lookups, 'GET admin/invoices?page=1': list([listed]), 'GET admin/invoices?payment_type=cash&page=1': list([]) })
+    const { wrapper } = await open('/invoices')
+
+    await wrapper.get('main select[aria-label="طريقة الدفع"]').setValue('cash')
+    vi.runAllTimers()
+    await settle()
+
+    expect(calls.at(-1)?.path).toBe('admin/invoices?payment_type=cash&page=1')
+    expect(wrapper.get('main').text()).toContain('مفيش فواتير بالاختيارات دي.')
   })
 
   it("shows one customer's open invoices when opened from the debts", async () => {
@@ -82,6 +95,13 @@ describe('one invoice', () => {
 
     expect(wrapper.findAll('figure').map((figure) => figure.text())).toEqual(['لسه ما وصلتشالفاتورة الورق', 'لسه ما وصلتشالمكان'])
     expect(wrapper.text()).toContain('اتأخر في تحديد الموقع')
+  })
+
+  it('ADR 0004 #8: does not call the photos of a cash sale late', async () => {
+    serve({ [`GET admin/invoices/${uuid}`]: { data: { ...details, payment_type: 'cash' } } })
+    const { wrapper } = await open(`/invoices/${uuid}`)
+
+    expect(wrapper.findAll('figure').map((figure) => figure.text())).toEqual(['من غير صورةالفاتورة الورق', 'من غير صورةالمكان'])
   })
 
   it('sends the same id again when the answer to a collection was lost', async () => {
@@ -134,6 +154,80 @@ describe('one invoice', () => {
 
     expect(wrapper.text()).toMatch(/نقص 45.00 بواسطة \W*أسماء/)
     expect(wrapper.text()).toContain('صفر زيادة')
+  })
+
+  it('ADR 0004 #9: shows when and why it was corrected, and what it was before', async () => {
+    const refused = {
+      refused_at: '2026-12-26T09:30:00+00:00', errors: ['العميل مش موجود.'], customer_id: 77, customer_name: 'بقالة الحاج محمود', payment_type: 'installments', total_minor: 31500, paid_minor: 1000,
+      items: [{ product_id: 1, product_name: 'زيت', quantity_milli: 3000, unit_price_minor: 10500 }],
+    }
+    serve({ [`GET admin/invoices/${uuid}`]: { data: { ...details, corrected_at: '2026-12-26T09:45:00+00:00', refused_versions: [refused] } } })
+    const { wrapper } = await open(`/invoices/${uuid}`)
+    const text = wrapper.get('main').text().replace(/[\u2068\u2069]/g, '').replace(/\s+/g, ' ')
+
+    expect(text).toContain('المندوب عدّلها')
+    expect(text).toContain('العميل مش موجود.')
+    expect(text).toContain('كان بقالة الحاج محمود وبقى النور')
+    expect(text).toContain('كان 315.00 وبقى 210.00')
+    expect(text).toContain('كان 3 × 105.00 وبقى 2 × 105.00')
+    expect(text).not.toContain('كان تقسيط')
+  })
+
+  it('ADR 0013: lets the admin correct it, with a reason, from what is stored', async () => {
+    const answers = { 'GET admin/products': { data: [product, { ...product, id: 2, name: 'سكر', unit_price_minor: 500 }] }, 'GET admin/areas': { data: [] } }
+    const calls = serve({ ...answers, [`GET admin/invoices/${uuid}`]: { data: details }, [`PUT admin/invoices/${uuid}`]: { data: { uuid } } })
+    const { wrapper, router } = await open(`/invoices/${uuid}`)
+    await wrapper.get(`a[href="/invoices/${uuid}/edit"]`).trigger('click')
+    await settle()
+
+    const [quantity] = wrapper.findAll('main form input')
+    await quantity?.setValue('1')
+    expect(wrapper.get('main').text()).toContain('الأقساط زايدة 105.00')
+    await press(wrapper, 'ضيف منتج')
+    await wrapper.findAll('dialog li button').find((found) => found.text().includes('سكر'))?.trigger('click')
+    await wrapper.get('main form select').setValue('cash')
+    await wrapper.findAll('main form input').at(-1)?.setValue('الكمية غلط')
+    await wrapper.get('main form').trigger('submit')
+    await settle()
+
+    expect(calls.find(({ method }) => method === 'PUT')?.body).toEqual({
+      reason: 'الكمية غلط', seen_corrections: 0, customer_id: 3, payment_type: 'cash', down_payment_minor: 0, installments: [],
+      items: [{ product_id: 1, quantity_milli: 1000, unit_price_minor: 10500 }, { product_id: 2, quantity_milli: 1000, unit_price_minor: 500 }],
+    })
+    expect(router.currentRoute.value.name).toBe('invoiceDetails')
+  })
+
+  it('ADR 0013: does not send a quantity it cannot read, and shows why the server refused', async () => {
+    const calls = serve({
+      'GET admin/products': { data: [product] }, 'GET admin/areas': { data: [] }, [`GET admin/invoices/${uuid}`]: { data: details },
+      [`PUT admin/invoices/${uuid}`]: new Refusal(422, { items: ['الكمية أكبر من اللي مع المندوب.'], reason: ['السبب ناقص.'] }),
+    })
+    const { wrapper } = await open(`/invoices/${uuid}/edit`)
+    const [quantity] = wrapper.findAll('main form input')
+
+    await quantity?.setValue('كتير')
+    await wrapper.get('main form').trigger('submit')
+    expect(calls.some(({ method }) => method === 'PUT')).toBe(false)
+
+    await quantity?.setValue('9')
+    await wrapper.get('main form').trigger('submit')
+    await settle()
+    expect(wrapper.get('main').text()).toContain('الكمية أكبر من اللي مع المندوب.')
+    expect(wrapper.get('main').text()).toContain('السبب ناقص.')
+  })
+
+  it('ADR 0013: compares each correction with the version after it', async () => {
+    const version = (total_minor: number, corrected_at: string, reason: string) => ({
+      corrected_at, admin_name: 'أسماء', reason, customer_id: 3, customer_name: 'النور', payment_type: 'installments', total_minor, paid_minor: 1000,
+      items: [{ product_id: 1, product_name: 'زيت', quantity_milli: 2000, unit_price_minor: total_minor / 2 }], installments: details.installments,
+    })
+    serve({ [`GET admin/invoices/${uuid}`]: { data: { ...details, corrections: [version(42000, '2026-12-26T12:00:00+00:00', 'السعر غلط'), version(32000, '2026-12-26T13:00:00+00:00', 'السعر لسه غلط')] } } })
+    const { wrapper } = await open(`/invoices/${uuid}`)
+    const text = wrapper.get('main').text().replace(/[\u2068\u2069]/g, '').replace(/\s+/g, ' ')
+
+    expect(text).toContain('أسماء عدّلها')
+    expect(text).toContain('كان 420.00 وبقى 320.00')
+    expect(text).toContain('كان 320.00 وبقى 210.00')
   })
 
   it('explains why it needs a review and reports only the reasons on screen', async () => {
@@ -210,5 +304,5 @@ it("keeps a phone's bar to four sections and more", async () => {
 
   expect(side?.findAll('li')).toHaveLength(8)
   expect(bar?.findAll('li').map((item) => item.text())).toEqual(['العهدة', 'الفواتير', 'المديونيات', 'الخريطة', 'المزيد'])
-  expect(wrapper.findAll('main li').map((item) => item.text())).toEqual(['المناديب', 'المنتجات', 'العملاء', 'المناطق', 'حسابي'])
+  expect(wrapper.findAll('main li').map((item) => item.text())).toEqual(['المناديب', 'المنتجات', 'العملاء', 'المناطق', 'حسابي', 'تسجيل خروج'])
 })

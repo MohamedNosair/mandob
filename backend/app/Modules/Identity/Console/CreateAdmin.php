@@ -22,8 +22,6 @@ final class CreateAdmin extends Command
 {
     use AsksForAdmin;
 
-    private const int BCRYPT_MAX_BYTES = 72;
-
     public function handle(TenantDirectory $tenants, TenantContext $context, Accounts $accounts): int
     {
         $tenantId = $this->askForCompany($tenants);
@@ -42,16 +40,5 @@ final class CreateAdmin extends Command
         $this->info("{$phone} can log in to the panel. Switch on the second step under My account.");
 
         return self::SUCCESS;
-    }
-
-    private function refusePassword(string $password): ?string
-    {
-        $min = config('identity.min_admin_password_length');
-
-        return match (true) {
-            mb_strlen($password) < $min => "At least {$min} characters.",
-            strlen($password) > self::BCRYPT_MAX_BYTES => 'Too long.',
-            default => null,
-        };
     }
 }

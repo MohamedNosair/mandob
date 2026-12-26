@@ -14,8 +14,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $name
  * @property string $unit_price
  * @property bool $is_active
+ * @property string|null $restock_at
  */
-#[Fillable(['sku', 'name', 'unit_price', 'is_active'])]
+#[Fillable(['sku', 'name', 'unit_price', 'is_active', 'restock_at'])]
 final class Product extends Model
 {
     use BelongsToTenant;
@@ -23,6 +24,6 @@ final class Product extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['unit_price' => 'decimal:2', 'is_active' => 'boolean'];
+        return ['unit_price' => 'decimal:2', 'is_active' => 'boolean', 'restock_at' => 'decimal:3'];
     }
 }

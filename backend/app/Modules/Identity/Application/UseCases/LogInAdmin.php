@@ -19,7 +19,7 @@ final readonly class LogInAdmin
     public function handle(string $phone, #[SensitiveParameter] string $password, ?string $tenantCode, #[SensitiveParameter] ?string $code): AdminLoginResult
     {
         return $this->credentials->inTenant($tenantCode, function () use ($phone, $password, $code): AdminLoginResult {
-            $account = $this->credentials->verify($phone, $password, UserRole::Admin);
+            $account = $this->credentials->verify($phone, $password, fn (UserRole $role): bool => $role === UserRole::Admin);
             $this->secondFactor->verify($account->id, $code);
 
             return new AdminLoginResult($account, $this->accounts->issueExpiringToken($account->id));

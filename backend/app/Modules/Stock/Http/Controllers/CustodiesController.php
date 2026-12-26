@@ -7,6 +7,7 @@ namespace App\Modules\Stock\Http\Controllers;
 use App\Modules\Stock\Application\UseCases\CorrectCustody;
 use App\Modules\Stock\Application\UseCases\HandCustody;
 use App\Modules\Stock\Application\UseCases\ListCustodies;
+use App\Modules\Stock\Application\UseCases\ListSellerCash;
 use App\Modules\Stock\Application\UseCases\SettleCustody;
 use App\Modules\Stock\Http\Requests\CorrectCustodyRequest;
 use App\Modules\Stock\Http\Requests\HandCustodyRequest;
@@ -28,6 +29,11 @@ final readonly class CustodiesController
     public function ofSeller(PageRequest $request, int $seller): JsonResponse
     {
         return new JsonResponse($this->list->ofSeller($seller, $request->integer('page', 1)));
+    }
+
+    public function cash(ListSellerCash $list): JsonResponse
+    {
+        return new JsonResponse(['data' => $list->handle()]);
     }
 
     public function show(int $custody): JsonResponse

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue'
+import { areaChoices, type AreaChoice } from '../areaChoices'
 import type { DraftCustomer } from '../draft'
+import AreaPicker from './AreaPicker.vue'
 import { db } from '@/db'
 import FormField from '@/shared/components/FormField.vue'
 import { useLiveQuery } from '@/shared/composables/useLiveQuery'
@@ -8,14 +10,16 @@ import { useLiveQuery } from '@/shared/composables/useLiveQuery'
 const { initialName } = defineProps<{ initialName: string }>()
 const emit = defineEmits<{ add: [customer: DraftCustomer]; cancel: [] }>()
 
-const form = reactive({ name: initialName, areaId: null as number | null, phone: '' })
-const areas = useLiveQuery(() => db.areas.orderBy('name').toArray(), [])
-const isComplete = computed(() => form.name.trim() !== '' && form.areaId !== null)
+const form = reactive({ name: initialName, area: null as AreaChoice | null, address: '', phone: '' })
+const areas = useLiveQuery(() => areaChoices(db), [])
+const isComplete = computed(() => form.name.trim() !== '' && form.area !== null)
 
 function submit() {
-  if (!isComplete.value || form.areaId === null) return
+  if (!isComplete.value || form.area === null) return
   const name = form.name.trim()
-  emit('add', { kind: 'new', name, details: { uuid: crypto.randomUUID(), name, area_id: form.areaId, phone: form.phone.trim() || null } })
+  const { id, name: areaName } = form.area
+  const area = { area_id: id, area_name: id === null ? areaName : null }
+  emit('add', { kind: 'new', name, details: { uuid: crypto.randomUUID(), name, ...area, address: form.address.trim() || null, phone: form.phone.trim() || null } })
 }
 </script>
 
@@ -25,11 +29,9 @@ function submit() {
     <FormField v-slot="field" :label="$t('newInvoice.customerName')" on-canvas>
       <input v-bind="field" v-model="form.name" dir="auto" maxlength="255" class="w-full bg-transparent px-4 outline-none" />
     </FormField>
-    <FormField v-slot="field" :label="$t('newInvoice.area')" on-canvas>
-      <select v-bind="field" v-model="form.areaId" class="me-4 w-full bg-transparent ps-4 outline-none">
-        <option :value="null" disabled>{{ $t('newInvoice.chooseArea') }}</option>
-        <option v-for="area in areas" :key="area.id" :value="area.id">{{ area.name }}</option>
-      </select>
+    <AreaPicker v-model="form.area" :areas="areas" />
+    <FormField v-slot="field" :label="$t('newInvoice.customerAddress')" on-canvas>
+      <textarea v-bind="field" v-model="form.address" dir="auto" rows="2" maxlength="255" :placeholder="$t('newInvoice.addressHint')" class="w-full resize-none bg-transparent px-4 py-3 outline-none" />
     </FormField>
     <FormField v-slot="field" :label="$t('newInvoice.customerPhone')" on-canvas>
       <input v-bind="field" v-model="form.phone" type="tel" dir="ltr" maxlength="30" class="w-full bg-transparent px-4 outline-none" />

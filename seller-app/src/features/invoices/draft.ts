@@ -17,6 +17,8 @@ export interface InvoiceDraft {
   payment_type: PaymentType
   down_payment_minor: number
   installments: InstallmentPlanEntry[]
+  /** The refused invoice this draft puts right. It keeps its number, which is already on the paper. */
+  correcting?: { uuid: string; device_number: string }
 }
 
 export type DraftPhotos = Partial<Record<PhotoType, CompressedPhoto>>
@@ -35,6 +37,9 @@ export const emptyDraft = (): InvoiceDraft => ({
   installments: [],
 })
 
+export const isUntouched = ({ customer, lines, correcting }: InvoiceDraft, photos: DraftPhotos): boolean =>
+  customer === null && lines.length === 0 && correcting === undefined && !photos.paper_invoice && !photos.place
+
 export function isPaymentComplete(draft: InvoiceDraft): boolean {
   if (draft.payment_type !== 'installments') return true
 
@@ -46,6 +51,9 @@ export function isPaymentComplete(draft: InvoiceDraft): boolean {
   )
 }
 
+/** A cash sale is settled on the spot, so its photos are the seller's choice. The others leave a debt that needs proof. */
+export const needsPhotos = ({ payment_type }: InvoiceDraft): boolean => payment_type !== 'cash'
+
 export function isStepComplete(step: Step, draft: InvoiceDraft, photos: DraftPhotos): boolean {
   switch (step) {
     case 'customer':
@@ -55,10 +63,21 @@ export function isStepComplete(step: Step, draft: InvoiceDraft, photos: DraftPho
     case 'payment':
       return isPaymentComplete(draft)
     case 'paper':
-      return photos.paper_invoice !== undefined
+      return !needsPhotos(draft) || photos.paper_invoice !== undefined
     case 'place':
-      return photos.place !== undefined
+      return !needsPhotos(draft) || photos.place !== undefined
     case 'review':
       return STEPS.filter((other) => other !== 'review').every((other) => isStepComplete(other, draft, photos))
   }
 }
+
+/** After a restart. A photo that may be skipped is still offered, or the seller would never see the number for the paper. */
+export function stepToResume(draft: InvoiceDraft, photos: DraftPhotos): Step {
+  const isPhotoOpen = (step: Step) => (step === 'paper' && !photos.paper_invoice) || (step === 'place' && !photos.place)
+
+  return STEPS.find((step) => !isStepComplete(step, draft, photos) || isPhotoOpen(step)) ?? 'review'
+}
+
+/** Where a correction starts: at what is missing, or at the beginning when the seller has to find the mistake. */
+export const stepToCorrect = (draft: InvoiceDraft, photos: DraftPhotos): Step =>
+  STEPS.find((step) => step !== 'review' && !isStepComplete(step, draft, photos)) ?? 'customer'

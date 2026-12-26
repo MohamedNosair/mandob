@@ -35,6 +35,6 @@ onMounted(async () => (isSpaceLow.value = await isStorageLow()))
         </dl>
       </div>
     </div>
-    <p class="px-2 text-sm text-muted">{{ $t('newInvoice.locationNote') }}</p>
+    <p v-if="!store.draft.correcting" class="px-2 text-sm text-muted">{{ $t('newInvoice.locationNote') }}</p>
   </div>
 </template>

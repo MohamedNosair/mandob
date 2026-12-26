@@ -1,4 +1,4 @@
-import { DRAFT_KEYS, type DraftPhotos, type InvoiceDraft } from './draft'
+import { DRAFT_KEYS, needsPhotos, type DraftPhotos, type InvoiceDraft } from './draft'
 import { invoiceTotal, lineTotal } from './invoiceMath'
 import type { MandoobDatabase } from '@/db/database'
 import { readMeta, writeMeta } from '@/db/meta'
@@ -43,7 +43,7 @@ export function createInvoice(db: MandoobDatabase, input: InvoiceToCreate): Prom
 
     await db.invoices.add(invoice)
     await db.invoice_installments.bulkAdd(buildInstallments(input.draft, invoice.uuid))
-    await db.invoice_photos.bulkAdd(buildPhotos(input.photos, invoice.uuid))
+    await db.invoice_photos.bulkAdd(buildPhotos(input, invoice.uuid))
     if (invoice.paid_minor < invoice.total_minor) await db.receivables.add(buildReceivable(input.draft, invoice))
     if (invoice.new_customer) await db.new_customers.put(invoice.new_customer)
     await writeMeta(db, `invoice_counter:${input.invoicePrefix}`, sequence)
@@ -55,7 +55,7 @@ export function createInvoice(db: MandoobDatabase, input: InvoiceToCreate): Prom
 }
 
 /** Returns the custody the goods came from. */
-async function takeFromStock(db: MandoobDatabase, draft: InvoiceDraft): Promise<number> {
+export async function takeFromStock(db: MandoobDatabase, draft: InvoiceDraft): Promise<number> {
   let assignmentId = 0
 
   for (const line of draft.lines) {
@@ -70,7 +70,7 @@ async function takeFromStock(db: MandoobDatabase, draft: InvoiceDraft): Promise<
 }
 
 // eslint-disable-next-line max-lines-per-function -- one flat record; splitting it would only hide fields
-function buildInvoice({ draft, location }: InvoiceToCreate, assignmentId: number, deviceNumber: string): LocalInvoice {
+export function buildInvoice({ draft, location }: InvoiceToCreate, assignmentId: number, deviceNumber: string): LocalInvoice {
   if (!draft.customer) throw new Error('An invoice needs a customer')
   const total = invoiceTotal(draft.lines)
   const paid = paidNow(draft, total)
@@ -99,7 +99,7 @@ function buildInvoice({ draft, location }: InvoiceToCreate, assignmentId: number
   }
 }
 
-function buildReceivable(draft: InvoiceDraft, { uuid, device_number, customer_name, business_date, total_minor, paid_minor }: LocalInvoice): Receivable {
+export function buildReceivable(draft: InvoiceDraft, { uuid, device_number, customer_name, business_date, total_minor, paid_minor }: LocalInvoice): Receivable {
   const installments = draft.payment_type === 'installments' ? draft.installments.map(({ due_date, amount_minor }) => ({ due_date, amount_minor })) : []
   return { uuid, device_number, customer_name, business_date, total_minor, paid_minor, installments }
 }
@@ -114,7 +114,7 @@ function paymentStatus(total: number, paid: number): PaymentStatus {
   return paid > 0 ? 'partial' : 'unpaid'
 }
 
-function buildInstallments(draft: InvoiceDraft, invoiceUuid: string): LocalInstallment[] {
+export function buildInstallments(draft: InvoiceDraft, invoiceUuid: string): LocalInstallment[] {
   if (draft.payment_type !== 'installments') return []
 
   return draft.installments.map((entry, index) => ({
@@ -126,12 +126,12 @@ function buildInstallments(draft: InvoiceDraft, invoiceUuid: string): LocalInsta
   }))
 }
 
-function buildPhotos(photos: DraftPhotos, invoiceUuid: string): LocalInvoicePhoto[] {
-  const required: PhotoType[] = ['paper_invoice', 'place']
+export function buildPhotos({ draft, photos }: InvoiceToCreate, invoiceUuid: string): LocalInvoicePhoto[] {
+  const types: PhotoType[] = ['paper_invoice', 'place']
 
-  return required.map((type) => {
+  return types.flatMap((type) => {
     const photo = photos[type]
-    if (!photo) throw new Error(`The ${type} photo is missing`)
-    return { ...photo, uuid: crypto.randomUUID(), invoice_uuid: invoiceUuid, type, sync_status: 'pending', attempts: 0, last_error: null }
+    if (!photo && needsPhotos(draft)) throw new Error(`The ${type} photo is missing`)
+    return !photo ? [] : { ...photo, uuid: crypto.randomUUID(), invoice_uuid: invoiceUuid, type, sync_status: 'pending', attempts: 0, last_error: null }
   })
 }

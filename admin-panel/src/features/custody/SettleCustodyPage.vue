@@ -12,6 +12,7 @@ import LoadState from '@/shared/components/LoadState.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { useLoad } from '@/shared/composables/useLoad'
 import { formatDate, formatMoney, formatQuantity } from '@/shared/format'
+import { returnTo } from '@/shared/returnTo'
 
 const props = defineProps<{ id: number }>()
 const { t } = useI18n()
@@ -92,7 +93,7 @@ function closeQuestion() {
         :confirm="$t('custody.settle')"
         :action="send"
         @close="closeQuestion"
-        @done="router.push({ name: 'custodyDetails', params: { id } })"
+        @done="returnTo(router, { name: 'custodyDetails', params: { id } })"
       >
         <ul class="mt-4 divide-y divide-line border-y border-line">
           <li v-for="line in differences" :key="line.product_id" class="flex justify-between gap-4 py-2">

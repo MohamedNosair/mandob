@@ -77,7 +77,7 @@ describe('session', () => {
   })
 
   it('returns to the login page with a reason when the server ends the session', async () => {
-    serve({ 'GET admin/products': new Refusal(401) })
+    serve({ 'GET admin/products': new Refusal(401), 'GET admin/store': new Refusal(401) })
     const { wrapper, router } = await open('/products')
 
     expect(router.currentRoute.value.name).toBe('login')

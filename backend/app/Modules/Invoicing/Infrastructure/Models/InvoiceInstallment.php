@@ -18,4 +18,10 @@ use Illuminate\Database\Eloquent\Model;
 final class InvoiceInstallment extends Model
 {
     use BelongsToTenant;
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['amount' => 'decimal:2'];
+    }
 }

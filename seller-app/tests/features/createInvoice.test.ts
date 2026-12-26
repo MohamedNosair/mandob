@@ -49,10 +49,18 @@ describe('creating an invoice on the phone', () => {
   })
 
   it('takes nothing from the stock when a photo is missing', async () => {
-    const sale = makeSale()
+    const sale = makeSale({ payment_type: 'deferred' })
 
     await expect(createInvoice(db, { ...sale, photos: { paper_invoice: sale.photos.paper_invoice } })).rejects.toThrow('place')
     expect([await db.invoices.count(), await available()]).toEqual([0, 5000])
+  })
+
+  it('ADR 0004 #8: saves a cash sale without photos, or with the one that was taken', async () => {
+    await createInvoice(db, { ...makeSale(), photos: {} })
+    expect(await db.invoice_photos.count()).toBe(0)
+
+    await createInvoice(db, { ...makeSale(), photos: { place: makeSale().photos.place } })
+    expect((await db.invoice_photos.toArray()).map((photo) => photo.type)).toEqual(['place'])
   })
 
   it('sells the last units only once when two saves race', async () => {

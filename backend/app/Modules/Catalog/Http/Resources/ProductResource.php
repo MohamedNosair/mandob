@@ -21,6 +21,7 @@ final class ProductResource extends JsonResource
             'name' => $this->name,
             'unit_price_minor' => Decimal::minor($this->unit_price),
             'is_active' => $this->is_active,
+            'restock_at_milli' => $this->restock_at === null ? null : Decimal::milli($this->restock_at),
         ];
     }
 }

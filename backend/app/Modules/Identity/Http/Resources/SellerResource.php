@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Http\Resources;
 
+use App\Modules\Identity\Domain\UserRole;
 use App\Modules\Identity\Infrastructure\Models\Device;
 use App\Modules\Identity\Infrastructure\Models\User;
 use Illuminate\Http\Request;
@@ -20,6 +21,7 @@ final class SellerResource extends JsonResource
             'name' => $this->name,
             'phone' => $this->phone,
             'is_active' => $this->is_active,
+            'is_admin' => $this->role === UserRole::Admin,
             'devices' => $this->devices->map(fn (Device $device): array => [
                 'id' => $device->id,
                 'invoice_prefix' => $device->invoicePrefix(),

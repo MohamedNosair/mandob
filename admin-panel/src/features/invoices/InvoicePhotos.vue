@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { Photo } from '@/services/records'
 
-defineProps<{ photos: Photo[] }>()
+/** isOptional: a cash sale, where a missing photo is not a gap. */
+defineProps<{ photos: Photo[]; isOptional: boolean }>()
 const TYPES: Photo['type'][] = ['paper_invoice', 'place']
 </script>
 
@@ -13,7 +14,7 @@ const TYPES: Photo['type'][] = ['paper_invoice', 'place']
           <img :src="photo.url" :alt="$t(`invoices.photos.${type}`)" loading="lazy" class="aspect-[3/4] w-full object-cover" />
         </a>
       </template>
-      <div v-if="!photos.some((photo) => photo.type === type)" class="grid aspect-[3/4] place-items-center rounded-xl border border-dashed border-line p-3 text-center text-sm text-muted">{{ $t('invoices.photoNotReceived') }}</div>
+      <div v-if="!photos.some((photo) => photo.type === type)" class="grid aspect-[3/4] place-items-center rounded-xl border border-dashed border-line p-3 text-center text-sm text-muted">{{ $t(isOptional ? 'invoices.noPhoto' : 'invoices.photoNotReceived') }}</div>
       <figcaption class="mt-1 text-sm text-muted">{{ $t(`invoices.photos.${type}`) }}</figcaption>
     </figure>
   </div>

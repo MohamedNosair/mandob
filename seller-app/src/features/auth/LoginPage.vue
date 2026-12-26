@@ -6,7 +6,7 @@ import LanguageSwitch from '@/shared/components/LanguageSwitch.vue'
 import PasswordField from '@/shared/components/PasswordField.vue'
 
 const router = useRouter()
-const { form, fieldErrors, deviceError, errorKey, isSubmitting, needsTenantCode, submit } = useLoginForm(() =>
+const { form, fieldErrors, deviceError, errorKey, isSubmitting, needsTenantCode, needsCode, submit } = useLoginForm(() =>
   router.replace({ name: 'home' }),
 )
 </script>
@@ -33,6 +33,10 @@ const { form, fieldErrors, deviceError, errorKey, isSubmitting, needsTenantCode,
 
       <FormField v-if="needsTenantCode" v-slot="field" :label="$t('login.tenantCode')" :error="fieldErrors.tenant_code?.[0]">
         <input v-bind="field" v-model="form.tenantCode" autocapitalize="none" autocomplete="organization" dir="ltr" class="w-full bg-transparent px-4 outline-none" />
+      </FormField>
+
+      <FormField v-if="needsCode" v-slot="field" :label="$t('login.code')" :error="fieldErrors.code?.[0]">
+        <input v-bind="field" v-model="form.code" autocapitalize="none" autocomplete="one-time-code" dir="ltr" class="w-full bg-transparent px-4 outline-none" />
       </FormField>
 
       <p v-if="deviceError || errorKey" role="alert" class="rounded-xl bg-danger/10 px-4 py-3 font-semibold text-danger">

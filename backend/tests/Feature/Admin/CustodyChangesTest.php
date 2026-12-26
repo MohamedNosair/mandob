@@ -136,6 +136,30 @@ describe('settling', function (): void {
     });
 });
 
+it('shows the cash each seller carries, by where it came from, until it is settled', function (): void {
+    $cash = function (?string $token = null): TestResponse {
+        $this->app['auth']->forgetGuards();
+
+        return $this->withToken($token ?? $this->world->token)->getJson('api/v1/admin/seller-cash')->assertOk();
+    };
+    $cash()->assertExactJson(['data' => []]);
+
+    ($this->sell)();
+    $invoice = ($this->sell)(['payment_type' => 'installments', 'paid_minor' => 600, 'installments' => [['uuid' => (string) Str::uuid(), 'sequence' => 1, 'due_date' => '2027-01-26', 'amount_minor' => 1500]]]);
+    ($this->onPhone)('POST', 'sync/payments', ['payments' => [['uuid' => (string) Str::uuid(), 'invoice_uuid' => $invoice['uuid'], 'amount_minor' => 1000, 'business_date' => '2026-12-26', 'collected_at' => now()->toIso8601String()]]]);
+    $row = ['seller_id' => $this->company->seller->id, 'seller_name' => $this->company->seller->name];
+    $cash()->assertExactJson(['data' => [[...$row, 'cash_sales_minor' => 2100, 'down_payments_minor' => 600, 'collections_minor' => 1000, 'total_minor' => 3700]]]);
+    $cash(new AdminWorld()->token)->assertExactJson(['data' => []]);
+
+    ($this->settle)(1000, 1000, 3700, 3700)->assertOk();
+    $cash()->assertExactJson(['data' => []]);
+
+    // Reaches the server after the settlement: only this is still to be handed over.
+    $this->travel(1)->minutes();
+    ($this->sell)();
+    $cash()->assertExactJson(['data' => [[...$row, 'cash_sales_minor' => 2100, 'down_payments_minor' => 0, 'collections_minor' => 0, 'total_minor' => 2100]]]);
+});
+
 it('lists all custodies of a seller, newest first, and of this company only', function (): void {
     $earlier = $this->company->inside(fn () => StockAssignment::query()->create([
         'seller_id' => $this->company->seller->id, 'business_date' => '2026-12-20', 'assigned_by' => $this->world->admin->id, 'assigned_at' => now(),

@@ -41,6 +41,7 @@ final readonly class EloquentInvoiceStore implements InvoiceStore
             'total' => Decimal::money($submitted->totalMinor),
             'issued_at' => $submitted->issuedAt,
             'received_at' => now(),
+            'corrected_at' => $submitted->correctedAt,
         ])->forceFill([
             'invoice_number' => $this->numbers->next((int) substr($submitted->businessDate, 0, 4)),
             'payment_status' => $invoice->paymentStatus,

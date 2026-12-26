@@ -21,7 +21,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 describe('products', () => {
   it.each([['72.5', 7250], ['٧٢٫٥', 7250], ['100', 10000]])('sends the price %s in whole piastres', async (typed, minor) => {
-    const calls = serve({ 'GET admin/products': { data: [] }, 'POST admin/products': { data: product } })
+    const calls = serve({ 'GET admin/store': { data: [] }, 'GET admin/products': { data: [] }, 'POST admin/products': { data: product } })
     const { wrapper } = await open('/products')
     await press(wrapper, 'ضيف منتج')
     await fill(wrapper, 'اسم المنتج', 'زيت')
@@ -29,24 +29,76 @@ describe('products', () => {
     await fill(wrapper, 'السعر', typed)
     await submit(wrapper)
 
-    expect(calls.find(({ method }) => method === 'POST')?.body).toEqual({ name: 'زيت', sku: 'P1', unit_price_minor: minor, is_active: true })
+    expect(calls.find(({ method }) => method === 'POST')?.body).toEqual({ name: 'زيت', sku: 'P1', unit_price_minor: minor, is_active: true, restock_at_milli: null })
     expect(wrapper.find('dialog').exists()).toBe(false)
-    expect(calls.filter(({ method }) => method === 'GET')).toHaveLength(2)
+    expect(calls.filter(({ path }) => path === 'admin/products')).toHaveLength(3)
   })
 
   it('does not send a price it cannot read', async () => {
-    const calls = serve({ 'GET admin/products': { data: [product] } })
+    const calls = serve({ 'GET admin/store': { data: [] }, 'GET admin/products': { data: [product] } })
     const { wrapper } = await open('/products')
     await wrapper.get('li button').trigger('click')
     await fill(wrapper, 'السعر', '12.555')
     await submit(wrapper)
 
     expect(wrapper.get('dialog [role=alert]').text()).toContain('رقم صحيح')
-    expect(calls).toHaveLength(1)
+    expect(calls.every(({ method }) => method === 'GET')).toBe(true)
+  })
+
+  const store = (balance_milli: number) => ({ 'GET admin/store': { data: [{ product_id: 1, balance_milli }] } })
+
+  it('counts a new product, and does not add it twice when the count is refused', async () => {
+    let attempts = 0
+    const calls = serve({
+      'GET admin/store': { data: [] }, 'GET admin/products': { data: [] }, 'POST admin/products': { data: product }, 'PUT admin/products/1': { data: product },
+      'PUT admin/store/1': () => (++attempts === 1 ? new Refusal(500) : { data: [] }),
+    })
+    const { wrapper } = await open('/products')
+    await press(wrapper, 'ضيف منتج')
+    await fill(wrapper, 'السعر', '10')
+    await fill(wrapper, 'العدد في المخزن دلوقتي', '١٠٠')
+    await fill(wrapper, 'نبّهني لما يوصل لـ (اختياري)', '20')
+    await submit(wrapper)
+    await submit(wrapper)
+
+    expect(calls.filter(({ method }) => method !== 'GET').map(({ method, path }) => `${method} ${path}`)).toEqual(['POST admin/products', 'PUT admin/store/1', 'PUT admin/products/1', 'PUT admin/store/1'])
+    expect(calls.find(({ path }) => path === 'admin/store/1')?.body).toEqual({ was_milli: null, quantity_milli: 100000 })
+    expect(calls.find(({ method }) => method === 'POST')?.body).toMatchObject({ restock_at_milli: 20000 })
+  })
+
+  it.each([[12000, '30', 42000], [-3000, '10', 7000]])('adds what arrived to the %i left', async (left, arrived, total) => {
+    const calls = serve({ ...store(left), 'GET admin/products': { data: [product] }, 'PUT admin/products/1': { data: product }, 'PUT admin/store/1': { data: [] } })
+    const { wrapper } = await open('/products')
+    await wrapper.get('li button').trigger('click')
+    await fill(wrapper, 'كمية جديدة وصلت (اختياري)', arrived)
+    await submit(wrapper)
+
+    expect(calls.find(({ path }) => path === 'admin/store/1')?.body).toEqual({ was_milli: left, quantity_milli: total })
+  })
+
+  it('leaves the store alone when only the product changed', async () => {
+    const calls = serve({ ...store(-3000), 'GET admin/products': { data: [product] }, 'PUT admin/products/1': { data: product } })
+    const { wrapper } = await open('/products')
+    await wrapper.get('li button').trigger('click')
+    await submit(wrapper)
+
+    expect(calls.some(({ path }) => path === 'admin/store/1')).toBe(false)
+    expect(wrapper.find('dialog').exists()).toBe(false)
+  })
+
+  it('marks what has to be bought again, and can show that alone', async () => {
+    const levels = [[1, 20000], [2, 21000], [3, 0]].map(([product_id, balance_milli]) => ({ product_id, balance_milli }))
+    const limit = { ...product, restock_at_milli: 20000 }
+    serve({ 'GET admin/store': { data: levels }, 'GET admin/products': { data: [limit, { ...limit, id: 2, name: 'أرز' }, { ...product, id: 3, name: 'سكر' }, { ...product, id: 4, name: 'شاي' }] } })
+    const { wrapper } = await open('/products')
+    expect(wrapper.findAll('main li').map((row) => row.text().includes('محتاج توفّره'))).toEqual([true, false, true, false])
+
+    await wrapper.get('input[type=checkbox]').setValue(true)
+    expect(wrapper.findAll('main li')).toHaveLength(2)
   })
 
   it('keeps the form open and shows the server message under its field', async () => {
-    serve({ 'GET admin/products': { data: [product] }, 'PUT admin/products/1': new Refusal(422, { sku: ['الكود ده مستخدم لمنتج تاني.'] }) })
+    serve({ 'GET admin/store': { data: [] }, 'GET admin/products': { data: [product] }, 'PUT admin/products/1': new Refusal(422, { sku: ['الكود ده مستخدم لمنتج تاني.'] }) })
     const { wrapper } = await open('/products')
     await wrapper.get('li button').trigger('click')
     await submit(wrapper)
@@ -57,7 +109,7 @@ describe('products', () => {
   })
 
   it('finds a product however its name is spelled', async () => {
-    serve({ 'GET admin/products': { data: [product, { ...product, id: 2, name: 'أرز' }] } })
+    serve({ 'GET admin/store': { data: [] }, 'GET admin/products': { data: [product, { ...product, id: 2, name: 'أرز' }] } })
     const { wrapper } = await open('/products')
     await wrapper.get('input[type=search]').setValue('ارز')
 
@@ -66,7 +118,7 @@ describe('products', () => {
 
   it('offers to try again when the list did not load', async () => {
     let attempts = 0
-    serve({ 'GET admin/products': () => (++attempts === 1 ? new Refusal(500) : { data: [product] }) })
+    serve({ 'GET admin/store': { data: [] }, 'GET admin/products': () => (++attempts === 1 ? new Refusal(500) : { data: [product] }) })
     const { wrapper } = await open('/products')
     await press(wrapper, 'جرّب تاني')
 

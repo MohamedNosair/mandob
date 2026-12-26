@@ -5,6 +5,8 @@ import { ApiError, apiSend, useSession } from '@/services/apiClient'
 export interface Session {
   token: string
   user: { name: string; phone: string }
+  /** A super admin, who manages companies and sees none of their data. */
+  is_platform?: boolean
 }
 
 export interface Credentials {
@@ -22,6 +24,7 @@ const UNAUTHORIZED = 401
 export const useSessionStore = defineStore('session', () => {
   const session = ref<Session | null>(null)
   const isLoggedIn = computed(() => session.value !== null)
+  const isPlatform = computed(() => session.value?.is_platform === true)
   /** Explains the login page to someone who was in the middle of something. */
   const hasExpired = ref(false)
 
@@ -30,15 +33,16 @@ export const useSessionStore = defineStore('session', () => {
     session.value = saved ? (JSON.parse(saved) as Session) : null
   }
 
-  async function logIn(credentials: Credentials): Promise<void> {
-    const granted = await apiSend<Session>('POST', 'auth/admin-login', credentials)
+  async function logIn(credentials: Credentials, toPlatform = false): Promise<void> {
+    const answer = await apiSend<Session>('POST', toPlatform ? 'auth/platform-login' : 'auth/admin-login', credentials)
+    const granted: Session = { ...answer, is_platform: toPlatform }
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(granted))
     session.value = granted
     hasExpired.value = false
   }
 
   async function logOut(): Promise<void> {
-    await apiSend('POST', 'auth/logout', {}).catch((error: unknown) => {
+    await apiSend('POST', isPlatform.value ? 'platform/logout' : 'auth/logout', {}).catch((error: unknown) => {
       if (!(error instanceof ApiError && error.status === UNAUTHORIZED)) throw error
     })
     forget()
@@ -58,5 +62,5 @@ export const useSessionStore = defineStore('session', () => {
     },
   })
 
-  return { session, isLoggedIn, hasExpired, restore, logIn, logOut }
+  return { session, isLoggedIn, isPlatform, hasExpired, restore, logIn, logOut }
 })

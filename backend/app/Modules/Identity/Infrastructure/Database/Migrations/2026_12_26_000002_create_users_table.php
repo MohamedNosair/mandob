@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Shared\Database\CheckConstraint;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -25,9 +25,9 @@ return new class extends Migration
             $table->unique(['tenant_id', 'phone']);
         });
 
-        DB::statement("ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('admin', 'seller', 'super_admin'))");
-        DB::statement("ALTER TABLE users ADD CONSTRAINT users_tenant_role_check CHECK ((role = 'super_admin') = (tenant_id IS NULL))");
-        DB::statement("ALTER TABLE users ADD CONSTRAINT users_phone_check CHECK (REGEXP_LIKE(phone, '^[+][1-9][0-9]{6,14}$'))");
+        CheckConstraint::alter("ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('admin', 'seller', 'super_admin'))");
+        CheckConstraint::alter("ALTER TABLE users ADD CONSTRAINT users_tenant_role_check CHECK ((role = 'super_admin') = (tenant_id IS NULL))");
+        CheckConstraint::alter("ALTER TABLE users ADD CONSTRAINT users_phone_check CHECK (REGEXP_LIKE(phone, '^[+][1-9][0-9]{6,14}$'))");
     }
 
     public function down(): void

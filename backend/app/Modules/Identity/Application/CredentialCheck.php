@@ -28,18 +28,21 @@ final readonly class CredentialCheck
     public function inTenant(?string $tenantCode, Closure $callback): mixed
     {
         $tenantId = $this->tenants->findActiveId($tenantCode)
-            ?? throw BusinessRuleException::because('tenant_code', 'identity.tenant_code');
+            ?? throw ($this->tenants->isStopped($tenantCode)
+                ? BusinessRuleException::because('phone', 'tenancy.suspended')
+                : BusinessRuleException::because('tenant_code', 'identity.tenant_code'));
 
         return $this->context->runAs($tenantId, $callback);
     }
 
-    public function verify(string $phone, #[SensitiveParameter] string $password, UserRole $role): Account
+    /** @param  Closure(UserRole): bool  $mayEnter */
+    public function verify(string $phone, #[SensitiveParameter] string $password, Closure $mayEnter): Account
     {
         $account = $this->accounts->verify($phone, $password)
             ?? throw BusinessRuleException::because('phone', 'identity.credentials');
 
-        if ($account->role !== $role->value) {
-            throw BusinessRuleException::because('phone', $role === UserRole::Admin ? 'identity.admins_only' : 'identity.sellers_only');
+        if (! $mayEnter(UserRole::from($account->role))) {
+            throw BusinessRuleException::because('phone', 'identity.not_allowed_here');
         }
 
         return $account->isActive ? $account : throw BusinessRuleException::because('phone', 'identity.inactive');

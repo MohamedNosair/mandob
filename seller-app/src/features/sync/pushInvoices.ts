@@ -22,21 +22,17 @@ const isAllSettled = (batch: LocalInvoice[], results: InvoiceSyncResult[]): bool
   batch.every((invoice) => results.some((result) => result.uuid === invoice.uuid && result.status !== 'retry'))
 
 async function toPayload(db: MandoobDatabase, invoice: LocalInvoice) {
-  const installments = await db.invoice_installments.where('invoice_uuid').equals(invoice.uuid).sortBy('sequence')
+  const { uuid, device_number, assignment_id, business_date, issued_at, payment_type, total_minor, paid_minor, location } = invoice
+  const installments = await db.invoice_installments.where('invoice_uuid').equals(uuid).sortBy('sequence')
 
   return {
-    uuid: invoice.uuid,
-    device_number: invoice.device_number,
+    uuid, device_number, assignment_id, business_date, issued_at, payment_type, total_minor, paid_minor, location,
     ...(invoice.new_customer ? { new_customer: invoice.new_customer } : { customer_id: invoice.customer_id }),
-    assignment_id: invoice.assignment_id,
-    business_date: invoice.business_date,
-    issued_at: invoice.issued_at,
-    payment_type: invoice.payment_type,
-    total_minor: invoice.total_minor,
-    paid_minor: invoice.paid_minor,
+    // Tells the admin who it was for, should the server refuse it for a customer it does not have.
+    customer_name: invoice.customer_name,
+    ...(invoice.corrected_at && { corrected_at: invoice.corrected_at }),
     items: invoice.items.map(({ product_id, quantity_milli, unit_price_minor, line_total_minor }) => ({ product_id, quantity_milli, unit_price_minor, line_total_minor })),
     installments: installments.map(toInstallmentPayload),
-    location: invoice.location,
   }
 }
 
@@ -56,7 +52,7 @@ async function applyResult(db: MandoobDatabase, result: InvoiceSyncResult): Prom
   if (result.status === 'retry') {
     await db.invoices.update(invoice.uuid, { attempts })
   } else if (result.status === 'rejected') {
-    await db.invoices.update(invoice.uuid, { attempts, sync_status: 'failed', last_error: Object.values(result.errors).flat().join(' ') })
+    await db.invoices.update(invoice.uuid, { attempts, sync_status: 'failed', last_error: Object.values(result.errors).flat().join(' '), refused_fields: Object.keys(result.errors) })
   } else {
     const { server_id, customer_id, invoice_number } = result
     await db.invoices.update(invoice.uuid, { attempts, server_id, customer_id, invoice_number, sync_status: 'synced', last_error: null })

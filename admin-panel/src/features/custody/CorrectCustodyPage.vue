@@ -12,6 +12,7 @@ import PageHeader from '@/shared/components/PageHeader.vue'
 import { useLoad } from '@/shared/composables/useLoad'
 import { formatQuantity } from '@/shared/format'
 import { formatScaled, MILLI_PER_UNIT } from '@/shared/numbers'
+import { returnTo } from '@/shared/returnTo'
 
 const props = defineProps<{ id: number }>()
 const router = useRouter()
@@ -55,7 +56,7 @@ const send = () =>
         :confirm="$t('custody.saveChanges')"
         :action="send"
         @close="isConfirming = false"
-        @done="router.push({ name: 'custodyDetails', params: { id } })"
+        @done="returnTo(router, { name: 'custodyDetails', params: { id } })"
       >
         <ul class="mt-4 divide-y divide-line border-y border-line">
           <li v-for="{ product, was_milli, quantity_milli } in changes" :key="product.id" class="flex justify-between gap-4 py-2">

@@ -18,5 +18,6 @@ final readonly class InvoiceFilter
         public array $searchCustomerIds = [],
         public ?bool $isPaid = null,
         public bool $needsReview = false,
+        public ?string $paymentType = null,
     ) {}
 }

@@ -16,7 +16,7 @@ final class ReviewPolicy
      * @param  array<int, int>  $missingMilli  by product id
      * @return list<ReviewFlag>
      */
-    public function flagsFor(NewInvoice $new, Custody $custody, array $missingMilli): array
+    public function flagsFor(NewInvoice $new, Custody $custody, array $missingMilli, bool $isCorrected): array
     {
         $issuedAt = $new->submitted->issuedAt;
         $latestPlausible = now()->addMinutes((int) config('invoicing.clock_tolerance_minutes'));
@@ -26,6 +26,7 @@ final class ReviewPolicy
             $this->exceedsStock($missingMilli),
             $new->device->wasDeactivatedBefore($issuedAt) ? new ReviewFlag(ReviewReason::IssuedAfterDeactivation) : null,
             $custody->isClosed ? new ReviewFlag(ReviewReason::ArrivedAfterCustodyClosed) : null,
+            $isCorrected ? new ReviewFlag(ReviewReason::CorrectedAfterRefusal) : null,
             $latestPlausible->lt($issuedAt) ? new ReviewFlag(ReviewReason::DeviceClockAhead) : null,
         ]));
     }

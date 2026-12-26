@@ -8,6 +8,7 @@ use App\Modules\Invoicing\Application\Contracts\SellerInvoices;
 use App\Modules\Invoicing\Infrastructure\Models\Invoice;
 use App\Modules\Invoicing\Infrastructure\Models\InvoiceInstallment;
 use App\Shared\Numbers\Decimal;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 final class EloquentSellerInvoices implements SellerInvoices
@@ -29,9 +30,38 @@ final class EloquentSellerInvoices implements SellerInvoices
         return array_values($invoices->map($this->describe(...))->all());
     }
 
-    public function takenAtSale(int $sellerId): int
+    public function takenAtSale(array $sellerIds): array
     {
-        return Decimal::minor((string) Invoice::query()->where('seller_id', $sellerId)->sum('paid_at_sale'));
+        return Invoice::query()->whereIn('seller_id', $sellerIds)->groupBy('seller_id')
+            ->selectRaw('seller_id, SUM(paid_at_sale) AS taken')
+            ->toBase()
+            ->pluck('taken', 'seller_id')
+            ->map(fn (mixed $sum): int => Decimal::minor((string) $sum))
+            ->all();
+    }
+
+    public function takenAtSaleAfter(array $after): array
+    {
+        $rows = Invoice::query()
+            ->whereIn('seller_id', array_keys($after))
+            ->where(function (Builder $query) use ($after): void {
+                foreach ($after as $sellerId => $moment) {
+                    $query->orWhere(fn (Builder $own) => $own->where('seller_id', $sellerId)
+                        ->when($moment, fn (Builder $late) => $late->where('received_at', '>', $moment)));
+                }
+            })
+            ->groupBy('seller_id', 'payment_type')
+            ->selectRaw('seller_id, payment_type, SUM(paid_at_sale) AS taken')
+            ->toBase()
+            ->get();
+
+        $taken = [];
+
+        foreach ($rows as $row) {
+            $taken[(int) $row->seller_id][(string) $row->payment_type] = Decimal::minor((string) $row->taken);
+        }
+
+        return $taken;
     }
 
     /** @return array{uuid: string, device_number: string, customer_id: int, business_date: string, total_minor: int, paid_minor: int, installments: list<array{due_date: string, amount_minor: int}>} */

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AdminPanelLink from './AdminPanelLink.vue'
 import LogOutPanel from './LogOutPanel.vue'
 import PasswordForm from './PasswordForm.vue'
 import { useSessionStore } from '@/features/auth/sessionStore'
@@ -14,6 +15,7 @@ const store = useSessionStore()
         <bdi>{{ store.session.user.phone }}</bdi> · {{ $t('account.device') }} <bdi>{{ store.session.invoice_prefix }}</bdi>
       </p>
     </div>
+    <AdminPanelLink />
     <PasswordForm />
     <LogOutPanel />
   </section>

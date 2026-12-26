@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Invoicing\Application\Contracts;
 
+use DateTimeImmutable;
+
 interface SellerInvoices
 {
     /** Null when there is no such invoice or it is another seller's. */
@@ -16,6 +18,19 @@ interface SellerInvoices
      */
     public function unpaid(int $sellerId): array;
 
-    /** All the money the seller ever took at the moment of a sale: cash invoices and down payments. */
-    public function takenAtSale(int $sellerId): int;
+    /**
+     * All the money each seller ever took at the moment of a sale: cash invoices and down payments.
+     *
+     * @param  list<int>  $sellerIds
+     * @return array<int, int> by seller id; one who took nothing may be left out
+     */
+    public function takenAtSale(array $sellerIds): array;
+
+    /**
+     * The same per payment type, from invoices that reached the server after a moment of each seller's own.
+     *
+     * @param  array<int, DateTimeImmutable|null>  $after  by seller id; null counts everything
+     * @return array<int, array<string, int>> by seller id, then by payment type
+     */
+    public function takenAtSaleAfter(array $after): array;
 }

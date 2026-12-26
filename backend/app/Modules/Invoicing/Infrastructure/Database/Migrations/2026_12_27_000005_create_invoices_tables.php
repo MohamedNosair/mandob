@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Shared\Database\CheckConstraint;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -81,11 +81,11 @@ return new class extends Migration
             $table->unsignedBigInteger('last_number');
         });
 
-        DB::statement("ALTER TABLE invoices ADD CONSTRAINT invoices_payment_type_check CHECK (payment_type IN ('cash', 'installments', 'deferred'))");
-        DB::statement("ALTER TABLE invoices ADD CONSTRAINT invoices_payment_status_check CHECK (payment_status IN ('unpaid', 'partial', 'paid'))");
-        DB::statement('ALTER TABLE invoices ADD CONSTRAINT invoices_amounts_check CHECK (total >= 0 AND paid_amount >= 0 AND paid_amount <= total)');
-        DB::statement('ALTER TABLE invoice_items ADD CONSTRAINT invoice_items_amounts_check CHECK (quantity > 0 AND unit_price >= 0 AND line_total >= 0)');
-        DB::statement('ALTER TABLE invoice_installments ADD CONSTRAINT invoice_installments_amount_check CHECK (amount > 0)');
+        CheckConstraint::alter("ALTER TABLE invoices ADD CONSTRAINT invoices_payment_type_check CHECK (payment_type IN ('cash', 'installments', 'deferred'))");
+        CheckConstraint::alter("ALTER TABLE invoices ADD CONSTRAINT invoices_payment_status_check CHECK (payment_status IN ('unpaid', 'partial', 'paid'))");
+        CheckConstraint::alter('ALTER TABLE invoices ADD CONSTRAINT invoices_amounts_check CHECK (total >= 0 AND paid_amount >= 0 AND paid_amount <= total)');
+        CheckConstraint::alter('ALTER TABLE invoice_items ADD CONSTRAINT invoice_items_amounts_check CHECK (quantity > 0 AND unit_price >= 0 AND line_total >= 0)');
+        CheckConstraint::alter('ALTER TABLE invoice_installments ADD CONSTRAINT invoice_installments_amount_check CHECK (amount > 0)');
     }
 
     public function down(): void

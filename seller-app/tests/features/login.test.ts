@@ -68,6 +68,17 @@ describe('login', () => {
     expect((await submitLogin()).text()).toContain('كود الشركة')
   })
 
+  it('asks for the code of an admin who switched the second step on', async () => {
+    const fetchMock = respond(422, { errors: { code: ['اكتب الكود'] } })
+    vi.stubGlobal('fetch', fetchMock)
+    const wrapper = await submitLogin()
+    await wrapper.get('input[autocomplete=one-time-code]').setValue('123456')
+    await wrapper.get('form').trigger('submit')
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+
+    expect(JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body)).code).toBe('123456')
+  })
+
   it.each([
     ['no connection', vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))), 'مش عارفين نوصل للسيرفر'],
     ['too many attempts', respond(429, {}), 'محاولات كتير'],

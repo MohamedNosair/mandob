@@ -46,13 +46,21 @@ export interface LocalInvoice extends SyncState<SyncStatus> {
   issued_at: string
   server_id: number | null
   invoice_number: string | null
+  /** What the server refused, by field. Missing on invoices refused before the app kept it. */
+  refused_fields?: string[]
+  /** When the seller last corrected it after a refusal. */
+  corrected_at?: string
 }
 
 /** Registered by the seller offline. It travels inside its invoices. */
 export interface NewCustomer {
   uuid: string
   name: string
-  area_id: number
+  /** Null when the area is not in the company's list yet: then area_name carries it. */
+  area_id: number | null
+  /** This and the address are missing on customers saved by an older version of the app. */
+  area_name?: string | null
+  address?: string | null
   phone: string | null
 }
 
