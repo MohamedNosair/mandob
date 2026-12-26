@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $uuid
  * @property bool $needs_review
  */
-#[Fillable(['area_id', 'name', 'phone', 'address'])]
+#[Fillable(['area_id', 'name', 'phone', 'address', 'is_active'])]
 final class Customer extends Model
 {
     use BelongsToTenant;

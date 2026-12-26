@@ -15,9 +15,11 @@ use App\Shared\Tenancy\TenantContext;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
-/** A small company to try the seller app with, until the admin panel exists. Local machines only. */
+/** A small company to try both apps with. Local machines only. */
 final class DatabaseSeeder extends Seeder
 {
+    private const string ADMIN_PHONE = '+201000000000';
+
     private const string SELLER_PHONE = '+201012345678';
 
     public function run(TenantContext $context): void
@@ -35,7 +37,8 @@ final class DatabaseSeeder extends Seeder
     private function seedCompany(): void
     {
         $password = (string) random_int(100000, 999999);
-        $admin = $this->user('الأدمن', '+201000000000', 'admin', Str::password());
+        $adminPassword = Str::password(12, symbols: false);
+        $admin = $this->user('الأدمن', self::ADMIN_PHONE, 'admin', $adminPassword);
         $seller = $this->user('سيد عبد الرحمن', self::SELLER_PHONE, 'seller', $password);
 
         foreach (['المعادي' => ['سوبر ماركت النور', 'بقالة الحاج محمود'], 'حلوان' => ['كشك المحطة', 'ماركت السلام']] as $area => $customers) {
@@ -48,6 +51,7 @@ final class DatabaseSeeder extends Seeder
 
         $this->assignStock($seller, $admin);
         $this->command->info('Seller login: '.self::SELLER_PHONE." / {$password}");
+        $this->command->info('Admin login: '.self::ADMIN_PHONE." / {$adminPassword}");
     }
 
     private function user(string $name, string $phone, string $role, string $password): User

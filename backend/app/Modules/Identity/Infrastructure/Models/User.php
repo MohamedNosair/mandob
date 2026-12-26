@@ -11,7 +11,9 @@ use App\Shared\Tenancy\TenantMember;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Carbon;
 use Laravel\Sanctum\HasApiTokens;
@@ -25,6 +27,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property UserRole $role
  * @property bool $is_active
  * @property Carbon|null $deactivated_at
+ * @property-read Collection<int, Device> $devices
  */
 #[Fillable(['name', 'phone', 'password'])]
 #[Hidden(['password'])]
@@ -38,6 +41,12 @@ final class User extends Authenticatable implements TenantMember
 
     /** @use HasFactory<UserFactory> */
     use HasFactory;
+
+    /** @return HasMany<Device, $this> */
+    public function devices(): HasMany
+    {
+        return $this->hasMany(Device::class);
+    }
 
     public function tenantId(): ?int
     {

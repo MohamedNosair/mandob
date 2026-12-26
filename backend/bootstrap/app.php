@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Identity\Http\Middleware\EnsureUserIsActive;
+use App\Modules\Identity\Http\Middleware\EnsureUserIsAdmin;
 use App\Modules\Tenancy\Http\Middleware\ResolveTenant;
 use App\Shared\Http\SetLocale;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
@@ -16,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->api(prepend: [SetLocale::class]);
         $middleware->group('api.private', ['auth:sanctum', ResolveTenant::class, EnsureUserIsActive::class]);
+        $middleware->group('api.admin', ['auth:sanctum', ResolveTenant::class, EnsureUserIsActive::class, EnsureUserIsAdmin::class]);
 
         $middleware->group('api.sync', ['auth:sanctum', ResolveTenant::class]);
 

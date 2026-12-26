@@ -14,4 +14,6 @@ interface Accounts
 
     /** False when the current password is wrong. */
     public function changePassword(int $userId, #[SensitiveParameter] string $current, #[SensitiveParameter] string $new): bool;
+
+    public function issueExpiringToken(int $userId): string;
 }

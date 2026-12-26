@@ -14,8 +14,10 @@ use App\Modules\Stock\Infrastructure\Models\StockAssignment;
 use App\Modules\Stock\Infrastructure\Models\StockMovement;
 use App\Shared\Numbers\Decimal;
 
-final class EloquentStockLedger implements StockLedger
+final readonly class EloquentStockLedger implements StockLedger
 {
+    public function __construct(private CustodyLines $lines) {}
+
     public function lockCustody(int $assignmentId, int $sellerId): ?Custody
     {
         $assignment = StockAssignment::query()->where('seller_id', $sellerId)->lockForUpdate()->find($assignmentId);
@@ -54,20 +56,7 @@ final class EloquentStockLedger implements StockLedger
             return null;
         }
 
-        $lines = StockMovement::query()
-            ->where('assignment_id', $assignment->id)
-            ->groupBy('product_id')
-            ->orderBy('product_id')
-            ->selectRaw('product_id, SUM(quantity) AS balance, SUM(CASE WHEN type = ? THEN quantity ELSE 0 END) AS assigned', [MovementType::Assign->value])
-            ->toBase()
-            ->get()
-            ->map(fn (object $line): array => [
-                'product_id' => (int) $line->product_id,
-                'assigned_milli' => Decimal::milli((string) $line->assigned),
-                'balance_milli' => Decimal::milli((string) $line->balance),
-            ]);
-
-        return new CustodyBalance($assignment->id, $assignment->business_date, array_values($lines->all()));
+        return new CustodyBalance($assignment->id, $assignment->business_date, $this->lines->of([$assignment->id])[$assignment->id]);
     }
 
     /** @return array<int, int> */

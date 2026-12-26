@@ -47,6 +47,24 @@ final readonly class EloquentDevices implements Devices
         PersonalAccessToken::query()->whereKey($tokenId)->delete();
     }
 
+    public function revokeTokens(int $userId): void
+    {
+        User::query()->findOrFail($userId)->tokens()->delete();
+    }
+
+    public function revoke(int $deviceId): void
+    {
+        DB::transaction(function () use ($deviceId): void {
+            $device = Device::query()->lockForUpdate()->findOrFail($deviceId);
+
+            if ($device->revoked_at === null) {
+                $device->forceFill(['revoked_at' => now()])->save();
+            }
+
+            PersonalAccessToken::query()->where('device_id', $deviceId)->delete();
+        });
+    }
+
     private function newDevice(int $userId, string $deviceUuid): Device
     {
         return new Device()->forceFill([

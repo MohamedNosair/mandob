@@ -14,6 +14,11 @@ interface ProductCatalog
      */
     public function find(array $ids): array;
 
-    /** @return list<array{id: int, sku: string, name: string, unit_price_minor: int}> */
-    public function activeProducts(): array;
+    /**
+     * What a seller can sell: every active product, and the given ones even when they were stopped.
+     *
+     * @param  list<int>  $heldIds
+     * @return list<array{id: int, sku: string, name: string, unit_price_minor: int}>
+     */
+    public function sellableProducts(array $heldIds): array;
 }

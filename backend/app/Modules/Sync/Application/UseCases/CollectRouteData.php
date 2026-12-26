@@ -25,7 +25,7 @@ final readonly class CollectRouteData
         $custody = $this->stock->currentCustody($sellerId);
 
         return [
-            'products' => $this->catalog->activeProducts(),
+            'products' => $this->catalog->sellableProducts(array_column($custody->lines ?? [], 'product_id')),
             'customers' => $this->customers->activeCustomers(),
             'areas' => $this->customers->areas(),
             'custody' => $custody === null ? null : [

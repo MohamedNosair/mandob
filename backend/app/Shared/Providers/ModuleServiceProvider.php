@@ -13,11 +13,14 @@ use ReflectionClass;
  *
  * Http/routes.php is private by default (token, tenant, active user). A module that
  * needs an unauthenticated endpoint has to say so by putting it in Http/routes.public.php.
+ * Http/routes.admin.php is for admins only and lives under /admin.
  * Http/routes.sync.php stays open to a deactivated seller, who may still hold unsent sales (ADR 0004).
  */
 abstract class ModuleServiceProvider extends ServiceProvider
 {
     private const string API_PREFIX = 'api/v1';
+
+    private const string ADMIN_PREFIX = 'api/v1/admin';
 
     public function boot(): void
     {
@@ -28,17 +31,18 @@ abstract class ModuleServiceProvider extends ServiceProvider
         }
 
         $this->registerRoutes('Http/routes.php', ['api', 'api.private']);
+        $this->registerRoutes('Http/routes.admin.php', ['api', 'api.admin'], self::ADMIN_PREFIX);
         $this->registerRoutes('Http/routes.sync.php', ['api', 'api.sync']);
         $this->registerRoutes('Http/routes.public.php', ['api']);
     }
 
     /** @param list<string> $middleware */
-    private function registerRoutes(string $file, array $middleware): void
+    private function registerRoutes(string $file, array $middleware, string $prefix = self::API_PREFIX): void
     {
         $path = $this->modulePath($file);
 
         if (is_file($path)) {
-            Route::prefix(self::API_PREFIX)->middleware($middleware)->group($path);
+            Route::prefix($prefix)->middleware($middleware)->group($path);
         }
     }
 

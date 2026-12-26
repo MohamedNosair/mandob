@@ -27,6 +27,15 @@ it("gives the seller the company's data and the custody left after synced sales"
     ]]);
 });
 
+it('keeps a stopped product on the phone of a seller who still holds it', function (): void {
+    $this->world->inside(function (): void {
+        $this->world->product->update(['is_active' => false]);
+        Product::query()->create(['sku' => 'P2', 'name' => 'منتج 2', 'unit_price' => '1.00', 'is_active' => false]);
+    });
+
+    expect(($this->fetch)()->assertOk()->json('data.products.*.id'))->toBe([$this->world->product->id]);
+});
+
 it('answers 304 until something changes', function (): void {
     $etag = ($this->fetch)()->headers->get('ETag');
 

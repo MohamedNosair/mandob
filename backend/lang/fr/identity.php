@@ -8,4 +8,8 @@ return [
     'current_password' => 'Le mot de passe actuel est incorrect.',
     'tenant_code' => "Saisissez le bon code de l'entreprise.",
     'device_revoked' => "Ce téléphone a été révoqué. Contactez l'administration.",
+    'admins_only' => 'Ce compte n\'est pas un compte administrateur.',
+    'sellers_only' => 'C\'est un compte administrateur. Connectez-vous depuis le panneau d\'administration.',
+    'phone_taken' => 'Ce numéro appartient déjà à un autre compte.',
+    'activate_first' => 'Réactivez d\'abord le compte du vendeur.',
 ];

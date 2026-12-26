@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shared\Exceptions;
 
+use Closure;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
@@ -17,5 +19,22 @@ final class BusinessRuleException extends ValidationException
         $validator->errors()->add($field, (string) __($messageKey, $replace));
 
         return new self($validator);
+    }
+
+    /**
+     * Lets the database's unique index decide, so two requests at once cannot both pass a check.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $write
+     * @return TResult
+     */
+    public static function whenTaken(Closure $write, string $field, string $messageKey): mixed
+    {
+        try {
+            return $write();
+        } catch (UniqueConstraintViolationException) {
+            throw self::because($field, $messageKey);
+        }
     }
 }

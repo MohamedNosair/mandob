@@ -8,6 +8,7 @@ use App\Modules\Catalog\Application\Contracts\CatalogProduct;
 use App\Modules\Catalog\Application\Contracts\ProductCatalog;
 use App\Modules\Catalog\Infrastructure\Models\Product;
 use App\Shared\Numbers\Decimal;
+use Illuminate\Database\Eloquent\Builder;
 
 final class EloquentProductCatalog implements ProductCatalog
 {
@@ -15,17 +16,17 @@ final class EloquentProductCatalog implements ProductCatalog
     {
         return Product::query()
             ->whereKey($ids)
-            ->get(['id', 'name', 'unit_price'])
+            ->get(['id', 'name', 'unit_price', 'is_active'])
             ->mapWithKeys(fn (Product $product): array => [
-                $product->id => new CatalogProduct($product->id, $product->name, Decimal::minor($product->unit_price)),
+                $product->id => new CatalogProduct($product->id, $product->name, Decimal::minor($product->unit_price), $product->is_active),
             ])
             ->all();
     }
 
-    public function activeProducts(): array
+    public function sellableProducts(array $heldIds): array
     {
         return array_values(Product::query()
-            ->where('is_active', true)
+            ->where(fn (Builder $query) => $query->where('is_active', true)->orWhereIn('id', $heldIds))
             ->orderBy('id')
             ->get(['id', 'sku', 'name', 'unit_price'])
             ->map(fn (Product $product): array => [

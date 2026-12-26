@@ -7,6 +7,7 @@ namespace App\Modules\Identity\Infrastructure\Models;
 use App\Shared\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -18,11 +19,18 @@ use Illuminate\Support\Carbon;
  * @property int $number
  * @property string|null $app_version
  * @property Carbon|null $revoked_at
+ * @property-read PersonalAccessToken|null $token
  */
 #[Fillable(['app_version'])]
 final class Device extends Model
 {
     use BelongsToTenant;
+
+    /** @return HasOne<PersonalAccessToken, $this> */
+    public function token(): HasOne
+    {
+        return $this->hasOne(PersonalAccessToken::class);
+    }
 
     public function invoicePrefix(): string
     {

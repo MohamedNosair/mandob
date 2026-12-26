@@ -156,6 +156,8 @@ it('signs a link for a private S3 bucket that carries no secret and expires', fu
     $url = (string) ($this->request)(photoOf(picture()))->assertOk()->json('data.upload.url');
 
     expect($url)->toStartWith("https://ref.storage.supabase.co/storage/v1/s3/invoice-photos/{$this->key}?")
-        ->toContain('X-Amz-Expires=600', 'X-Amz-Signature=')
+        // The signer reads the real clock, so a second may pass in between.
+        ->toMatch('/X-Amz-Expires=(600|59\d)&/')
+        ->toContain('X-Amz-Signature=')
         ->not->toContain('top-secret', 'checksum');
 });

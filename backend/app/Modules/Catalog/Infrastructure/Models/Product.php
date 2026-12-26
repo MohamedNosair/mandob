@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $unit_price
  * @property bool $is_active
  */
-#[Fillable(['sku', 'name', 'unit_price'])]
+#[Fillable(['sku', 'name', 'unit_price', 'is_active'])]
 final class Product extends Model
 {
     use BelongsToTenant;

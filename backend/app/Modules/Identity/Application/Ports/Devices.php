@@ -15,4 +15,9 @@ interface Devices
     public function revokeOtherTokens(int $userId, int $keptTokenId): void;
 
     public function revokeToken(int $tokenId): void;
+
+    public function revokeTokens(int $userId): void;
+
+    /** For good: the phone can neither sync nor log in again. */
+    public function revoke(int $deviceId): void;
 }

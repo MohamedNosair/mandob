@@ -29,7 +29,7 @@ test('every data table has a tenant_id', function (): void {
 
 test('every module model belongs to a tenant', function (): void {
     $models = collect(File::allFiles(app_path('Modules')))
-        ->filter(fn (SplFileInfo $file): bool => $file->getExtension() === 'php' && ! str_contains($file->getPathname(), 'Migrations') && ! str_ends_with($file->getFilename(), 'routes.php') && ! str_ends_with($file->getFilename(), 'routes.public.php'))
+        ->filter(fn (SplFileInfo $file): bool => $file->getExtension() === 'php' && ! str_contains($file->getPathname(), 'Migrations') && ! str_starts_with($file->getFilename(), 'routes.'))
         ->map(fn (SplFileInfo $file): string => 'App'.str_replace(['/', '.php'], ['\\', ''], substr($file->getPathname(), strlen(app_path()))))
         ->filter(fn (string $class): bool => is_subclass_of($class, Model::class))
         ->values();

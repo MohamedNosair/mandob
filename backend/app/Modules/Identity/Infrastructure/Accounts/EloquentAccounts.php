@@ -36,4 +36,12 @@ final readonly class EloquentAccounts implements Accounts
 
         return $this->hasher->check($current, $user->password) && $user->fill(['password' => $new])->save();
     }
+
+    public function issueExpiringToken(int $userId): string
+    {
+        $user = User::query()->findOrFail($userId);
+        $user->tokens()->where('expires_at', '<', now())->delete();
+
+        return $user->createToken('admin-panel', ['*'], now()->addHours(config('identity.admin_token_hours')))->plainTextToken;
+    }
 }

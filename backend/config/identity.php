@@ -8,6 +8,9 @@ return [
 
     'min_password_length' => 6,
 
+    // A browser is shared and left open more easily than a phone, so an admin logs in again every day.
+    'admin_token_hours' => 12,
+
     // Per user and minute: whoever holds an unlocked phone must not be able to guess the password.
     'password_change_attempts' => 5,
 
