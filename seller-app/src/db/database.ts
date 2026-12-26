@@ -40,5 +40,6 @@ export class MandoobDatabase extends Dexie {
       meta: 'key',
     })
     this.version(2).stores({ new_customers: 'uuid, name' })
+    this.version(3).stores({ invoice_photos: 'uuid, [invoice_uuid+type], sync_status, [sync_status+invoice_uuid]' })
   }
 }

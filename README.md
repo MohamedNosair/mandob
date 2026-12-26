@@ -28,6 +28,14 @@ php84 artisan migrate --seed   # demo company; prints the seller's login
 php84 artisan serve
 ```
 
+Photos need a private bucket. In Supabase:
+
+1. Storage > New bucket: `invoice-photos`, **not** public, 5 MB limit, allowed types `image/webp, image/jpeg`.
+2. Storage settings > S3 connection: enable it and create an access key.
+3. Put the endpoint, region, key id and secret in `backend/.env` (`AWS_*`). They bypass all storage policies, so they belong nowhere else.
+
+Without a bucket everything else works, and the photos wait on the phone.
+
 Checks: `php84 vendor/bin/pest`, `php84 vendor/bin/phpstan analyse --memory-limit=1G`, `php84 vendor/bin/pint --test`.
 Tests use `mandoob_test` and empty it.
 

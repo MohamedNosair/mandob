@@ -4,7 +4,7 @@ import { createSyncApi } from './syncApi'
 import { syncNow } from './syncEngine'
 import { db } from '@/db'
 import { useSessionStore } from '@/features/auth/sessionStore'
-import { ApiError, NetworkError } from '@/services/apiClient'
+import { ApiError, NetworkError, UploadError } from '@/services/apiClient'
 
 const UNAUTHORIZED = 401
 const FORBIDDEN = 403
@@ -48,6 +48,7 @@ export const useSyncStore = defineStore('sync', () => {
 
   function explain(error: unknown): string {
     if (error instanceof NetworkError) return 'errors.network'
+    if (error instanceof UploadError) return 'errors.photoUpload'
     if (!(error instanceof ApiError)) {
       console.error('Sync failed', error)
       return 'errors.unexpected'

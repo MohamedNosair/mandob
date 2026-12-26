@@ -29,6 +29,9 @@ function fakeServer() {
   const api = {
     sendInvoices: vi.fn(async (invoices: unknown[]) => (invoices as Sent[]).map(accept)),
     fetchRouteData: vi.fn<SyncApi['fetchRouteData']>(async () => ({ data: routeData(), etag: 'v1' })),
+    requestPhotoUpload: vi.fn<SyncApi['requestPhotoUpload']>(async (photo) => ({ upload: { url: `https://store/${photo.uuid}`, headers: {} } })),
+    sendFile: vi.fn<SyncApi['sendFile']>(async () => undefined),
+    completePhoto: vi.fn<SyncApi['completePhoto']>(async () => undefined),
   }
   return { stored, accept, api }
 }

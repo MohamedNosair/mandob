@@ -1,6 +1,6 @@
 import type { InvoiceToCreate } from '@/features/invoices/createInvoice'
 import type { MandoobDatabase } from '@/db/database'
-import type { LocalInvoice } from '@/db/types'
+import type { LocalInvoice, LocalInvoicePhoto } from '@/db/types'
 import type { CompressedPhoto } from '@/services/photoCompression'
 
 export function makePhoto(): CompressedPhoto {
@@ -53,3 +53,7 @@ export function makeSale(draft: Partial<InvoiceToCreate['draft']> = {}): Invoice
 export async function giveStock(db: MandoobDatabase, available_milli = 5000): Promise<void> {
   await db.stock.put({ assignment_id: 1, product_id: 10, business_date: '2026-12-26', assigned_milli: 5000, available_milli })
 }
+
+export const makeInvoicePhoto = (overrides: Partial<LocalInvoicePhoto> = {}): LocalInvoicePhoto => ({
+  ...makePhoto(), uuid: crypto.randomUUID(), invoice_uuid: crypto.randomUUID(), type: 'place', sync_status: 'pending', attempts: 0, last_error: null, ...overrides,
+})

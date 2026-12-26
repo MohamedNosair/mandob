@@ -24,7 +24,7 @@ const invoices = useLiveQuery(() => recentInvoices(db, MAX_ROWS), null)
         </div>
         <div class="flex shrink-0 flex-col items-end gap-1.5">
           <span class="text-lg font-semibold tabular-nums">{{ formatMoney(invoice.total_minor) }}</span>
-          <SyncStatusBadge :status="invoice.sync_status" />
+          <SyncStatusBadge :status="invoice.sync_status === 'synced' && invoice.is_waiting_for_photos ? 'photos' : invoice.sync_status" />
         </div>
       </li>
     </ul>

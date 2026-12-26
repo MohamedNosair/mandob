@@ -77,7 +77,8 @@ export interface LocalInvoicePhoto extends SyncState<PhotoSyncStatus> {
   uuid: string
   invoice_uuid: string
   type: PhotoType
-  blob: Blob
+  /** Null once the server has checked its copy: the phone keeps the thumbnail and gets the space back. */
+  blob: Blob | null
   thumb_blob: Blob
   mime: 'image/webp' | 'image/jpeg'
   size_bytes: number

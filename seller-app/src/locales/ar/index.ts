@@ -20,6 +20,7 @@ export default {
     sessionExpired: 'لازم تسجّل دخول تاني عشان الفواتير تترفع. شغلك محفوظ.',
     accessStopped: 'حسابك موقوف. فواتيرك المحفوظة اترفعت، بس مش هتنزل بيانات جديدة.',
     anotherSeller: 'الموبايل ده عليه فواتير لمندوب تاني لسه ما اترفعتش. لازم هو يدخل ويرفعها الأول.',
+    photoUpload: 'الصور لسه ما اترفعتش. محفوظة على الموبايل وهنحاول تاني.',
     unexpected: 'حصلت مشكلة. جرّب تاني بعد شوية.',
   },
   home: {
@@ -31,7 +32,7 @@ export default {
   },
   payment: { cash: 'كاش', installments: 'تقسيط', deferred: 'آجل' },
   invoices: { empty: 'لسه مفيش فواتير على الموبايل ده.' },
-  syncStatus: { pending: 'مستنية النت', syncing: 'بتترفع', synced: 'اترفعت', failed: 'محتاجة مراجعة' },
+  syncStatus: { photos: 'فاضل الصور', pending: 'مستنية النت', syncing: 'بتترفع', synced: 'اترفعت', failed: 'محتاجة مراجعة' },
   sync: {
     allSaved: 'مفيش حاجة مستنية تترفع.',
     waiting: 'محفوظين على الموبايل ومستنيين يترفعوا',
@@ -40,7 +41,7 @@ export default {
     photos: 'صور',
     prepare: 'جهّز للخروج', running: 'بنحدّث…',
     lastTime: 'آخر تحديث: {time}', stale: 'البيانات قديمة. آخر تحديث: {time}', never: 'لسه ما نزلتش بيانات على الموبايل ده.',
-    failedTitle: 'فواتير السيرفر رفضها', tryAgain: 'ابعتها تاني',
+    failedTitle: 'حاجات السيرفر رفضها', kind: { invoice: 'الفاتورة', paper_invoice: 'صورة الفاتورة الورق', place: 'صورة المكان' }, tryAgain: 'ابعتها تاني',
   },
   newInvoice: {
     stepOf: '{step} من {count}',

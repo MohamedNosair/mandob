@@ -1,5 +1,6 @@
 import { pullRouteData } from './pullRouteData'
 import { pushInvoices } from './pushInvoices'
+import { pushPhotos } from './pushPhotos'
 import type { SyncApi } from './syncApi'
 import type { MandoobDatabase } from '@/db/database'
 
@@ -12,7 +13,12 @@ export function syncNow(db: MandoobDatabase, api: SyncApi): Promise<void> {
   running ??= withLock(async () => {
     // Sales first: the stock that comes back then already counts them.
     await pushInvoices(db, api)
-    await pullRouteData(db, api)
+    try {
+      await pullRouteData(db, api)
+    } finally {
+      // Last, because they are slow. A deactivated seller gets no new data but still has to hand in his photos.
+      await pushPhotos(db, api)
+    }
   }).finally(() => {
     running = null
   })

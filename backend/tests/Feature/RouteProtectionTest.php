@@ -5,7 +5,11 @@ declare(strict_types=1);
 use Illuminate\Routing\Route;
 
 /** Endpoints a deactivated seller's device may still call, to hand in sales it already made. */
-const SYNC_API_ROUTES = ['api/v1/sync/invoices'];
+const SYNC_API_ROUTES = [
+    'api/v1/sync/invoices',
+    'api/v1/sync/invoices/{invoice}/photos/{photo}/upload-url',
+    'api/v1/sync/invoices/{invoice}/photos/{photo}/complete',
+];
 
 /** Endpoints reachable without a token. Every addition needs a rate limit and a reason. */
 const PUBLIC_API_ROUTES = ['api/v1/auth/login'];

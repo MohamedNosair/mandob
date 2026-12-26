@@ -22,6 +22,7 @@ const fr: typeof ar = {
     sessionExpired: 'Reconnectez-vous pour envoyer vos factures. Votre travail est conservé.',
     accessStopped: 'Votre compte est désactivé. Vos factures ont été envoyées, mais aucune donnée ne sera téléchargée.',
     anotherSeller: "Ce téléphone contient des factures non envoyées d'un autre vendeur. Il doit d'abord se connecter pour les envoyer.",
+    photoUpload: 'Les photos ne sont pas encore envoyées. Elles restent sur le téléphone et seront renvoyées.',
     unexpected: 'Un problème est survenu. Réessayez dans un instant.',
   },
   home: {
@@ -33,7 +34,7 @@ const fr: typeof ar = {
   },
   payment: { cash: 'Comptant', installments: 'Échelonné', deferred: 'Différé' },
   invoices: { empty: 'Aucune facture sur ce téléphone.' },
-  syncStatus: { pending: 'En attente', syncing: 'Envoi en cours', synced: 'Envoyée', failed: 'À vérifier' },
+  syncStatus: { photos: 'Photos en attente', pending: 'En attente', syncing: 'Envoi en cours', synced: 'Envoyée', failed: 'À vérifier' },
   sync: {
     allSaved: "Rien en attente d'envoi.",
     waiting: "Enregistrés sur le téléphone, en attente d'envoi",
@@ -42,7 +43,7 @@ const fr: typeof ar = {
     photos: 'Photos',
     prepare: 'Préparer la tournée', running: 'Mise à jour…',
     lastTime: 'Dernière mise à jour : {time}', stale: 'Données anciennes. Dernière mise à jour : {time}', never: 'Aucune donnée téléchargée sur ce téléphone.',
-    failedTitle: 'Factures refusées par le serveur', tryAgain: 'Renvoyer',
+    failedTitle: 'Éléments refusés par le serveur', kind: { invoice: 'Facture', paper_invoice: 'Photo de la facture', place: 'Photo du lieu' }, tryAgain: 'Renvoyer',
   },
   newInvoice: {
     stepOf: '{step} sur {count}',

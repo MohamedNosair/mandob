@@ -1,14 +1,21 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { refusedItems, sendAgain, type RefusedItem } from './refusedItems'
 import SyncPanel from './SyncPanel.vue'
+import { useSyncStore } from './syncStore'
 import { unsentCounts } from './unsentCounts'
 import { db } from '@/db'
 import AppIcon from '@/shared/components/AppIcon.vue'
 import { useLiveQuery } from '@/shared/composables/useLiveQuery'
 
 const counts = useLiveQuery(() => unsentCounts(db), null)
-const failed = useLiveQuery(() => db.invoices.where({ sync_status: 'failed' }).toArray(), [])
+const refused = useLiveQuery(() => refusedItems(db), [])
 const isEverythingSent = computed(() => counts.value !== null && Object.values(counts.value).every((count) => count === 0))
+
+async function tryAgain(item: RefusedItem) {
+  await sendAgain(db, item)
+  await useSyncStore().sync()
+}
 </script>
 
 <template>
@@ -28,13 +35,13 @@ const isEverythingSent = computed(() => counts.value !== null && Object.values(c
       </dl>
     </div>
     <SyncPanel class="mt-4" />
-    <template v-if="failed.length">
+    <template v-if="refused.length">
       <h2 class="mb-3 mt-6 text-lg font-semibold text-danger">{{ $t('sync.failedTitle') }}</h2>
       <ul class="divide-y divide-line overflow-hidden rounded-2xl bg-paper">
-        <li v-for="invoice in failed" :key="invoice.uuid" class="px-5 py-4">
-          <p class="flex justify-between gap-3 font-semibold"><span dir="auto" class="typed-name">{{ invoice.customer_name }}</span><bdi class="shrink-0">{{ invoice.device_number }}</bdi></p>
-          <p class="mt-1 text-sm text-danger">{{ invoice.last_error }}</p>
-          <button type="button" class="mt-2 min-h-touch font-semibold text-pine underline underline-offset-4" @click="db.invoices.update(invoice.uuid, { sync_status: 'pending' })">{{ $t('sync.tryAgain') }}</button>
+        <li v-for="item in refused" :key="item.uuid" class="px-5 py-4">
+          <p class="flex justify-between gap-3 font-semibold"><span dir="auto" class="typed-name">{{ item.customer_name }}</span><bdi class="shrink-0">{{ item.device_number }}</bdi></p>
+          <p class="mt-1 text-sm text-danger"><span class="font-semibold">{{ $t(`sync.kind.${item.kind}`) }}</span> · {{ item.reason }}</p>
+          <button type="button" class="mt-2 min-h-touch font-semibold text-pine underline underline-offset-4" @click="tryAgain(item)">{{ $t('sync.tryAgain') }}</button>
         </li>
       </ul>
     </template>

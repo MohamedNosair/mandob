@@ -20,8 +20,13 @@ final class SyncServiceProvider extends ModuleServiceProvider
     {
         parent::boot();
 
-        // The bearer token is per device.
-        RateLimiter::for('sync', fn (Request $request): Limit => Limit::perMinute((int) config('sync.requests_per_minute'))
-            ->by(hash('sha256', (string) $request->bearerToken())));
+        RateLimiter::for('sync', fn (Request $request): Limit => $this->perDevice($request, 'sync.requests_per_minute'));
+        RateLimiter::for('sync-photos', fn (Request $request): Limit => $this->perDevice($request, 'media.requests_per_minute'));
+    }
+
+    /** The bearer token is per device. */
+    private function perDevice(Request $request, string $limitKey): Limit
+    {
+        return Limit::perMinute((int) config($limitKey))->by(hash('sha256', (string) $request->bearerToken()));
     }
 }

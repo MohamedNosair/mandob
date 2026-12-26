@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Media\Infrastructure;
+
+use App\Modules\Media\Application\Contracts\UploadTicket;
+use App\Modules\Media\Application\Ports\ObjectStorage;
+use Illuminate\Support\Facades\Storage;
+
+final class DiskObjectStorage implements ObjectStorage
+{
+    public function disk(): string
+    {
+        return (string) config('media.disk');
+    }
+
+    public function uploadTicket(string $key, string $mime): UploadTicket
+    {
+        $expiresAt = now()->addMinutes((int) config('media.upload_url_minutes'));
+        $signed = Storage::disk($this->disk())->temporaryUploadUrl($key, $expiresAt, ['ContentType' => $mime]);
+
+        // The signed list also names the host, which a browser sets itself and refuses to take from a script.
+        return new UploadTicket($signed['url'], ['Content-Type' => $mime]);
+    }
+
+    public function read(string $disk, string $key, int $maxBytes): ?string
+    {
+        $storage = Storage::disk($disk);
+
+        // The size is asked first: a client could upload far more than it announced.
+        return $storage->exists($key) && $storage->size($key) <= $maxBytes ? $storage->get($key) : null;
+    }
+}

@@ -1,4 +1,6 @@
 const TIMEOUT_MS = 30_000
+/** A photo on a very weak connection. */
+const UPLOAD_TIMEOUT_MS = 120_000
 const NOT_MODIFIED = 304
 
 export class ApiError extends Error {
@@ -14,6 +16,9 @@ export class ApiError extends Error {
 
 /** The server could not be reached at all. */
 export class NetworkError extends Error {}
+
+/** The photo store refused a file or could not be reached. */
+export class UploadError extends Error {}
 
 interface ApiRequest {
   method: 'GET' | 'POST'
@@ -35,6 +40,14 @@ export async function apiPost<T>(path: string, body: unknown, token?: string): P
 export async function apiGet<T>(path: string, options: { token: string; etag?: string }): Promise<ApiReply<T> | null> {
   const response = await send(path, { method: 'GET', ...options })
   return response.status === NOT_MODIFIED ? null : read<T>(response)
+}
+
+/** Sends a file straight to the photo store. The link itself is the permission, so the token stays home. */
+export async function putFile(url: string, headers: Record<string, string>, file: Blob): Promise<void> {
+  const response = await fetch(url, { method: 'PUT', headers, body: file, signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS) }).catch((cause: unknown) => {
+    throw new UploadError('The photo store is unreachable', { cause })
+  })
+  if (!response.ok) throw new UploadError(`The photo store answered ${response.status}`)
 }
 
 async function read<T>(response: Response): Promise<ApiReply<T>> {

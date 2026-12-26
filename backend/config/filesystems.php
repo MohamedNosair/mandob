@@ -58,7 +58,11 @@ return [
             'url' => env('AWS_URL'),
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
-            'throw' => false,
+            // Supabase Storage does not document these headers, and a presigned upload would have to send them.
+            'request_checksum_calculation' => 'when_required',
+            'response_checksum_validation' => 'when_required',
+            // An unreachable bucket must not look like a missing photo.
+            'throw' => true,
             'report' => false,
         ],
 
