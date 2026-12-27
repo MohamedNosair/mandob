@@ -9,6 +9,7 @@ use App\Modules\Media\Application\Data\StoredPhoto;
 use App\Modules\Media\Application\Ports\PhotoStore;
 use App\Modules\Media\Domain\PhotoFile;
 use App\Modules\Media\Infrastructure\Models\InvoicePhoto;
+use App\Shared\Database\Savepoint;
 use App\Shared\Tenancy\TenantContext;
 use Illuminate\Database\UniqueConstraintViolationException;
 
@@ -32,7 +33,7 @@ final readonly class EloquentPhotoStore implements PhotoStore
         }
 
         try {
-            return $this->describe($this->add($invoiceId, $photo, $disk));
+            return $this->describe(Savepoint::around(fn (): InvoicePhoto => $this->add($invoiceId, $photo, $disk)));
         } catch (UniqueConstraintViolationException) {
             // Either this same request ran twice at once, or the invoice has another photo of this type.
             return $this->find($invoiceId, $photo->uuid);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\Exceptions;
 
+use App\Shared\Database\Savepoint;
 use Closure;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Validator;
@@ -32,7 +33,7 @@ final class BusinessRuleException extends ValidationException
     public static function whenTaken(Closure $write, string $field, string $messageKey): mixed
     {
         try {
-            return $write();
+            return Savepoint::around($write);
         } catch (UniqueConstraintViolationException) {
             throw self::because($field, $messageKey);
         }

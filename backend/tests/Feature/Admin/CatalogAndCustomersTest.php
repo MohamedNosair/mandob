@@ -89,3 +89,9 @@ it("neither shows nor changes another company's data", function (): void {
     ($this->asAdmin)('GET', 'products')->assertJsonCount(1, 'data');
     ($this->asAdmin)('GET', 'customers')->assertJsonCount(1, 'data');
 });
+
+it('finds a customer however the letters are typed', function (): void {
+    ($this->asAdmin)('POST', 'customers', ($this->customer)(['name' => 'Nile Shop', 'phone' => '0100']))->assertCreated();
+
+    expect(($this->asAdmin)('GET', 'customers?search=nILE')->assertOk()->json('data.*.name'))->toBe(['Nile Shop']);
+});

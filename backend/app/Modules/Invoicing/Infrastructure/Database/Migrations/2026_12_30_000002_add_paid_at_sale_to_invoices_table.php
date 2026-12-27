@@ -22,7 +22,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        CheckConstraint::alter('ALTER TABLE invoices DROP CHECK invoices_paid_at_sale_check');
+        CheckConstraint::alter('ALTER TABLE invoices DROP CONSTRAINT invoices_paid_at_sale_check');
         Schema::table('invoices', fn (Blueprint $table) => $table->dropColumn('paid_at_sale'));
     }
 };

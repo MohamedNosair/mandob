@@ -8,6 +8,7 @@ use App\Modules\Customers\Http\Requests\CustomerRequest;
 use App\Modules\Customers\Http\Requests\ListCustomersRequest;
 use App\Modules\Customers\Http\Resources\CustomerResource;
 use App\Modules\Customers\Infrastructure\Models\Customer;
+use App\Shared\Database\TextSearch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -17,11 +18,9 @@ final class CustomersController
 
     public function index(ListCustomersRequest $request): AnonymousResourceCollection
     {
-        $like = '%'.addcslashes((string) $request->validated('search'), '%_\\').'%';
-
         return CustomerResource::collection(Customer::query()
             ->unmerged()
-            ->when($request->filled('search'), fn (Builder $query) => $query->whereAny(['name', 'phone', 'address'], 'like', $like))
+            ->when($request->filled('search'), fn (Builder $query) => $query->where(TextSearch::anyOf(['name', 'phone', 'address'], (string) $request->validated('search'))))
             ->when($request->filled('area_id'), fn (Builder $query) => $query->where('area_id', $request->integer('area_id')))
             ->when($request->boolean('needs_review'), fn (Builder $query) => $query->where('needs_review', true))
             ->orderBy('name')

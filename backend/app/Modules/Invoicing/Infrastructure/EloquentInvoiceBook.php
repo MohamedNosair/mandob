@@ -16,6 +16,7 @@ use App\Modules\Invoicing\Infrastructure\Models\InvoiceInstallment;
 use App\Modules\Invoicing\Infrastructure\Models\InvoiceItem;
 use App\Modules\Invoicing\Infrastructure\Models\InvoiceReviewFlag;
 use App\Modules\Invoicing\Infrastructure\Models\InvoiceTransfer;
+use App\Shared\Database\TextSearch;
 use App\Shared\Numbers\Decimal;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -83,14 +84,12 @@ final class EloquentInvoiceBook implements InvoiceBook
     /** @return Builder<Invoice> */
     private function matching(InvoiceFilter $filter): Builder
     {
-        $like = '%'.addcslashes((string) $filter->search, '%_\\').'%';
-
         return Invoice::query()
             ->where(array_filter(['seller_id' => $filter->sellerId, 'area_id' => $filter->areaId, 'customer_id' => $filter->customerId, 'payment_type' => $filter->paymentType]))
             ->when($filter->from, fn (Builder $query, string $from) => $query->where('business_date', '>=', $from))
             ->when($filter->to, fn (Builder $query, string $to) => $query->where('business_date', '<=', $to))
             ->when($filter->search, fn (Builder $query) => $query->where(fn (Builder $either) => $either
-                ->whereAny(['invoice_number', 'device_number'], 'like', $like)
+                ->where(TextSearch::anyOf(['invoice_number', 'device_number'], (string) $filter->search))
                 ->orWhereIn('customer_id', $filter->searchCustomerIds)))
             ->when($filter->isPaid !== null, fn (Builder $query) => $query->where('balance_due', $filter->isPaid ? '=' : '>', 0))
             ->when($filter->needsReview, fn (Builder $query) => $query->whereHas('reviewFlags', fn (Builder $flags) => $flags->whereNull('reviewed_at')));

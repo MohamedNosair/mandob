@@ -9,6 +9,7 @@ use App\Modules\Customers\Application\Contracts\CustomerRef;
 use App\Modules\Customers\Application\Contracts\NewCustomer;
 use App\Modules\Customers\Infrastructure\Models\Area;
 use App\Modules\Customers\Infrastructure\Models\Customer;
+use App\Shared\Database\TextSearch;
 
 final class EloquentCustomerDirectory implements CustomerDirectory
 {
@@ -82,7 +83,7 @@ final class EloquentCustomerDirectory implements CustomerDirectory
 
     public function matching(string $text): array
     {
-        return array_values(Customer::query()->whereAny(['name', 'phone'], 'like', '%'.addcslashes($text, '%_\\').'%')->pluck('id')->all());
+        return array_values(Customer::query()->where(TextSearch::anyOf(['name', 'phone'], $text))->pluck('id')->all());
     }
 
     public function activeCustomers(): array

@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\DB;
 
 it('sees what another request committed, even after the transaction has already read', function (): void {
-    config(['database.connections.other' => config('database.connections.mysql')]);
+    config(['database.connections.other' => config('database.connections.'.config('database.default'))]);
     $isThere = fn (): bool => DB::table('cache')->where('key', 'isolation-test')->exists();
 
     try {

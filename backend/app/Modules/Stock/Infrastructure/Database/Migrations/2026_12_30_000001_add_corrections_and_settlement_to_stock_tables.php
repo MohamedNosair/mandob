@@ -23,9 +23,9 @@ return new class extends Migration
             $table->text('settlement_notes')->nullable();
         });
 
-        CheckConstraint::alter('ALTER TABLE stock_movements DROP CHECK stock_movements_type_check');
+        CheckConstraint::alter('ALTER TABLE stock_movements DROP CONSTRAINT stock_movements_type_check');
         CheckConstraint::alter("ALTER TABLE stock_movements ADD CONSTRAINT stock_movements_type_check CHECK (type IN ('assign', 'correction', 'sale', 'return', 'adjustment'))");
-        CheckConstraint::alter('ALTER TABLE stock_assignment_items DROP CHECK stock_assignment_items_quantity_check');
+        CheckConstraint::alter('ALTER TABLE stock_assignment_items DROP CONSTRAINT stock_assignment_items_quantity_check');
         CheckConstraint::alter('ALTER TABLE stock_assignment_items ADD CONSTRAINT stock_assignment_items_quantity_check CHECK (quantity_assigned >= 0)');
         CheckConstraint::alter("ALTER TABLE stock_assignments ADD CONSTRAINT stock_assignments_closed_check CHECK ((status = 'closed') = (closed_at IS NOT NULL))");
     }
@@ -35,10 +35,10 @@ return new class extends Migration
         // The balances stay right; only the difference between a handover and its correction is lost.
         DB::table('stock_movements')->where('type', 'correction')->update(['type' => 'assign']);
         DB::table('stock_assignment_items')->where('quantity_assigned', 0)->delete();
-        CheckConstraint::alter('ALTER TABLE stock_assignments DROP CHECK stock_assignments_closed_check');
-        CheckConstraint::alter('ALTER TABLE stock_assignment_items DROP CHECK stock_assignment_items_quantity_check');
+        CheckConstraint::alter('ALTER TABLE stock_assignments DROP CONSTRAINT stock_assignments_closed_check');
+        CheckConstraint::alter('ALTER TABLE stock_assignment_items DROP CONSTRAINT stock_assignment_items_quantity_check');
         CheckConstraint::alter('ALTER TABLE stock_assignment_items ADD CONSTRAINT stock_assignment_items_quantity_check CHECK (quantity_assigned > 0)');
-        CheckConstraint::alter('ALTER TABLE stock_movements DROP CHECK stock_movements_type_check');
+        CheckConstraint::alter('ALTER TABLE stock_movements DROP CONSTRAINT stock_movements_type_check');
         CheckConstraint::alter("ALTER TABLE stock_movements ADD CONSTRAINT stock_movements_type_check CHECK (type IN ('assign', 'sale', 'return', 'adjustment'))");
 
         Schema::table('stock_assignments', function (Blueprint $table): void {
