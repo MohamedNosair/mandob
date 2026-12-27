@@ -7,7 +7,7 @@ namespace App\Shared\Database;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
-/** CHECK constraints in migrations. MySQL is the real database; SQLite is only for trying the apps on a local machine. */
+/** CHECK constraints in migrations. MySQL and PostgreSQL are the real databases; SQLite is only for trying the apps on a local machine. */
 final class CheckConstraint
 {
     /** SQLite cannot add or drop a CHECK on an existing table, so there the rules are left to the application. */

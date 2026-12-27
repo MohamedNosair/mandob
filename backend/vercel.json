@@ -1,0 +1,42 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "regions": ["dub1"],
+  "installCommand": "",
+  "buildCommand": "cd ../$FRONTEND && npm ci && npm run build && rm -rf ../backend/web && cp -R dist ../backend/web",
+  "outputDirectory": "web",
+  "functions": {
+    "api/index.php": { "runtime": "vercel-php@0.8.0", "maxDuration": 30, "excludeFiles": "{tests,web}/**" }
+  },
+  "routes": [
+    {
+      "src": "/(.*)",
+      "headers": { "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "strict-origin-when-cross-origin" },
+      "continue": true
+    },
+    { "src": "/api/(.*)", "dest": "/api/index.php" },
+    { "src": "/up", "dest": "/api/index.php" },
+    { "src": "/assets/(.*)", "headers": { "cache-control": "public, max-age=31536000, immutable" }, "continue": true },
+    { "handle": "filesystem" },
+    { "src": "/assets/(.*)", "headers": { "cache-control": "no-store" }, "status": 404 },
+    { "src": "/(.*)", "dest": "/index.html" }
+  ],
+  "env": {
+    "APP_ENV": "production",
+    "APP_DEBUG": "false",
+    "APP_CONFIG_CACHE": "/tmp/config.php",
+    "APP_EVENTS_CACHE": "/tmp/events.php",
+    "APP_PACKAGES_CACHE": "/tmp/packages.php",
+    "APP_ROUTES_CACHE": "/tmp/routes.php",
+    "APP_SERVICES_CACHE": "/tmp/services.php",
+    "VIEW_COMPILED_PATH": "/tmp/views",
+    "CACHE_STORE": "database",
+    "SESSION_DRIVER": "array",
+    "QUEUE_CONNECTION": "sync",
+    "LOG_CHANNEL": "stderr",
+    "DB_CONNECTION": "pgsql",
+    "DB_SSLMODE": "require",
+    "DB_DISABLE_PREPARES": "true",
+    "TRUSTED_PROXIES": "*"
+  }
+}
