@@ -16,6 +16,8 @@ const routeData = (overrides: Partial<RouteData> = {}): RouteData => ({
   areas: [{ id: 1, name: 'وسط البلد' }],
   custody: { assignment_id: 1, business_date: '2026-12-26', lines: [{ product_id: 10, assigned_milli: 5000, balance_milli: 5000 }] },
   open_invoices: [],
+  latest_invoices: [],
+  latest_collections: [],
   ...overrides,
 })
 

@@ -1,3 +1,4 @@
+import Dexie from 'dexie'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { MandoobDatabase } from '@/db/database'
 import type { StockLine } from '@/db/types'
@@ -23,7 +24,7 @@ describe('MandoobDatabase', () => {
     await db.open()
 
     expect(db.tables.map((table) => table.name).sort()).toEqual(
-      ['areas', 'customers', 'invoice_installments', 'invoice_photos', 'invoices', 'meta', 'new_customers', 'payments', 'products', 'receivables', 'stock'],
+      ['account_collections', 'account_invoices', 'areas', 'customers', 'invoice_installments', 'invoice_photos', 'invoices', 'meta', 'new_customers', 'payments', 'products', 'receivables', 'stock'],
     )
   })
 
@@ -35,6 +36,17 @@ describe('MandoobDatabase', () => {
     const reopened = new MandoobDatabase(db.name)
     expect(await reopened.invoices.where({ sync_status: 'pending' }).toArray()).toEqual([invoice])
     reopened.close()
+  })
+
+  it('asks for all route data again after the update that added the latest sales', async () => {
+    const before = new Dexie('upgraded')
+    before.version(4).stores({ meta: 'key' })
+    await before.table('meta').bulkPut([{ key: 'route_data_etag', value: 'old' }, { key: 'last_synced_at', value: 'then' }])
+    before.close()
+
+    const updated = new MandoobDatabase('upgraded')
+    expect((await updated.meta.toArray()).map(({ key }) => key)).toEqual(['last_synced_at'])
+    await updated.delete()
   })
 
   it('refuses the same local invoice number twice', async () => {

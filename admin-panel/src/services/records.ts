@@ -49,7 +49,7 @@ export interface CompanyPeople {
 
 export interface Product {
   id: number
-  sku: string
+  sku: string | null
   name: string
   unit_price_minor: number
   is_active: boolean

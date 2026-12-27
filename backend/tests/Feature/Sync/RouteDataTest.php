@@ -3,7 +3,10 @@
 declare(strict_types=1);
 
 use App\Modules\Catalog\Infrastructure\Models\Product;
+use App\Modules\Identity\Application\Ports\Devices;
+use App\Modules\Identity\Infrastructure\Models\User;
 use App\Modules\Stock\Infrastructure\Models\StockAssignment;
+use Illuminate\Support\Str;
 use Tests\Support\SellerWorld;
 
 beforeEach(function (): void {
@@ -13,7 +16,8 @@ beforeEach(function (): void {
 
 it("gives the seller the company's data and the custody left after synced sales", function (): void {
     new SellerWorld;
-    $this->withToken($this->world->token)->postJson('api/v1/sync/invoices', ['invoices' => [$this->world->invoice()]]);
+    $sale = $this->world->invoice(['issued_at' => '2026-12-26T08:00:00.000Z']);
+    $this->withToken($this->world->token)->postJson('api/v1/sync/invoices', ['invoices' => [$sale]]);
 
     ($this->fetch)()->assertOk()->assertExactJson(['data' => [
         'products' => [['id' => $this->world->product->id, 'sku' => 'P1', 'name' => 'منتج 1', 'unit_price_minor' => 1050]],
@@ -24,7 +28,32 @@ it("gives the seller the company's data and the custody left after synced sales"
             'lines' => [['product_id' => $this->world->product->id, 'assigned_milli' => 5000, 'balance_milli' => 3000]],
         ],
         'open_invoices' => [],
+        'latest_invoices' => [[
+            'uuid' => $sale['uuid'], 'device_number' => 'D01-000001', 'customer_id' => $this->world->customer->id, 'customer_name' => 'سوبر ماركت النور',
+            'business_date' => '2026-12-26', 'issued_at' => '2026-12-26T08:00:00.000Z', 'payment_type' => 'cash', 'total_minor' => 2100, 'paid_minor' => 2100,
+        ]],
+        'latest_collections' => [],
     ]]);
+});
+
+it('ADR 0010: gives a second phone what the seller sold and collected on the first, and nobody else\'s', function (): void {
+    $sale = $this->world->invoice(['payment_type' => 'deferred', 'paid_minor' => 0]);
+    $payment = ['uuid' => (string) Str::uuid(), 'invoice_uuid' => $sale['uuid'], 'amount_minor' => 500, 'business_date' => '2026-12-26', 'collected_at' => now()->toIso8601String()];
+    $this->withToken($this->world->token)->postJson('api/v1/sync/invoices', ['invoices' => [$sale]])->assertOk();
+    $this->withToken($this->world->token)->postJson('api/v1/sync/payments', ['payments' => [$payment]])->assertOk();
+    [$second, $colleague] = $this->world->inside(fn (): array => [
+        app(Devices::class)->grantAccess($this->world->seller->id, (string) Str::uuid(), null)->token,
+        app(Devices::class)->grantAccess(User::factory()->create()->id, (string) Str::uuid(), null)->token,
+    ]);
+    $latest = function (string $token): array {
+        $this->app['auth']->forgetGuards();
+
+        return $this->withToken($token)->getJson('api/v1/route-data')->assertOk()->json('data');
+    };
+
+    expect($latest($second)['latest_invoices'][0])->toMatchArray(['uuid' => $sale['uuid'], 'paid_minor' => 0])
+        ->and($latest($second)['latest_collections'])->toBe([['uuid' => $payment['uuid'], 'business_date' => '2026-12-26', 'amount_minor' => 500]])
+        ->and($latest($colleague))->toMatchArray(['latest_invoices' => [], 'latest_collections' => []]);
 });
 
 it('keeps a stopped product on the phone of a seller who still holds it', function (): void {

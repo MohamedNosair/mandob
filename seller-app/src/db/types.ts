@@ -97,6 +97,12 @@ export interface Receivable {
   installments: { due_date: string; amount_minor: number }[]
 }
 
+/** A sale the server has, from any of the seller's phones. It carries corrections the admin made since. */
+export type AccountInvoice = Pick<LocalInvoice, 'uuid' | 'device_number' | 'customer_name' | 'business_date' | 'issued_at' | 'payment_type' | 'total_minor' | 'paid_minor'>
+
+/** Money the server knows the seller collected, on any phone. */
+export type AccountCollection = Pick<LocalPayment, 'uuid' | 'business_date' | 'amount_minor'>
+
 export interface LocalInvoicePhoto extends SyncState<PhotoSyncStatus> {
   uuid: string
   invoice_uuid: string
@@ -122,7 +128,7 @@ export interface StockLine {
 
 export interface CachedProduct {
   id: number
-  sku: string
+  sku: string | null
   name: string
   unit_price_minor: number
 }

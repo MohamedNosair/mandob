@@ -1,5 +1,7 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
 import type {
+  AccountCollection,
+  AccountInvoice,
   CachedArea,
   CachedCustomer,
   CachedProduct,
@@ -18,6 +20,8 @@ export class MandoobDatabase extends Dexie {
   declare invoice_installments: EntityTable<LocalInstallment, 'uuid'>
   declare payments: EntityTable<LocalPayment, 'uuid'>
   declare receivables: EntityTable<Receivable, 'uuid'>
+  declare account_invoices: EntityTable<AccountInvoice, 'uuid'>
+  declare account_collections: EntityTable<AccountCollection, 'uuid'>
   declare invoice_photos: EntityTable<LocalInvoicePhoto, 'uuid'>
   declare stock: Table<StockLine, [assignmentId: number, productId: number]>
   declare products: EntityTable<CachedProduct, 'id'>
@@ -48,5 +52,8 @@ export class MandoobDatabase extends Dexie {
       receivables: 'uuid',
       payments: 'uuid, invoice_uuid, sync_status, collected_at, business_date',
     })
+    this.version(5).stores({ account_invoices: 'uuid, business_date, issued_at', account_collections: 'uuid, business_date' })
+      // The app before this one may have remembered the reply without keeping the new lists: ask for all of it again.
+      .upgrade((transaction) => transaction.table('meta').delete('route_data_etag'))
   }
 }

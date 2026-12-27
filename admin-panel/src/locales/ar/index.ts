@@ -63,6 +63,7 @@ export default {
     correctPayment: 'صحّح التحصيل', recordedBy: 'المتسجل باسم {name}', rightAmount: 'المبلغ اللي اتحصّل فعلًا', rightAmountHint: 'اكتب 0 لو مفيش فلوس اتحصّلت.', correctionReason: 'سبب التصحيح', saveCorrection: 'احفظ التصحيح',
     correctionHint: 'المتبقي على العميل والكاش المطلوب من اللي حصّل هيتعدّلوا، والتصحيح هيتسجل باسمك. لو عهدته اتسوّت، الفرق هيتحسب في التسوية الجاية.', lowered: 'نقص {amount} بواسطة {admin}، {time}', raised: 'زاد {amount} بواسطة {admin}، {time}',
     photos: { paper_invoice: 'الفاتورة الورق', place: 'المكان' }, photoNotReceived: 'لسه ما وصلتش', noPhoto: 'من غير صورة',
+    directions: 'الاتجاهات للعميل',
     locations: { captured: 'الموقع بدقة {metres} متر.', low_accuracy: 'الموقع مش دقيق، ممكن يفرق {metres} متر.', unavailable: 'الموبايل ما قدرش يحدد الموقع.', permission_denied: 'المندوب ما سمحش بالموقع.', timeout: 'الموبايل اتأخر في تحديد الموقع.' },
     paperNumber: 'الرقم على الورق', officialNumber: 'الرقم الرسمي', type: 'طريقة الدفع', soldBy: 'البائع', collector: 'المسؤول عن التحصيل', issuedAt: 'وقت البيع', receivedAt: 'وصلت السيرفر',
     moved: 'اتنقلت من {from} إلى {to} بواسطة {admin}، {time}',
@@ -134,7 +135,7 @@ export default {
     counted: 'العدد في المخزن دلوقتي', countedHint: 'من غير اللي مع المناديب.', arrived: 'كمية جديدة وصلت (اختياري)', arrivedHint: 'هتتزوّد على العدد.', willBe: 'هيبقى في المخزن: {quantity}',
     restockAt: 'نبّهني لما يوصل لـ (اختياري)', restockAtHint: 'لو سبته فاضي، هننبّهك لما يخلص.',
     title: 'المنتجات والأسعار', add: 'ضيف منتج', search: 'دوّر باسم المنتج أو الكود', empty: 'لسه مفيش منتجات. ضيف أول منتج.',
-    name: 'اسم المنتج', sku: 'الكود', price: 'السعر', priceNote: 'السعر الجديد يوصل للمندوب مع أول مزامنة. الفواتير القديمة بتفضل بسعرها.',
+    name: 'اسم المنتج', sku: 'الكود (اختياري)', price: 'السعر', priceNote: 'السعر الجديد يوصل للمندوب مع أول مزامنة. الفواتير القديمة بتفضل بسعرها.',
     isActive: 'متاح للبيع', isActiveHint: 'لو وقفته، هيفضل ظاهر للمندوب اللي لسه معاه منه.', stopped: 'موقوف',
   },
   customers: {

@@ -7,7 +7,7 @@ A sale that happened is never lost. The server rejects an invoice only when its 
 | # | Question | Decision |
 |---|---|---|
 | 1 | Where the location lives | Its own table, `invoice_locations`, one row per invoice |
-| 2 | GPS accuracy | Limit 50 m. Anything worse is saved as `low_accuracy`; it never blocks the invoice |
+| 2 | GPS accuracy | Limit 50 m. Anything worse is saved as `low_accuracy`; it never blocks the invoice. Since 2026-12-27 saving uses a precise position found in the last minute while the invoice was written; otherwise it asks for a new one for 10 seconds at most, then accepts one up to 3 minutes old. With none that recent it waits up to 20 seconds. Older positions are never used: the location is how the customer is found again, and an old one may be the place of the customer before. `captured_at` says when it was found |
 | 3 | Price | Set by the admin, no discounts in the MVP. The server keeps the price used at the sale. If it differs from the catalog, the invoice is explicitly marked as sold at a different price |
 | 4 | Invoice larger than the stock on the server | Accepted. The mark says plainly that the invoice is larger than the stock |
 | 5 | Seller deactivated while offline | The device can still send what it holds, nothing else. Invoices issued after the deactivation are accepted and marked for review; the admin decides. Revoking the device itself ends all access |

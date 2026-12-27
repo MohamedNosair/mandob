@@ -19,6 +19,13 @@ interface SellerInvoices
     public function unpaid(int $sellerId): array;
 
     /**
+     * The seller's latest sales from all phones, newest first.
+     *
+     * @return list<array{uuid: string, device_number: string, customer_id: int, business_date: string, issued_at: string, payment_type: string, total_minor: int, paid_minor: int}> paid_minor is what was taken at the sale
+     */
+    public function latest(int $sellerId, int $limit): array;
+
+    /**
      * All the money each seller ever took at the moment of a sale: cash invoices and down payments.
      *
      * @param  list<int>  $sellerIds

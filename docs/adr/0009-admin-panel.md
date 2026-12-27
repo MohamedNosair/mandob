@@ -42,6 +42,7 @@ Status: accepted, 2026-12-26
 - **Photos** are shown through links that expire after 10 minutes. A photo that has not arrived is shown as missing.
 - **The map** shows the latest 500 matching invoices and says when there are more. Sales within about 11 metres share a marker.
 - **Leaflet** is a new dependency, because browsers have no map of their own. The background comes from OpenStreetMap's public server, which learns the admin's IP address and which area is on screen, but no names or invoices. That server is for light use only and promises nothing. For heavier use set `VITE_MAP_TILES_URL` to a paid or own server at build time.
+- **Directions** on an invoice are a plain link to Google Maps with the coordinates of the sale and nothing else. Google learns them only when the admin opens the link.
 
 **Database.** Connections use `READ COMMITTED`. MySQL's default keeps reading an old snapshot after waiting for a lock, which let simultaneous corrections of one custody all pass.
 

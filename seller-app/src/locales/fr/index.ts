@@ -52,7 +52,7 @@ const fr: typeof ar = {
     saved: '{amount} enregistrés', savedLeft: "Reste dû : {amount}. L'envoi se fera dès que la connexion sera rétablie.", savedAll: "Facture entièrement payée. L'envoi se fera dès que la connexion sera rétablie.", done: 'Terminé',
   },
   payment: { cash: 'Comptant', installments: 'Échelonné', deferred: 'Différé' },
-  invoices: { empty: 'Aucune facture sur ce téléphone.' },
+  invoices: { empty: "Aucune facture pour l'instant." },
   syncStatus: { photos: 'Photos en attente', pending: 'En attente', syncing: 'Envoi en cours', synced: 'Envoyée', failed: 'À vérifier' },
   sync: {
     allSaved: "Rien en attente d'envoi.",

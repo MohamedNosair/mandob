@@ -1,4 +1,4 @@
-import type { CachedArea, CachedCustomer, CachedProduct, LocalInvoicePhoto, LocalPayment, Receivable } from '@/db/types'
+import type { AccountCollection, AccountInvoice, CachedArea, CachedCustomer, CachedProduct, LocalInvoicePhoto, LocalPayment, Receivable } from '@/db/types'
 import { apiGet, apiPost, putFile, type ApiReply } from '@/services/apiClient'
 
 export type InvoiceSyncResult =
@@ -22,6 +22,8 @@ export interface RouteData {
     lines: { product_id: number; assigned_milli: number; balance_milli: number }[]
   } | null
   open_invoices: Receivable[]
+  latest_invoices: AccountInvoice[]
+  latest_collections: AccountCollection[]
 }
 
 export type PhotoToSend = Pick<LocalInvoicePhoto, 'uuid' | 'invoice_uuid' | 'type' | 'mime' | 'size_bytes' | 'width' | 'height' | 'sha256' | 'captured_at'>

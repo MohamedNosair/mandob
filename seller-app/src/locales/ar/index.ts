@@ -50,7 +50,7 @@ export default {
     saved: 'اتسجل {amount}', savedLeft: 'فاضل على العميل {amount}. هيترفع لوحده أول ما يبقى فيه نت.', savedAll: 'الفاتورة اتدفعت كلها. هيترفع لوحده أول ما يبقى فيه نت.', done: 'تمام',
   },
   payment: { cash: 'كاش', installments: 'تقسيط', deferred: 'آجل' },
-  invoices: { empty: 'لسه مفيش فواتير على الموبايل ده.' },
+  invoices: { empty: 'لسه مفيش فواتير.' },
   syncStatus: { photos: 'فاضل الصور', pending: 'مستنية النت', syncing: 'بتترفع', synced: 'اترفعت', failed: 'محتاجة مراجعة' },
   sync: {
     allSaved: 'مفيش حاجة مستنية تترفع.',

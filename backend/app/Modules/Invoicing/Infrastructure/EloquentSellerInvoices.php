@@ -30,6 +30,22 @@ final class EloquentSellerInvoices implements SellerInvoices
         return array_values($invoices->map($this->describe(...))->all());
     }
 
+    public function latest(int $sellerId, int $limit): array
+    {
+        $invoices = Invoice::query()->where('seller_id', $sellerId)->orderByDesc('issued_at')->orderByDesc('id')->limit($limit)->get();
+
+        return array_values($invoices->map(fn (Invoice $invoice): array => [
+            'uuid' => $invoice->uuid,
+            'device_number' => $invoice->device_number,
+            'customer_id' => $invoice->customer_id,
+            'business_date' => $invoice->business_date,
+            'issued_at' => $invoice->issued_at->toIso8601ZuluString('millisecond'),
+            'payment_type' => $invoice->payment_type,
+            'total_minor' => Decimal::minor($invoice->total),
+            'paid_minor' => Decimal::minor($invoice->paid_at_sale),
+        ])->all());
+    }
+
     public function takenAtSale(array $sellerIds): array
     {
         return Invoice::query()->whereIn('seller_id', $sellerIds)->groupBy('seller_id')

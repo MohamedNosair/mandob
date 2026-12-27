@@ -18,7 +18,7 @@ final class ProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'sku' => ['required', 'string', 'max:64'],
+            'sku' => ['nullable', 'string', 'max:64'],
             'name' => ['required', 'string', 'max:255'],
             'unit_price_minor' => ['required', 'integer', 'min:1', 'max:'.self::MAX_PRICE_MINOR],
             'is_active' => ['required', 'boolean'],

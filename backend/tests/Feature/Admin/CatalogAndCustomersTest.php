@@ -32,6 +32,15 @@ it('refuses a product code that is taken in this company only', function (): voi
     ($this->asAdmin)('POST', 'products', ($this->product)())->assertCreated();
 });
 
+it('takes any number of products without a code, and sends them to phones', function (): void {
+    ($this->asAdmin)('POST', 'products', ($this->product)(['sku' => '']))->assertCreated()->assertJsonPath('data.sku', null);
+    $id = ($this->asAdmin)('POST', 'products', ($this->product)(['sku' => null, 'name' => 'سكر']))->assertCreated()->json('data.id');
+    ($this->asAdmin)('PUT', "products/{$id}", ($this->product)(['sku' => 'P1']))->assertUnprocessable()->assertJsonPath('errors.sku.0', __('catalog.sku_taken'));
+
+    $this->app['auth']->forgetGuards();
+    $this->withToken($this->company->token)->getJson('api/v1/route-data')->assertJsonCount(3, 'data.products')->assertJsonPath('data.products.1.sku', null);
+});
+
 it('refuses a price that is not a positive whole number of piastres', function (mixed $price): void {
     ($this->asAdmin)('POST', 'products', ($this->product)(['unit_price_minor' => $price]))->assertUnprocessable()->assertJsonValidationErrors('unit_price_minor');
 })->with([0, -1, 10.5, '12.50', null, 1_000_000_000_000]);

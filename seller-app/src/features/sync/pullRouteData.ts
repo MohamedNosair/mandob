@@ -3,7 +3,7 @@ import type { MandoobDatabase } from '@/db/database'
 import { readMeta, writeMeta } from '@/db/meta'
 import type { StockLine } from '@/db/types'
 
-/** Replaces the offline copy of products, customers, areas, stock and debts in one step. */
+/** Replaces the offline copy of products, customers, areas, stock, debts and latest sales in one step. */
 export async function pullRouteData(db: MandoobDatabase, api: SyncApi): Promise<void> {
   const reply = await api.fetchRouteData(await readMeta(db, 'route_data_etag'))
 
@@ -12,13 +12,15 @@ export async function pullRouteData(db: MandoobDatabase, api: SyncApi): Promise<
 }
 
 function store(db: MandoobDatabase, data: RouteData, etag: string | null): Promise<void> {
-  const stores = [db.products, db.customers, db.areas, db.stock, db.receivables, db.invoices, db.meta]
+  const stores = [db.products, db.customers, db.areas, db.stock, db.receivables, db.invoices, db.account_invoices, db.account_collections, db.meta]
 
   return db.transaction('rw', stores, async () => {
-    await Promise.all([db.products.clear(), db.customers.clear(), db.areas.clear(), db.stock.clear()])
+    await Promise.all([db.products.clear(), db.customers.clear(), db.areas.clear(), db.stock.clear(), db.account_invoices.clear(), db.account_collections.clear()])
     await db.products.bulkPut(data.products)
     await db.customers.bulkPut(data.customers)
     await db.areas.bulkPut(data.areas)
+    await db.account_invoices.bulkPut(data.latest_invoices)
+    await db.account_collections.bulkPut(data.latest_collections)
     await db.stock.bulkPut(await stockLeft(db, data.custody))
     await replaceReceivables(db, data.open_invoices)
     if (etag) await writeMeta(db, 'route_data_etag', etag)

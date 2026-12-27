@@ -97,6 +97,16 @@ describe('one invoice', () => {
     expect(wrapper.text()).toContain('اتأخر في تحديد الموقع')
   })
 
+  it('gives directions to the place of the sale, only when it is known', async () => {
+    serve({ [`GET admin/invoices/${uuid}`]: { data: { ...details, location: { status: 'captured', latitude: 30.0444, longitude: 31.2357, accuracy_m: 12 } } } })
+    const { wrapper } = await open(`/invoices/${uuid}`)
+    expect(wrapper.get('a[target=_blank][href*="google"]').attributes('href')).toBe('https://www.google.com/maps/dir/?api=1&destination=30.0444,31.2357')
+
+    serve(answers)
+    const { wrapper: withoutPlace } = await open(`/invoices/${uuid}`)
+    expect(withoutPlace.find('a[href*="google"]').exists()).toBe(false)
+  })
+
   it('ADR 0004 #8: does not call the photos of a cash sale late', async () => {
     serve({ [`GET admin/invoices/${uuid}`]: { data: { ...details, payment_type: 'cash' } } })
     const { wrapper } = await open(`/invoices/${uuid}`)

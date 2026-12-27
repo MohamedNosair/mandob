@@ -153,7 +153,7 @@ describe('collecting offline', () => {
     await addDebt({ uuid: unsent.uuid, customer_name: 'unsent' })
     await addDebt({ customer_name: 'paid elsewhere' })
     const fromServer = makeReceivable({ customer_name: 'from server' })
-    await pullRouteData(db, { fetchRouteData: async () => ({ data: { products: [], customers: [], areas: [], custody: null, open_invoices: [fromServer] }, etag: null }) } as unknown as SyncApi)
+    await pullRouteData(db, { fetchRouteData: async () => ({ data: { products: [], customers: [], areas: [], custody: null, open_invoices: [fromServer], latest_invoices: [], latest_collections: [] }, etag: null }) } as unknown as SyncApi)
 
     expect((await db.receivables.toArray()).map((debt) => debt.customer_name).sort()).toEqual(['from server', 'unsent'])
   })

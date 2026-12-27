@@ -18,7 +18,7 @@ interface ProductCatalog
      * What a seller can sell: every active product, and the given ones even when they were stopped.
      *
      * @param  list<int>  $heldIds
-     * @return list<array{id: int, sku: string, name: string, unit_price_minor: int}>
+     * @return list<array{id: int, sku: string|null, name: string, unit_price_minor: int}>
      */
     public function sellableProducts(array $heldIds): array;
 }

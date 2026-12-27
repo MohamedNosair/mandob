@@ -5,6 +5,7 @@ import { summarizeSales } from './salesSummary'
 import { db } from '@/db'
 import type { PaymentType } from '@/db/types'
 import { openDebts } from '@/features/collections/debts'
+import { salesOfDay } from '@/features/invoices/accountSales'
 import SyncPanel from '@/features/sync/SyncPanel.vue'
 import AppIcon from '@/shared/components/AppIcon.vue'
 import { useLiveQuery } from '@/shared/composables/useLiveQuery'
@@ -20,7 +21,7 @@ const PAYMENT_TYPES: { type: PaymentType; color: string }[] = [
 
 const { isOfflineReady } = useOfflineReady()
 const summary = useLiveQuery(
-  async () => summarizeSales(await db.invoices.where({ business_date: businessDate() }).toArray()),
+  async () => summarizeSales(await salesOfDay(db, businessDate())),
   summarizeSales([]),
 )
 const cash = useLiveQuery(() => cashInHand(db, businessDate()), 0)

@@ -59,6 +59,18 @@ final class EloquentPaymentStore implements Collections, PaymentStore
         }
     }
 
+    public function latestOf(int $sellerId, int $limit): array
+    {
+        $payments = Payment::query()->where('collected_by', $sellerId)->whereNotNull('device_id')->with('corrections')
+            ->orderByDesc('collected_at')->orderByDesc('id')->limit($limit)->get();
+
+        return array_values($payments->map(fn (Payment $payment): array => [
+            'uuid' => $payment->uuid,
+            'business_date' => $payment->business_date,
+            'amount_minor' => $this->taken($payment)->amountMinor,
+        ])->all());
+    }
+
     public function collectedBy(array $userIds): array
     {
         // Without a device the money was taken in the office, so nobody has to hand it over.

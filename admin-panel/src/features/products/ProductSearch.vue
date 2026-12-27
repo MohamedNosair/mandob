@@ -7,7 +7,7 @@ import { searchable } from '@/shared/search'
 const props = defineProps<{ products: Product[] }>()
 const emit = defineEmits<{ pick: [product: Product] }>()
 const search = ref('')
-const found = computed(() => props.products.filter(({ name, sku }) => searchable(`${name} ${sku}`).includes(searchable(search.value))))
+const found = computed(() => props.products.filter(({ name, sku }) => searchable(`${name} ${sku ?? ''}`).includes(searchable(search.value))))
 </script>
 
 <template>

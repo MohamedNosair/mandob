@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * @property int $id
- * @property string $sku
+ * @property string|null $sku
  * @property string $name
  * @property string $unit_price
  * @property bool $is_active

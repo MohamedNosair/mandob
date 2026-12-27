@@ -36,7 +36,7 @@ describe('a sync the server could not finish', () => {
     const invoice = makeInvoice()
     await db.invoices.put(invoice)
     vi.stubGlobal('fetch', async (url: string) =>
-      Response.json(url.includes('sync/invoices') ? { data: [{ uuid: invoice.uuid, status: 'retry' }] } : { data: { products: [], customers: [], areas: [], custody: null, open_invoices: [] } }),
+      Response.json(url.includes('sync/invoices') ? { data: [{ uuid: invoice.uuid, status: 'retry' }] } : { data: { products: [], customers: [], areas: [], custody: null, open_invoices: [], latest_invoices: [], latest_collections: [] } }),
     )
     const store = useSyncStore()
     await store.sync()

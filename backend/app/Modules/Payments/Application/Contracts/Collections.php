@@ -20,4 +20,11 @@ interface Collections
      * @return list<array{uuid: string, amount_minor: int, excess_minor: int, collected_by: int, collected_at: string, corrections: list<array{change_minor: int, reason: string, corrected_by: int, corrected_at: string}>}> oldest first
      */
     public function onInvoice(int $invoiceId): array;
+
+    /**
+     * The latest money a seller collected on any phone, newest first, as it stands after corrections.
+     *
+     * @return list<array{uuid: string, business_date: string, amount_minor: int}>
+     */
+    public function latestOf(int $sellerId, int $limit): array;
 }

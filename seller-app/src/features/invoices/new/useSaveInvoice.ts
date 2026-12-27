@@ -17,7 +17,7 @@ export function useSaveInvoice() {
   const savedInvoice = ref<LocalInvoice | null>(null)
   const failure = ref<{ key: string; product?: string } | null>(null)
 
-  let stopGps = () => {}
+  let stopGps: ReturnType<typeof warmUpGps> = () => null
 
   function startGps(): void {
     stopGps()
@@ -36,10 +36,10 @@ export function useSaveInvoice() {
     isSaving.value = true
     failure.value = null
     // Browsers answer a running watch and a new request together, and a phone standing still may send nothing new.
-    stopGps()
+    const seen = stopGps()
 
     try {
-      savedInvoice.value = await write(session.session.invoice_prefix)
+      savedInvoice.value = await write(session.session.invoice_prefix, seen)
       navigator.vibrate?.(80)
       await store.clear()
       void useSyncStore().syncIfDue()
@@ -50,12 +50,12 @@ export function useSaveInvoice() {
     }
   }
 
-  async function write(invoicePrefix: string): Promise<LocalInvoice> {
+  async function write(invoicePrefix: string, seen: GeolocationPosition | null): Promise<LocalInvoice> {
     const draft: InvoiceDraft = JSON.parse(JSON.stringify(store.draft))
     const photos = { paper_invoice: toRaw(store.photos.paper_invoice), place: toRaw(store.photos.place) }
     if (draft.correcting) return correctInvoice(db, draft.correcting.uuid, { draft, photos, invoicePrefix })
 
-    return createInvoice(db, { draft, photos, location: await captureLocation(), invoicePrefix })
+    return createInvoice(db, { draft, photos, location: await captureLocation(seen), invoicePrefix })
   }
 
   function explain(error: unknown): { key: string; product?: string } {

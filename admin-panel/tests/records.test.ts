@@ -25,7 +25,7 @@ describe('products', () => {
     const { wrapper } = await open('/products')
     await press(wrapper, 'ضيف منتج')
     await fill(wrapper, 'اسم المنتج', 'زيت')
-    await fill(wrapper, 'الكود', 'P1')
+    await fill(wrapper, 'الكود (اختياري)', 'P1')
     await fill(wrapper, 'السعر', typed)
     await submit(wrapper)
 

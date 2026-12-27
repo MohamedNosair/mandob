@@ -68,6 +68,7 @@ const fr: typeof ar = {
     correctPayment: "Corriger l'encaissement", recordedBy: 'Enregistré au nom de {name}', rightAmount: 'Montant réellement encaissé', rightAmountHint: "Saisissez 0 si rien n'a été encaissé.", correctionReason: 'Motif de la correction', saveCorrection: 'Enregistrer la correction',
     correctionHint: "Le reste dû par le client et les espèces à remettre seront ajustés, et la correction enregistrée à votre nom. Si la dotation est déjà clôturée, l'écart comptera dans la prochaine clôture.", lowered: '{amount} en moins, corrigé par {admin}, {time}', raised: '{amount} en plus, corrigé par {admin}, {time}',
     photos: { paper_invoice: 'Facture papier', place: 'Lieu' }, photoNotReceived: 'Pas encore reçue', noPhoto: 'Sans photo',
+    directions: 'Itinéraire vers le client',
     locations: { captured: 'Position précise à {metres} m.', low_accuracy: "Position imprécise, jusqu'à {metres} m d'écart.", unavailable: "Le téléphone n'a pas trouvé la position.", permission_denied: "Le vendeur n'a pas autorisé la position.", timeout: 'Le téléphone a mis trop de temps à trouver la position.' },
     paperNumber: 'Numéro sur papier', officialNumber: 'Numéro officiel', type: 'Mode de paiement', soldBy: 'Vendeur', collector: "Responsable de l'encaissement", issuedAt: 'Vendue le', receivedAt: 'Reçue le',
     moved: 'Transférée de {from} à {to} par {admin}, {time}',
@@ -139,7 +140,7 @@ const fr: typeof ar = {
     counted: 'Quantité en stock maintenant', countedHint: 'Sans ce que les vendeurs ont avec eux.', arrived: 'Nouvelle quantité reçue (facultatif)', arrivedHint: "S'ajoute au stock.", willBe: 'Le stock sera de {quantity}',
     restockAt: "M'avertir à partir de (facultatif)", restockAtHint: "Vide : vous serez averti quand il n'en reste plus.",
     title: 'Produits et prix', add: 'Ajouter un produit', search: 'Nom ou code du produit', empty: 'Aucun produit. Ajoutez le premier.',
-    name: 'Nom du produit', sku: 'Code', price: 'Prix', priceNote: 'Le vendeur reçoit le nouveau prix à la prochaine synchronisation. Les anciennes factures gardent le leur.',
+    name: 'Nom du produit', sku: 'Code (facultatif)', price: 'Prix', priceNote: 'Le vendeur reçoit le nouveau prix à la prochaine synchronisation. Les anciennes factures gardent le leur.',
     isActive: 'En vente', isActiveHint: 'Arrêté, il reste visible pour un vendeur qui en a encore.', stopped: 'Arrêté',
   },
   customers: {

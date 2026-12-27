@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property int $collected_by
  * @property string $amount
  * @property string $excess_amount
+ * @property string $business_date
  * @property Carbon $collected_at
  */
 #[Fillable(['uuid', 'invoice_id', 'collected_by', 'device_id', 'amount', 'excess_amount', 'business_date', 'collected_at', 'received_at'])]

@@ -30,6 +30,11 @@ const places = computed(() => {
   return latitude != null && longitude != null ? [{ key: 'sale', latitude, longitude, label: invoice.value?.customer_name ?? '', count: 1 }] : []
 })
 
+const directionsUrl = computed(() => {
+  const [place] = places.value
+  return place && `https://www.google.com/maps/dir/?api=1&destination=${place.latitude},${place.longitude}`
+})
+
 function onMoneyChanged() {
   isCollecting.value = false
   corrected.value = null
@@ -61,6 +66,7 @@ function onMoneyChanged() {
             <p class="px-5 py-3 text-sm" :class="invoice.location.status === 'captured' ? 'text-muted' : 'font-semibold text-wait'">
               {{ $t(`invoices.locations.${invoice.location.status}`, { metres: formatQuantity((invoice.location.accuracy_m ?? 0) * MILLI_PER_UNIT) }) }}
             </p>
+            <a v-if="directionsUrl" :href="directionsUrl" target="_blank" rel="noopener noreferrer" class="btn btn-plain mx-5 mb-4">{{ $t('invoices.directions') }}</a>
           </div>
           <dl class="grid grid-cols-[1fr_auto] gap-x-6 gap-y-2 rounded-2xl bg-paper px-5 py-4 [&_dd]:text-end [&_dt]:text-muted">
             <dt>{{ $t('invoices.paperNumber') }}</dt><dd><bdi>{{ invoice.device_number }}</bdi></dd>

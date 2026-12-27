@@ -20,7 +20,7 @@ const lowCount = computed(() => data.value?.products.filter(({ isLow }) => isLow
 const search = ref('')
 const found = computed(
   () =>
-    data.value?.products.filter(({ product: { name, sku }, isLow }) => (isLow || !onlyLow.value) && searchable(`${name} ${sku}`).includes(searchable(search.value))) ?? [],
+    data.value?.products.filter(({ product: { name, sku }, isLow }) => (isLow || !onlyLow.value) && searchable(`${name} ${sku ?? ''}`).includes(searchable(search.value))) ?? [],
 )
 /** Null while adding a new one. */
 const edited = ref<{ product: Product; left?: number } | null>()
@@ -46,7 +46,7 @@ function onSaved() {
         <button type="button" class="flex min-h-16 w-full items-center gap-4 px-5 py-3 text-start hover:bg-canvas/60" @click="edited = { product, left }">
           <span class="min-w-0 flex-1" :class="{ 'text-muted': !product.is_active }">
             <span dir="auto" class="typed-name block font-semibold">{{ product.name }}</span>
-            <span class="text-sm text-muted"><bdi>{{ product.sku }}</bdi></span>
+            <span v-if="product.sku" class="text-sm text-muted"><bdi>{{ product.sku }}</bdi></span>
             <span class="block text-sm" :class="isLow ? 'font-semibold text-danger' : 'text-muted'">
               {{ left === undefined ? $t('products.notCounted') : $t('products.inStore', { quantity: formatQuantity(left) }) }}
               <template v-if="isLow"> · {{ $t('products.isLow') }}</template>
