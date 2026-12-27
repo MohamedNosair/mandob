@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Domain;
 
-/** Turns what a person types (Arabic digits, spaces, 010..., 0020...) into one E.164 form. */
+/** Turns what a person types or pastes (Arabic digits, spaces, invisible direction marks, 010..., 0020...) into one E.164 form. */
 final readonly class PhoneNumber
 {
     private const array ARABIC_DIGITS = [
@@ -16,7 +16,7 @@ final readonly class PhoneNumber
 
     public static function tryFrom(string $input, string $countryCode): ?self
     {
-        $compact = (string) preg_replace('/[\s().-]/u', '', strtr($input, self::ARABIC_DIGITS));
+        $compact = (string) preg_replace('/[\s().\p{Cf}-]/u', '', strtr($input, self::ARABIC_DIGITS));
 
         $e164 = match (true) {
             str_starts_with($compact, '+') => $compact,
