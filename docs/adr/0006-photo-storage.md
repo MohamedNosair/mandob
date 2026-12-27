@@ -1,6 +1,6 @@
 # 0006: Photos live in Supabase Storage
 
-Status: accepted, 2026-12-26
+Status: accepted, 2026-12-26. Paused by ADR 0016.
 
 **Decision.** Invoice photos are stored in a private Supabase Storage bucket, through its S3-compatible API and Laravel's own S3 driver. The database stays MySQL (changed by ADR 0015).
 

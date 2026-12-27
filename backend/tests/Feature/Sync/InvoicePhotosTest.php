@@ -177,3 +177,11 @@ it('takes, checks and shows a photo without a bucket, through links that work un
     expect($this->get($view)->assertOk()->streamedContent())->toBe(picture());
     $this->get("/api/local-photos/{$this->key}")->assertForbidden();
 });
+
+it('ADR 0016: takes no photos and misses none while they are switched off', function (): void {
+    config(['media.enabled' => false]);
+
+    ($this->request)(photoOf(picture()))->assertNotFound();
+    ($this->complete)()->assertNotFound();
+    expect($this->world->inside(fn () => InvoicePhoto::query()->count()))->toBe(0);
+});

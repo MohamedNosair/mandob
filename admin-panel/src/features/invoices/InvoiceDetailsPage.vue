@@ -13,6 +13,7 @@ import type { InvoiceDetails, Payment } from '@/services/records'
 import LoadState from '@/shared/components/LoadState.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { useLoad } from '@/shared/composables/useLoad'
+import { hasInvoicePhotos } from '@/shared/features'
 import { formatDate, formatDateTime, formatQuantity, isolated } from '@/shared/format'
 import { MILLI_PER_UNIT } from '@/shared/numbers'
 
@@ -54,7 +55,7 @@ function onMoneyChanged() {
           <button v-if="invoice.balance_minor" type="button" class="btn btn-main mt-4 w-full" @click="isCollecting = true">{{ $t('invoices.collect') }}</button>
         </div>
         <div class="flex flex-col gap-4">
-          <div class="rounded-2xl bg-paper px-5 py-4"><InvoicePhotos :photos="invoice.photos" :is-optional="invoice.payment_type === 'cash'" /></div>
+          <div v-if="hasInvoicePhotos()" class="rounded-2xl bg-paper px-5 py-4"><InvoicePhotos :photos="invoice.photos" :is-optional="invoice.payment_type === 'cash'" /></div>
           <div class="overflow-hidden rounded-2xl bg-paper">
             <PlacesMap v-if="places.length" :places="places" class="h-56" />
             <p class="px-5 py-3 text-sm" :class="invoice.location.status === 'captured' ? 'text-muted' : 'font-semibold text-wait'">

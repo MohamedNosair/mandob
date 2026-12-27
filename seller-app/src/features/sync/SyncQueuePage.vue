@@ -9,6 +9,7 @@ import { db } from '@/db'
 import { useDraftStore } from '@/features/invoices/new/draftStore'
 import AppIcon from '@/shared/components/AppIcon.vue'
 import { useLiveQuery } from '@/shared/composables/useLiveQuery'
+import { hasInvoicePhotos } from '@/shared/features'
 import { formatDateTime, formatMoney, formatQuantity } from '@/shared/format'
 
 const counts = useLiveQuery(() => unsentCounts(db), null)
@@ -41,10 +42,12 @@ async function tryAgain(item: RefusedItem) {
     <div v-else-if="counts" class="rounded-2xl bg-paper px-5 py-5">
       <p class="font-semibold text-wait">{{ $t('sync.waiting') }}</p>
       <dl class="mt-2 divide-y divide-line">
-        <div v-for="(count, kind) in counts" :key="kind" class="flex items-center justify-between py-3">
-          <dt>{{ $t(`sync.${kind}`) }}</dt>
-          <dd class="text-xl font-semibold tabular-nums">{{ count }}</dd>
-        </div>
+        <template v-for="(count, kind) in counts" :key="kind">
+          <div v-if="kind !== 'photos' || hasInvoicePhotos()" class="flex items-center justify-between py-3">
+            <dt>{{ $t(`sync.${kind}`) }}</dt>
+            <dd class="text-xl font-semibold tabular-nums">{{ count }}</dd>
+          </div>
+        </template>
       </dl>
     </div>
     <SyncPanel class="mt-4" />

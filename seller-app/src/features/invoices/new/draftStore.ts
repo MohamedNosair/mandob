@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, reactive, ref, toRaw, watch } from 'vue'
 import { draftOfRefused } from '../correctInvoice'
-import { DRAFT_KEYS, emptyDraft, isStepComplete, isUntouched, STEPS, stepToCorrect, stepToResume, type DraftPhotos, type InvoiceDraft, type Step } from '../draft'
+import { DRAFT_KEYS, emptyDraft, isStepComplete, isUntouched, stepsOfSale, stepToCorrect, stepToResume, type DraftPhotos, type InvoiceDraft, type Step } from '../draft'
 import { invoiceTotal } from '../invoiceMath'
 import { db } from '@/db'
 import { readMeta, writeMeta } from '@/db/meta'
@@ -68,7 +68,8 @@ export const useDraftStore = defineStore('invoiceDraft', () => {
   }
 
   function move(offset: 1 | -1): void {
-    step.value = STEPS[STEPS.indexOf(step.value) + offset] ?? step.value
+    const steps = stepsOfSale()
+    step.value = steps[steps.indexOf(step.value) + offset] ?? step.value
   }
 
   return { draft, photos, step, total, isCurrentStepComplete, load, setPhoto, startCorrection, clear, move }

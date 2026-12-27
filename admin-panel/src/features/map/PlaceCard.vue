@@ -7,6 +7,7 @@ import { apiGet } from '@/services/apiClient'
 import type { InvoiceDetails, MapInvoice } from '@/services/records'
 import LoadState from '@/shared/components/LoadState.vue'
 import { useLoad } from '@/shared/composables/useLoad'
+import { hasInvoicePhotos } from '@/shared/features'
 import { formatDay, formatMoney } from '@/shared/format'
 
 const props = defineProps<{ invoices: [MapInvoice, ...MapInvoice[]] }>()
@@ -32,7 +33,7 @@ const { data, errorKey, isLoading, reload } = useLoad(() => apiGet<InvoiceDetail
     </div>
     <p class="my-2 text-xl font-semibold tabular-nums">{{ formatMoney(shown.total_minor) }}</p>
     <LoadState v-if="errorKey || data?.uuid !== uuid" :is-loading="isLoading" :error-key="errorKey" is-empty empty="" @retry="reload" />
-    <InvoicePhotos v-else :photos="data.photos" :is-optional="data.payment_type === 'cash'" />
+    <InvoicePhotos v-else-if="hasInvoicePhotos()" :photos="data.photos" :is-optional="data.payment_type === 'cash'" />
     <RouterLink :to="{ name: 'invoiceDetails', params: { uuid } }" class="btn btn-plain mt-4 w-full">{{ $t('map.openInvoice') }}</RouterLink>
   </article>
 </template>

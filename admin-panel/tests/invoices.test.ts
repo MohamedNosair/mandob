@@ -104,6 +104,16 @@ describe('one invoice', () => {
     expect(wrapper.findAll('figure').map((figure) => figure.text())).toEqual(['من غير صورةالفاتورة الورق', 'من غير صورةالمكان'])
   })
 
+  it('ADR 0016: shows no photos while they are switched off', async () => {
+    vi.stubEnv('VITE_INVOICE_PHOTOS', 'off')
+    serve(answers)
+    const { wrapper } = await open(`/invoices/${uuid}`)
+
+    expect(wrapper.text()).toContain('اتأخر في تحديد الموقع')
+    expect(wrapper.findAll('figure')).toHaveLength(0)
+    vi.unstubAllEnvs()
+  })
+
   it('sends the same id again when the answer to a collection was lost', async () => {
     let attempts = 0
     const calls = serve({ ...answers, [`POST admin/invoices/${uuid}/payments`]: () => (++attempts === 1 ? new Refusal(500) : { data: { uuid } }) })

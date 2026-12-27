@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { makePhoto, makeSale } from '../support/factories'
-import { isStepComplete, stepToResume } from '@/features/invoices/draft'
+import { isStepComplete, stepsOfSale, stepToResume } from '@/features/invoices/draft'
 import { fitToStock } from '@/features/invoices/fitToStock'
 import { addMonths, lineTotal, splitInstallments } from '@/features/invoices/invoiceMath'
 import { businessDate } from '@/shared/format'
@@ -58,6 +58,16 @@ describe('the draft', () => {
     expect(isStepComplete('review', draft, {})).toBe(true)
     expect(isStepComplete('review', { ...draft, payment_type: 'deferred' }, {})).toBe(false)
     expect([stepToResume(draft, {}), stepToResume(draft, { paper_invoice: photos.paper_invoice }), stepToResume(draft, photos)]).toEqual(['paper', 'place', 'review'])
+  })
+
+  it('ADR 0016: asks for no photos while they are switched off, even for a sale on credit', () => {
+    vi.stubEnv('VITE_INVOICE_PHOTOS', 'off')
+    const { draft } = makeSale({ payment_type: 'deferred' })
+
+    expect(stepsOfSale()).toEqual(['customer', 'items', 'payment', 'review'])
+    expect(isStepComplete('review', draft, {})).toBe(true)
+    expect(stepToResume(draft, {})).toBe('review')
+    vi.unstubAllEnvs()
   })
 
   it('needs installments that match the total', () => {

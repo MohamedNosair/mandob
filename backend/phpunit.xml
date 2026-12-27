@@ -32,6 +32,8 @@
         <env name="DB_DATABASE" value="mandoob_test"/>
         <server name="DB_DATABASE" value="mandoob_test"/>
         <env name="DB_URL" value=""/>
+        <env name="MEDIA_ENABLED" value="true"/>
+        <server name="MEDIA_ENABLED" value="true"/>
         <env name="MEDIA_DISK" value="s3"/>
         <server name="MEDIA_DISK" value="s3"/>
         <env name="MAIL_MAILER" value="array"/>

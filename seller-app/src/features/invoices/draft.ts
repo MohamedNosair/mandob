@@ -1,6 +1,7 @@
 import { invoiceTotal, type InstallmentPlanEntry } from './invoiceMath'
 import type { CompressedPhoto } from '@/services/photoCompression'
 import type { NewCustomer, PaymentType, PhotoType } from '@/db/types'
+import { hasInvoicePhotos } from '@/shared/features'
 
 export interface DraftLine {
   product_id: number
@@ -26,8 +27,10 @@ export type DraftPhotos = Partial<Record<PhotoType, CompressedPhoto>>
 /** Where the draft waits in the meta store. */
 export const DRAFT_KEYS = ['invoice_draft', 'invoice_draft_paper_invoice', 'invoice_draft_place']
 
-export const STEPS = ['customer', 'items', 'payment', 'paper', 'place', 'review'] as const
+const STEPS = ['customer', 'items', 'payment', 'paper', 'place', 'review'] as const
 export type Step = (typeof STEPS)[number]
+
+export const stepsOfSale = (): readonly Step[] => (hasInvoicePhotos() ? STEPS : STEPS.filter((step) => step !== 'paper' && step !== 'place'))
 
 export const emptyDraft = (): InvoiceDraft => ({
   customer: null,
@@ -52,7 +55,7 @@ export function isPaymentComplete(draft: InvoiceDraft): boolean {
 }
 
 /** A cash sale is settled on the spot, so its photos are the seller's choice. The others leave a debt that needs proof. */
-export const needsPhotos = ({ payment_type }: InvoiceDraft): boolean => payment_type !== 'cash'
+export const needsPhotos = ({ payment_type }: InvoiceDraft): boolean => hasInvoicePhotos() && payment_type !== 'cash'
 
 export function isStepComplete(step: Step, draft: InvoiceDraft, photos: DraftPhotos): boolean {
   switch (step) {
@@ -67,7 +70,7 @@ export function isStepComplete(step: Step, draft: InvoiceDraft, photos: DraftPho
     case 'place':
       return !needsPhotos(draft) || photos.place !== undefined
     case 'review':
-      return STEPS.filter((other) => other !== 'review').every((other) => isStepComplete(other, draft, photos))
+      return stepsOfSale().filter((other) => other !== 'review').every((other) => isStepComplete(other, draft, photos))
   }
 }
 
@@ -75,9 +78,9 @@ export function isStepComplete(step: Step, draft: InvoiceDraft, photos: DraftPho
 export function stepToResume(draft: InvoiceDraft, photos: DraftPhotos): Step {
   const isPhotoOpen = (step: Step) => (step === 'paper' && !photos.paper_invoice) || (step === 'place' && !photos.place)
 
-  return STEPS.find((step) => !isStepComplete(step, draft, photos) || isPhotoOpen(step)) ?? 'review'
+  return stepsOfSale().find((step) => !isStepComplete(step, draft, photos) || isPhotoOpen(step)) ?? 'review'
 }
 
 /** Where a correction starts: at what is missing, or at the beginning when the seller has to find the mistake. */
 export const stepToCorrect = (draft: InvoiceDraft, photos: DraftPhotos): Step =>
-  STEPS.find((step) => step !== 'review' && !isStepComplete(step, draft, photos)) ?? 'customer'
+  stepsOfSale().find((step) => step !== 'review' && !isStepComplete(step, draft, photos)) ?? 'customer'

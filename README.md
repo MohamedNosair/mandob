@@ -31,7 +31,9 @@ php84 artisan serve
 
 For a real company, instead of the demo one, leave out `--seed` and run `php84 artisan company:create`, then `php84 artisan admin:create`. The super admin, who manages companies and subscriptions at `/platform` of the panel, is added with `php84 artisan platform:admin`. An admin who lost the authenticator app and the recovery codes: `php84 artisan admin:reset-second-factor`.
 
-Photos need a private bucket. In Supabase:
+Invoice photos are off ([ADR 0016](docs/adr/0016-invoice-photos-off.md)). To turn them on, set `MEDIA_ENABLED=true` for the backend and `VITE_INVOICE_PHOTOS=on` when building both apps. The offline day test below needs them on.
+
+Photos then need a private bucket. In Supabase:
 
 1. Storage > New bucket: `invoice-photos`, **not** public, 5 MB limit, allowed types `image/webp, image/jpeg`.
 2. Storage settings > S3 connection: enable it and create an access key.

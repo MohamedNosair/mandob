@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 return [
+    // Off by the product owner's decision (ADR 0016). The apps have their own switch, VITE_INVOICE_PHOTOS.
+    'enabled' => (bool) env('MEDIA_ENABLED', false),
+
     // Any private S3-compatible bucket. Supabase Storage in production (ADR 0006); local_photos keeps them on this machine.
     'disk' => env('MEDIA_DISK', 's3'),
 

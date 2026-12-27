@@ -31,7 +31,7 @@ final readonly class ListInvoices
         return [
             'data' => array_map(fn (InvoiceSummary $invoice, array $named): array => [
                 ...$named,
-                'missing_photos' => $invoice->needsPhotos() ? InvoicePhotos::PER_INVOICE - ($photos[$invoice->id] ?? 0) : 0,
+                'missing_photos' => config('media.enabled') && $invoice->needsPhotos() ? InvoicePhotos::PER_INVOICE - ($photos[$invoice->id] ?? 0) : 0,
                 'location_status' => $locations[$invoice->id]->status,
             ], $found->invoices, $this->names->onInvoices($found->invoices)),
             'meta' => ['current_page' => $found->page, 'last_page' => $found->lastPage, 'total' => $found->total],

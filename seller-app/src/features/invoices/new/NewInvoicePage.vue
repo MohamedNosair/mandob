@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { STEPS } from '../draft'
+import { stepsOfSale } from '../draft'
 import CustomerStep from './CustomerStep.vue'
 import { useDraftStore } from './draftStore'
 import InvoiceSaved from './InvoiceSaved.vue'
@@ -18,7 +18,8 @@ const router = useRouter()
 const { isSaving, savedInvoice, failure, save, startAnother } = useSaveInvoice()
 const isReady = ref(false)
 const isSkippingPhoto = computed(() => (store.step === 'paper' && !store.photos.paper_invoice) || (store.step === 'place' && !store.photos.place))
-const position = computed(() => STEPS.indexOf(store.step) + 1)
+const steps = stepsOfSale()
+const position = computed(() => steps.indexOf(store.step) + 1)
 
 onMounted(async () => {
   await store.load()
@@ -46,10 +47,10 @@ function goBack() {
           <AppIcon name="back" class="rtl:-scale-x-100" />
         </button>
         <h1 class="flex-1 text-lg font-semibold">{{ $t(`newInvoice.steps.${store.step}`) }}</h1>
-        <span class="px-2 text-sm tabular-nums text-white/85">{{ $t('newInvoice.stepOf', { step: position, count: STEPS.length }) }}</span>
+        <span class="px-2 text-sm tabular-nums text-white/85">{{ $t('newInvoice.stepOf', { step: position, count: steps.length }) }}</span>
       </div>
       <div class="mt-2 flex gap-1.5 px-2" aria-hidden="true">
-        <span v-for="(name, index) in STEPS" :key="name" class="h-1.5 flex-1 rounded-full" :class="index < position ? 'bg-marigold' : 'bg-white/25'" />
+        <span v-for="(name, index) in steps" :key="name" class="h-1.5 flex-1 rounded-full" :class="index < position ? 'bg-marigold' : 'bg-white/25'" />
       </div>
     </header>
 

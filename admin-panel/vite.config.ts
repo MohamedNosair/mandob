@@ -13,5 +13,5 @@ export default defineConfig({
     proxy: { '/api': process.env.API_URL ?? 'http://127.0.0.1:8000' },
   },
   preview: { port: 4174, strictPort: true },
-  test: { environment: 'happy-dom', include: ['tests/**/*.test.ts'], setupFiles: ['tests/setup.ts'] },
+  test: { environment: 'happy-dom', include: ['tests/**/*.test.ts'], setupFiles: ['tests/setup.ts'], env: { VITE_INVOICE_PHOTOS: 'on' } },
 })
