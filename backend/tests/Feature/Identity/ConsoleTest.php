@@ -17,10 +17,10 @@ it('sets up a company and an admin who can log in', function (): void {
         ->expectsQuestion('Company code, typed at login when the server has several companies', 'el-nour')
         ->assertSuccessful();
     $this->artisan('admin:create')
-        ->expectsQuestion('Company code', 'el-nour')->expectsQuestion('Name', 'منى')->expectsQuestion('Phone number', '٠١٠٠٠٠٠٠٠٠١')->expectsQuestion('Password', 'a-long-password')
+        ->expectsQuestion('Company code', 'el-nour')->expectsQuestion('Name', 'منى')->expectsQuestion('Phone number', '٠١٠٠٠٠٠٠٠٠١')->expectsQuestion('Password', 'a-long-password')->expectsConfirmation('Does this admin also sell, from a phone?', 'no')
         ->assertSuccessful();
 
-    $this->assertDatabaseHas('users', ['tenant_id' => Tenant::query()->where('slug', 'el-nour')->sole()->id, 'phone' => '+201000000001', 'role' => 'admin']);
+    $this->assertDatabaseHas('users', ['tenant_id' => Tenant::query()->where('slug', 'el-nour')->sole()->id, 'phone' => '+201000000001', 'role' => 'admin', 'may_sell' => false]);
     ($this->logIn)('01000000001', 'a-long-password', 'el-nour')->assertOk();
 });
 
@@ -28,7 +28,7 @@ it('refuses a phone that already has an account in the company', function (): vo
     $world = new AdminWorld;
 
     $this->artisan('admin:create')
-        ->expectsQuestion('Company code', $world->company->tenant->slug)->expectsQuestion('Name', 'x')->expectsQuestion('Phone number', $world->company->seller->phone)->expectsQuestion('Password', 'a-long-password')
+        ->expectsQuestion('Company code', $world->company->tenant->slug)->expectsQuestion('Name', 'x')->expectsQuestion('Phone number', $world->company->seller->phone)->expectsQuestion('Password', 'a-long-password')->expectsConfirmation('Does this admin also sell, from a phone?', 'no')
         ->assertFailed();
     $this->assertDatabaseCount('users', 2);
 });

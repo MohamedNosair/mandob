@@ -9,7 +9,7 @@ interface CompanyPeople
     /**
      * Who works in each company, for the platform's own screens. Nothing of what they sell.
      *
-     * @return list<array{company_id: int, admins: list<array{name: string, phone: string}>, sellers_count: int, last_seen_at: string|null}>
+     * @return list<array{company_id: int, admins: list<array{id: int, name: string, phone: string, may_sell: bool}>, sellers_count: int, last_seen_at: string|null}>
      */
     public function all(): array;
 }

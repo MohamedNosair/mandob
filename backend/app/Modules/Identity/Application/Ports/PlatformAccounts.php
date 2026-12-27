@@ -17,4 +17,7 @@ interface PlatformAccounts
     public function saveSuperAdmin(string $name, string $phone, #[SensitiveParameter] string $password): void;
 
     public function issueSuperAdminToken(int $userId): string;
+
+    /** Opens the panel of this company and nothing else (ADR 0014). */
+    public function issueEntryToken(int $userId, int $companyId): string;
 }

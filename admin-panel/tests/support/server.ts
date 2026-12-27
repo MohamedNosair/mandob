@@ -36,8 +36,10 @@ export function serve(answers: Record<string, Answer>): Call[] {
   vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
     const headers = init.headers as Record<string, string>
     const call = { method: String(init.method), path: url.replace('/api/v1/', ''), body: init.body ? JSON.parse(String(init.body)) : undefined, token: headers.Authorization ?? null }
-    calls.push(call)
     const key = `${call.method} ${call.path}`
+    // Asked for behind every page, so only a test about the subscription has to know of it.
+    if (key === 'GET admin/subscription' && !(key in answers)) return new Response('{}', { status: 503 })
+    calls.push(call)
     if (!(key in answers)) throw new Error(`No answer for ${key}`)
     const answer = answers[key]
     const result = typeof answer === 'function' ? await answer(call) : answer
@@ -49,9 +51,9 @@ export function serve(answers: Record<string, Answer>): Call[] {
 }
 
 /** The whole panel at an address, logged in unless told otherwise. */
-export async function open(path: string, { isLoggedIn = true, isPlatform = false } = {}) {
+export async function open(path: string, { isLoggedIn = true, isPlatform = false, maySell = true } = {}) {
   sessionStorage.clear()
-  if (isLoggedIn) sessionStorage.setItem('session', JSON.stringify({ token: 'abc', user: { name: 'أسماء', phone: '+201000000000' }, is_platform: isPlatform }))
+  if (isLoggedIn) sessionStorage.setItem('session', JSON.stringify({ token: 'abc', user: { name: 'أسماء', phone: '+201000000000', may_sell: maySell && !isPlatform }, is_platform: isPlatform }))
   setActivePinia(createPinia())
   const { useSessionStore } = await import('@/features/auth/sessionStore')
   useSessionStore().restore()

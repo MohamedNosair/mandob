@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Modules\Identity\Application\Ports\PlatformAccounts;
 use App\Modules\Identity\Infrastructure\Models\Device;
+use App\Modules\Tenancy\Infrastructure\Models\Tenant;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\AdminWorld;
@@ -88,4 +90,47 @@ it('does not sell with the token of the panel', function (): void {
     ($this->logInOnPhone)();
 
     ($this->call)($this->world->token, 'POST', 'sync/invoices', ['invoices' => [$this->company->invoice()]])->assertForbidden();
+});
+
+describe('an admin who only manages', function (): void {
+    beforeEach(function (): void {
+        app(PlatformAccounts::class)->saveSuperAdmin('المنصة', '+201200000000', 'a-long-password');
+        $platform = $this->postJson('api/v1/auth/platform-login', ['phone' => '01200000000', 'password' => 'a-long-password'])->json('data.token');
+        $this->letSell = fn (bool $maySell, ?int $userId = null, ?int $companyId = null): TestResponse => ($this->call)(
+            $platform, 'PUT', 'platform/companies/'.($companyId ?? $this->company->tenant->id).'/admins/'.($userId ?? $this->admin->id).'/selling', ['may_sell' => $maySell],
+        );
+        $this->phoneLogIn = fn (): TestResponse => $this->postJson('api/v1/auth/login', ['phone' => $this->admin->phone, 'password' => 'secret-for-tests', 'device_uuid' => (string) Str::uuid()]);
+        $this->panelLogIn = fn (): TestResponse => $this->postJson('api/v1/auth/admin-login', ['phone' => $this->admin->phone, 'password' => 'secret-for-tests'])->assertOk();
+    });
+
+    it('logs in to the panel, which is told so, and not to the seller app, until allowed', function (): void {
+        ($this->letSell)(false)->assertOk();
+        ($this->panelLogIn)()->assertJsonPath('data.user.may_sell', false);
+        ($this->phoneLogIn)()->assertUnprocessable()->assertJsonPath('errors.phone.0', __('identity.not_allowed_here'));
+
+        ($this->letSell)(true)->assertOk();
+        ($this->panelLogIn)()->assertJsonPath('data.user.may_sell', true);
+        ($this->phoneLogIn)()->assertOk();
+    });
+
+    it('hands in what the phone still holds after selling was switched off, and gets nothing new', function (): void {
+        $phone = ($this->logInOnPhone)();
+        ($this->handCustody)()->assertCreated();
+        $custody = ($this->call)($phone['token'], 'GET', 'route-data')->json('data.custody.assignment_id');
+        ($this->letSell)(false)->assertOk();
+
+        $invoice = $this->company->invoice(['device_number' => "{$phone['invoice_prefix']}-000001", 'assignment_id' => $custody]);
+        ($this->call)($phone['token'], 'POST', 'sync/invoices', ['invoices' => [$invoice]])->assertOk()->assertJsonPath('data.0.status', 'created');
+        $this->assertDatabaseMissing('invoice_review_flags', ['reason' => 'issued_after_deactivation']);
+
+        ($this->call)($phone['token'], 'GET', 'route-data')->assertForbidden();
+        ($this->handCustody)()->assertUnprocessable()->assertJsonValidationErrorFor('seller_id');
+        ($this->inPanel)('GET', 'sellers')->assertOk();
+    });
+
+    it('is a choice for the admins of that company only', function (): void {
+        ($this->letSell)(false, $this->company->seller->id)->assertNotFound();
+        ($this->letSell)(false, null, Tenant::factory()->create()->id)->assertNotFound();
+        expect($this->company->inside(fn (): bool => $this->admin->refresh()->may_sell))->toBeTrue();
+    });
 });

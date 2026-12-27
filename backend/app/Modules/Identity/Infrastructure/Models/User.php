@@ -27,6 +27,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string $phone
  * @property string $password
  * @property UserRole $role
+ * @property bool $may_sell read it through maySell()
  * @property bool $is_active
  * @property Carbon|null $deactivated_at
  * @property-read Collection<int, Device> $devices
@@ -63,9 +64,27 @@ final class User extends Authenticatable implements TenantMember
             ->orWhere(fn (Builder $admin) => $admin->where('role', UserRole::Admin)->whereHas('devices')));
     }
 
+    public function maySell(): bool
+    {
+        return $this->role->maySell($this->may_sell);
+    }
+
     public function tenantId(): ?int
     {
-        return $this->tenant_id;
+        return $this->tenant_id ?? $this->enteredTenantId();
+    }
+
+    public function mayOpenStoppedTenant(): bool
+    {
+        return $this->enteredTenantId() !== null;
+    }
+
+    /** The company a super admin entered (ADR 0014). It is written on the token, so a request cannot choose another. */
+    public function enteredTenantId(): ?int
+    {
+        $token = $this->role === UserRole::SuperAdmin ? $this->currentAccessToken() : null;
+
+        return $token instanceof PersonalAccessToken ? $token->entered_tenant_id : null;
     }
 
     /** @return array<string, string> */
@@ -74,6 +93,7 @@ final class User extends Authenticatable implements TenantMember
         return [
             'tenant_id' => 'integer',
             'role' => UserRole::class,
+            'may_sell' => 'boolean',
             'is_active' => 'boolean',
             'deactivated_at' => 'datetime',
             'password' => 'hashed',

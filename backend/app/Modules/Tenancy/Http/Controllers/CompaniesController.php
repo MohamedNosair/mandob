@@ -5,29 +5,18 @@ declare(strict_types=1);
 namespace App\Modules\Tenancy\Http\Controllers;
 
 use App\Modules\Tenancy\Application\Ports\Companies;
-use App\Modules\Tenancy\Application\UseCases\AddCompany;
 use App\Modules\Tenancy\Application\UseCases\RenewSubscription;
-use App\Modules\Tenancy\Http\Requests\AddCompanyRequest;
 use App\Modules\Tenancy\Http\Requests\CompanyStatusRequest;
 use App\Modules\Tenancy\Http\Requests\RenewalRequest;
 use App\Modules\Tenancy\Http\Resources\CompanyResource;
 use App\Modules\Tenancy\Infrastructure\Models\Tenant;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Symfony\Component\HttpFoundation\Response;
 
 final class CompaniesController
 {
     public function index(): AnonymousResourceCollection
     {
         return CompanyResource::collection(Tenant::query()->with('renewals')->orderBy('name')->get());
-    }
-
-    public function store(AddCompanyRequest $request, AddCompany $add): JsonResponse
-    {
-        $id = $add->handle($request->validated('name'), $request->validated('code'), $request->validated('ends_on'));
-
-        return $this->show($id)->response()->setStatusCode(Response::HTTP_CREATED);
     }
 
     public function renew(RenewalRequest $request, int $company, RenewSubscription $renew): CompanyResource

@@ -14,7 +14,7 @@ const store = useSessionStore()
 const form = reactive({ phone: '', password: '', tenantCode: '', code: '' })
 const { fieldErrors, errorKey, isSubmitting, submit } = useSubmit()
 
-// The server asks for the company code only when it serves several companies.
+// Asked for only when the same phone and password open several companies.
 const needsTenantCode = ref(false)
 // Asked for only after the password was right, on an account that switched it on.
 const needsCode = ref(false)
@@ -46,7 +46,8 @@ const logIn = () => submit(() => store.logIn({ phone: form.phone, password: form
       </FormField>
       <CodeField v-if="needsCode" v-model="form.code" :error="fieldErrors.code?.[0]" />
       <SubmitRow :label="$t('login.submit')" :is-submitting="isSubmitting" :error-key="errorKey" />
-      <RouterLink :to="{ name: isPlatform ? 'login' : 'platformLogin' }" class="text-action text-center">{{ $t(isPlatform ? 'platform.toPanel' : 'platform.toPlatform') }}</RouterLink>
+      <!-- One way only: a client is not shown that the platform has a login of its own. -->
+      <RouterLink v-if="isPlatform" :to="{ name: 'login' }" class="text-action text-center">{{ $t('platform.toPanel') }}</RouterLink>
     </form>
   </main>
 </template>

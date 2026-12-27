@@ -5,14 +5,20 @@ declare(strict_types=1);
 namespace App\Modules\Identity\Infrastructure\Accounts;
 
 use App\Modules\Identity\Application\Contracts\SellerDirectory;
+use App\Modules\Identity\Domain\UserRole;
 use App\Modules\Identity\Infrastructure\Models\Device;
 use App\Modules\Identity\Infrastructure\Models\User;
+use App\Shared\Tenancy\TenantContext;
+use App\Shared\Tenancy\TenantScope;
+use Illuminate\Database\Eloquent\Builder;
 
-final class EloquentSellerDirectory implements SellerDirectory
+final readonly class EloquentSellerDirectory implements SellerDirectory
 {
+    public function __construct(private TenantContext $context) {}
+
     public function isActiveSeller(int $userId): bool
     {
-        return User::query()->whoSell()->whereKey($userId)->where('is_active', true)->exists();
+        return User::query()->whoSell()->whereKey($userId)->where(['is_active' => true, 'may_sell' => true])->exists();
     }
 
     public function phones(int $sellerId): array
@@ -33,6 +39,9 @@ final class EloquentSellerDirectory implements SellerDirectory
 
     public function names(array $userIds): array
     {
-        return User::query()->whereKey($userIds)->pluck('name', 'id')->all();
+        return User::query()->withoutGlobalScope(TenantScope::class)
+            ->whereKey($userIds)
+            ->where(fn (Builder $known) => $known->where('tenant_id', $this->context->id())->orWhere('role', UserRole::SuperAdmin))
+            ->pluck('name', 'id')->all();
     }
 }

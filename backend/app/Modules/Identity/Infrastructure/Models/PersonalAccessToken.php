@@ -9,7 +9,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Laravel\Sanctum\PersonalAccessToken as SanctumToken;
 
-/** @property int|null $device_id */
+/**
+ * @property int|null $device_id
+ * @property int|null $entered_tenant_id the one company a super admin entered with this token (ADR 0014)
+ */
 final class PersonalAccessToken extends SanctumToken
 {
     /**
@@ -23,5 +26,11 @@ final class PersonalAccessToken extends SanctumToken
         $owner->withoutGlobalScope(TenantScope::class);
 
         return $owner;
+    }
+
+    /** @return array<string, string> added to Sanctum's own */
+    protected function casts(): array
+    {
+        return ['entered_tenant_id' => 'integer'];
     }
 }

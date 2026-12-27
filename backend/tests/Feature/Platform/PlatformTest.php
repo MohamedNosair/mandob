@@ -72,24 +72,50 @@ it('shows each company with its people and nothing of its sales', function (): v
         'id' => $this->tenant->id, 'name' => $this->tenant->name, 'code' => $this->tenant->slug, 'is_active' => true, 'ends_on' => null, 'days_left' => null, 'renewals' => [],
     ]]]);
     ($this->platform)('GET', 'people')->assertOk()->assertExactJson(['data' => [[
-        'company_id' => $this->tenant->id, 'admins' => [['name' => $this->world->admin->name, 'phone' => $this->world->admin->phone]], 'sellers_count' => 1, 'last_seen_at' => '2026-12-26T09:00:00+00:00',
+        'company_id' => $this->tenant->id, 'admins' => [['id' => $this->world->admin->id, 'name' => $this->world->admin->name, 'phone' => $this->world->admin->phone, 'may_sell' => true]], 'sellers_count' => 1, 'last_seen_at' => '2026-12-26T09:00:00+00:00',
     ]]]);
 });
 
-it('adds a company and its admin, who logs in with the company code', function (): void {
-    $company = ['name' => 'النور', 'code' => 'el-nour', 'ends_on' => '2027-01-26'];
-    $id = ($this->platform)('POST', 'companies', $company)->assertCreated()->assertJsonPath('data.days_left', 31)->json('data.id');
-    ($this->platform)('POST', 'companies', $company)->assertUnprocessable()->assertJsonPath('errors.code.0', __('tenancy.code_taken'));
-    ($this->platform)('POST', 'companies', ['name' => 'x', 'code' => 'كود', 'ends_on' => '2027-01-26'])->assertUnprocessable()->assertJsonPath('errors.code.0', __('tenancy.code_format'));
-    ($this->platform)('POST', 'companies', [...$company, 'code' => 'late', 'ends_on' => '2026-12-25'])->assertUnprocessable()->assertJsonPath('errors.ends_on.0', __('tenancy.end_in_past'));
+it('adds a company together with its admin, who logs in with the company code', function (): void {
+    $admin = ['name' => 'منى', 'phone' => '01011112222', 'password' => 'a-long-password', 'may_sell' => false];
+    $company = ['name' => 'النور', 'code' => 'el-nour', 'ends_on' => '2027-01-26', 'admin' => $admin];
+    $id = ($this->platform)('POST', 'companies', $company)->assertCreated()->json('data.id');
 
-    $admin = ['name' => 'منى', 'phone' => '01011112222', 'password' => 'a-long-password'];
-    ($this->platform)('POST', "companies/{$id}/admins", [...$admin, 'password' => 'short'])->assertUnprocessable()->assertJsonValidationErrorFor('password');
-    ($this->platform)('POST', "companies/{$id}/admins", $admin)->assertCreated();
-    ($this->platform)('POST', "companies/{$id}/admins", $admin)->assertUnprocessable()->assertJsonPath('errors.phone.0', __('identity.phone_taken'));
-    ($this->platform)('POST', 'companies/999999/admins', $admin)->assertNotFound();
-
+    ($this->platform)('GET', 'companies')->assertJsonFragment(['id' => $id, 'days_left' => 31]);
     ($this->send)('POST', 'auth/admin-login', ['phone' => '01011112222', 'password' => 'a-long-password', 'tenant_code' => 'el-nour'])->assertOk();
+
+    ($this->platform)('POST', 'companies', $company)->assertUnprocessable()->assertJsonPath('errors.code.0', __('tenancy.code_taken'));
+    ($this->platform)('POST', 'companies', [...$company, 'code' => 'كود'])->assertUnprocessable()->assertJsonPath('errors.code.0', __('tenancy.code_format'));
+    ($this->platform)('POST', 'companies', [...$company, 'code' => 'late', 'ends_on' => '2026-12-25'])->assertUnprocessable()->assertJsonPath('errors.ends_on.0', __('tenancy.end_in_past'));
+});
+
+it('adds no company without an admin who can log in', function (?array $admin, string $field): void {
+    ($this->platform)('POST', 'companies', ['name' => 'النور', 'code' => 'el-nour', 'ends_on' => '2027-01-26', 'admin' => $admin])
+        ->assertUnprocessable()->assertJsonValidationErrorFor($field);
+
+    $this->assertDatabaseMissing('tenants', ['slug' => 'el-nour']);
+})->with([
+    'none' => [null, 'admin'],
+    'no name' => [['phone' => '01011112222', 'password' => 'a-long-password', 'may_sell' => false], 'admin.name'],
+    'a wrong phone' => [['name' => 'منى', 'phone' => '12', 'password' => 'a-long-password', 'may_sell' => false], 'admin.phone'],
+    'no kind of account' => [['name' => 'منى', 'phone' => '01011112222', 'password' => 'a-long-password'], 'admin.may_sell'],
+    'a short password' => [['name' => 'منى', 'phone' => '01011112222', 'password' => 'short'], 'admin.password'],
+]);
+
+it('takes the company back when its admin cannot be saved', function (): void {
+    User::creating(fn () => throw new RuntimeException('no admin'));
+
+    ($this->platform)('POST', 'companies', ['name' => 'النور', 'code' => 'el-nour', 'ends_on' => '2027-01-26', 'admin' => ['name' => 'منى', 'phone' => '01011112222', 'password' => 'a-long-password', 'may_sell' => false]])->assertServerError();
+
+    $this->assertDatabaseMissing('tenants', ['slug' => 'el-nour']);
+});
+
+it('adds another admin to a company', function (): void {
+    $admin = ['name' => 'منى', 'phone' => '01011112222', 'password' => 'a-long-password', 'may_sell' => false];
+    ($this->platform)('POST', "companies/{$this->tenant->id}/admins", [...$admin, 'password' => 'short'])->assertUnprocessable()->assertJsonValidationErrorFor('password');
+    ($this->platform)('POST', "companies/{$this->tenant->id}/admins", $admin)->assertCreated();
+    ($this->platform)('POST', "companies/{$this->tenant->id}/admins", $admin)->assertUnprocessable()->assertJsonPath('errors.phone.0', __('identity.phone_taken'));
+    ($this->platform)('POST', 'companies/999999/admins', $admin)->assertNotFound();
 });
 
 it('renews a subscription once per click and keeps what was paid', function (): void {

@@ -21,8 +21,13 @@ trait NormalizesPhone
         $phone = $this->input('phone');
 
         if (is_string($phone)) {
-            $normalized = PhoneNumber::tryFrom($phone, config('identity.default_country_code'));
-            $this->merge(['phone' => $normalized === null ? $phone : $normalized->e164]);
+            $this->merge(['phone' => $this->normalized($phone)]);
         }
+    }
+
+    /** A number that cannot be read stays as typed, for the rules to refuse. */
+    private function normalized(string $phone): string
+    {
+        return PhoneNumber::tryFrom($phone, config('identity.default_country_code'))->e164 ?? $phone;
     }
 }

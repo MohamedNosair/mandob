@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
-import { localToday, nextMonth } from './subscription'
+import { localToday, nextMonth } from '@/shared/subscription'
 import { apiSend } from '@/services/apiClient'
 import type { Company } from '@/services/records'
 import AppDialog from '@/shared/components/AppDialog.vue'
 import FormField from '@/shared/components/FormField.vue'
+import RenewalList from '@/shared/components/RenewalList.vue'
 import SubmitRow from '@/shared/components/SubmitRow.vue'
 import { useSubmit } from '@/shared/composables/useSubmit'
-import { formatDay, formatMoney } from '@/shared/format'
 import { MINOR_PER_UNIT, parseScaled } from '@/shared/numbers'
 
 const props = defineProps<{ company: Company }>()
@@ -37,13 +37,6 @@ async function save() {
       </FormField>
       <SubmitRow :label="$t('platform.renew')" :is-submitting="isSubmitting" :error-key="errorKey" />
     </form>
-    <template v-if="company.renewals.length">
-      <h3 class="mt-6 font-semibold">{{ $t('platform.history') }}</h3>
-      <ul class="mt-2 divide-y divide-line text-sm">
-        <li v-for="renewal in company.renewals" :key="renewal.id" class="flex justify-between gap-4 py-2">
-          {{ $t('platform.paidUntil', { date: formatDay(renewal.ends_on) }) }} <span class="tabular-nums">{{ formatMoney(renewal.amount_minor) }}</span>
-        </li>
-      </ul>
-    </template>
+    <RenewalList :renewals="company.renewals" :title="$t('platform.history')" />
   </AppDialog>
 </template>

@@ -17,7 +17,8 @@ final class EnsureUserIsAdmin
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
-        $token = $user instanceof User && $user->role === UserRole::Admin ? $user->currentAccessToken() : null;
+        $mayManage = $user instanceof User && ($user->role === UserRole::Admin || $user->enteredTenantId() !== null);
+        $token = $mayManage ? $user->currentAccessToken() : null;
 
         // An admin's phone stays logged in and can get lost on the road, so its token only sells.
         $isFromPanel = $token instanceof PersonalAccessToken && $token->device_id === null;

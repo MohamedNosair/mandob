@@ -3,11 +3,12 @@
 Under `/api/v1/admin`, for admins only: `401` without a valid token, `403` for a seller, `404` for another company's record, `422` with `errors` by field.
 Money is in minor units (`*_minor`), quantities in thousandths (`*_milli`).
 
-`POST /api/v1/auth/admin-login` takes `phone`, `password` and, when the server has several companies, `tenant_code`. It returns `token` and `user`. It shares the login rate limits.
+`POST /api/v1/auth/admin-login` takes `phone` and `password`. The company is found from the two. Only when they open several companies is the answer `422` on `tenant_code`, and the call is repeated with it. It returns `token` and `user: { name, phone, may_sell }`. It shares the login rate limits.
 An account with the second step on also needs `code`, from the authenticator app or a recovery code. Without it the answer is `422` on `code`, only after the password was right. Five wrong codes stop the account's codes for 15 minutes.
 
 | Endpoint | Body |
 |---|---|
+| `GET subscription` | The company's own: `{ id, name, code, is_active, ends_on, days_left, renewals }`, as in the [platform API](platform.md) |
 | `GET second-factor` | The admin's own: `{ is_on, recovery_codes_left }` |
 | `POST second-factor` | `current_password`. Answers `{ secret, uri }`; nothing changes at login yet |
 | `POST second-factor/confirmation` | `code`. Switches it on, ends the admin's other sessions and answers `{ recovery_codes }`, once |

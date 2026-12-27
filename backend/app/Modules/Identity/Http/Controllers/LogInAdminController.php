@@ -16,7 +16,7 @@ final class LogInAdminController
 
         return new JsonResponse(['data' => [
             'token' => $result->token,
-            'user' => ['name' => $result->account->name, 'phone' => $result->account->phone],
+            'user' => ['name' => $result->account->name, 'phone' => $result->account->phone, 'may_sell' => $result->account->maySell],
         ]]);
     }
 }

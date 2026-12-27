@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Console;
 
+use App\Modules\Identity\Application\Data\NewAdmin;
 use App\Modules\Identity\Application\Ports\Accounts;
 use App\Modules\Tenancy\Application\Contracts\TenantDirectory;
 use App\Shared\Exceptions\BusinessRuleException;
@@ -12,6 +13,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
+use function Laravel\Prompts\confirm;
 use function Laravel\Prompts\password;
 use function Laravel\Prompts\text;
 
@@ -28,9 +30,10 @@ final class CreateAdmin extends Command
         $name = text('Name', required: true, validate: fn (string $value): ?string => mb_strlen($value) > 255 ? 'At most 255 characters.' : null);
         $phone = $this->askForPhone();
         $password = password('Password', required: true, validate: $this->refusePassword(...));
+        $admin = new NewAdmin($name, $phone, $password, confirm('Does this admin also sell, from a phone?', default: false));
 
         try {
-            $context->runAs($tenantId, fn () => $accounts->addAdmin($name, $phone, $password));
+            $context->runAs($tenantId, fn () => $accounts->addAdmin($admin));
         } catch (BusinessRuleException) {
             $this->error("{$phone} already has an account in this company.");
 

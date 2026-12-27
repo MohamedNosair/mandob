@@ -19,11 +19,11 @@ final class EloquentCompanyPeople implements CompanyPeople
         $lastSeen = $this->lastSeen();
 
         return array_values(User::query()->withoutGlobalScope(TenantScope::class)
-            ->whereNotNull('tenant_id')->where('is_active', true)->orderBy('name')->get(['id', 'tenant_id', 'name', 'phone', 'role'])
+            ->whereNotNull('tenant_id')->where('is_active', true)->orderBy('name')->get(['id', 'tenant_id', 'name', 'phone', 'role', 'may_sell'])
             ->groupBy('tenant_id')
             ->map(fn (Collection $people, int $companyId): array => [
                 'company_id' => $companyId,
-                'admins' => array_values($people->where('role', UserRole::Admin)->map(fn (User $admin): array => ['name' => $admin->name, 'phone' => $admin->phone])->all()),
+                'admins' => array_values($people->where('role', UserRole::Admin)->map(fn (User $admin): array => ['id' => $admin->id, 'name' => $admin->name, 'phone' => $admin->phone, 'may_sell' => $admin->maySell()])->all()),
                 'sellers_count' => $people->where('role', UserRole::Seller)->count(),
                 'last_seen_at' => isset($lastSeen[$companyId]) ? Carbon::parse($lastSeen[$companyId])->toIso8601String() : null,
             ])->all());

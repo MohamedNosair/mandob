@@ -11,6 +11,19 @@ export function stateOf({ is_active, days_left }: Pick<Company, 'is_active' | 'd
   return days_left <= SOON_DAYS ? 'soon' : 'running'
 }
 
+const URGENCY: SubscriptionState[] = ['ended', 'soon', 'running', 'stopped']
+
+export const byUrgency = (one: Company, other: Company): number => URGENCY.indexOf(stateOf(one)) - URGENCY.indexOf(stateOf(other))
+
+/** What was recorded in the month of this day, in the viewer's own time zone. */
+export function paidInMonth(companies: Company[], today: string): number {
+  const isThisMonth = (recordedAt: string) => localToday(new Date(recordedAt)).slice(0, 7) === today.slice(0, 7)
+  return companies
+    .flatMap(({ renewals }) => renewals)
+    .filter(({ recorded_at }) => isThisMonth(recorded_at))
+    .reduce((sum, { amount_minor }) => sum + amount_minor, 0)
+}
+
 /** One month after the current end, or after today once it ended. The 31st becomes the last day of a shorter month. */
 export function nextMonth(endsOn: string | null, today: string): string {
   const from = endsOn !== null && endsOn > today ? endsOn : today

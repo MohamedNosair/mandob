@@ -12,7 +12,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/** The tenant comes from the token's owner only. Nothing in the request can choose it. */
+/** The tenant comes from the token and its owner only. Nothing in the request can choose it. */
 final readonly class ResolveTenant
 {
     /** For handing in sales that were already made: a company that stopped paying must not lose them with a phone (ADR 0011). */
@@ -27,7 +27,8 @@ final readonly class ResolveTenant
         $tenantId = $user instanceof TenantMember ? $user->tenantId() : null;
         abort_if($tenantId === null, Response::HTTP_FORBIDDEN, __('tenancy.no_tenant'));
 
-        $isOpen = $access === self::EVEN_STOPPED || Tenant::query()->whereKey($tenantId)->open($this->day->today())->exists();
+        $isOpen = $access === self::EVEN_STOPPED || $user->mayOpenStoppedTenant()
+            || Tenant::query()->whereKey($tenantId)->open($this->day->today())->exists();
         abort_unless($isOpen, Response::HTTP_FORBIDDEN, __('tenancy.suspended'));
 
         $this->context->set($tenantId);

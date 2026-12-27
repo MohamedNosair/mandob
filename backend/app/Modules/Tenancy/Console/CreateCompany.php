@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Tenancy\Console;
 
+use App\Modules\Tenancy\Application\Contracts\NewCompanies;
 use App\Modules\Tenancy\Infrastructure\Models\Tenant;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -27,7 +28,7 @@ final class CreateCompany extends Command
 
     private function refuseCode(string $code): ?string
     {
-        if (preg_match('/^[a-z0-9][a-z0-9-]{1,62}$/D', $code) !== 1) {
+        if (preg_match(NewCompanies::CODE_PATTERN, $code) !== 1) {
             return 'Use 2 to 63 small English letters, digits or dashes.';
         }
 

@@ -33,9 +33,16 @@ export interface Company {
   renewals: { id: number; amount_minor: number; ends_on: string; recorded_at: string }[]
 }
 
+export interface CompanyAdmin {
+  id: number
+  name: string
+  phone: string
+  /** Also a seller: logs in to the seller app with the same number and password. */
+  may_sell: boolean
+}
 export interface CompanyPeople {
   company_id: number
-  admins: { name: string; phone: string }[]
+  admins: CompanyAdmin[]
   sellers_count: number
   last_seen_at: string | null
 }

@@ -10,7 +10,7 @@ const { errorKey, isSubmitting, submit } = useSubmit()
 
 <template>
   <div>
-    <button type="button" v-bind="$attrs" :disabled="isSubmitting" @click="submit(store.logOut)"><AppIcon name="logOut" class="shrink-0" />{{ $t('account.logOut') }}</button>
+    <button type="button" v-bind="$attrs" :disabled="isSubmitting" @click="submit(store.logOut)"><AppIcon name="logOut" class="shrink-0" />{{ $t(store.entered ? 'platform.leave' : 'account.logOut') }}</button>
     <p v-if="errorKey" role="alert" class="notice mt-2 bg-danger/10 text-danger">{{ $t(errorKey) }}</p>
   </div>
 </template>

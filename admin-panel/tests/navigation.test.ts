@@ -19,6 +19,16 @@ describe('the side bar', () => {
     expect(wrapper.get('a[href="https://seller.test/"]').text()).toBe('ادخل كمندوب')
   })
 
+  it('offers the seller app to an admin who sells, not to one who only manages', async () => {
+    vi.stubEnv('VITE_SELLER_APP_URL', 'https://seller.test/')
+    serve(home)
+    const { wrapper, router } = await open('/areas', { maySell: false })
+    expect(wrapper.text()).not.toContain('ادخل كمندوب')
+    await router.push('/more')
+    await settle()
+    expect(wrapper.text()).not.toContain('ادخل كمندوب')
+  })
+
   it('hides the seller app when its address is not set', async () => {
     vi.stubEnv('VITE_SELLER_APP_URL', '')
     serve(home)

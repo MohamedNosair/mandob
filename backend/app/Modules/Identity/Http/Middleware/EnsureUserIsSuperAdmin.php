@@ -16,7 +16,9 @@ final class EnsureUserIsSuperAdmin
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
-        abort_unless($user instanceof User && $user->role === UserRole::SuperAdmin, Response::HTTP_FORBIDDEN, __('identity.not_allowed_here'));
+        // A token that entered a company opens that company only.
+        $isOnPlatform = $user instanceof User && $user->role === UserRole::SuperAdmin && $user->enteredTenantId() === null;
+        abort_unless($isOnPlatform, Response::HTTP_FORBIDDEN, __('identity.not_allowed_here'));
 
         return $next($request);
     }

@@ -12,22 +12,19 @@ final readonly class EloquentTenantDirectory implements TenantDirectory
 {
     public function __construct(private BusinessDay $day) {}
 
-    public function findActiveId(?string $code): ?int
+    public function findActiveId(string $code): ?int
     {
-        $ids = Tenant::query()
-            ->open($this->day->today())
-            ->when($code !== null, fn ($query) => $query->where('slug', $code))
-            ->limit(2)
-            ->pluck('id');
-
-        return $ids->count() === 1 ? (int) $ids->first() : null;
+        return Tenant::query()->open($this->day->today())->where('slug', $code)->first()?->id;
     }
 
-    public function isStopped(?string $code): bool
+    public function isStopped(string $code): bool
     {
-        $ids = Tenant::query()->when($code !== null, fn ($query) => $query->where('slug', $code))->limit(2)->pluck('id');
+        return Tenant::query()->where('slug', $code)->exists() && $this->findActiveId($code) === null;
+    }
 
-        return $ids->count() === 1 && $this->findActiveId($code) === null;
+    public function openAmong(array $tenantIds): array
+    {
+        return array_values(Tenant::query()->open($this->day->today())->whereKey($tenantIds)->get()->map(fn (Tenant $tenant): int => $tenant->id)->all());
     }
 
     public function exists(int $tenantId): bool

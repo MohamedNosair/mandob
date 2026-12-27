@@ -20,7 +20,8 @@ final readonly class TokenSellerDevice implements CurrentSellerDevice
         $user = $this->request->user();
         $token = $user instanceof User ? $user->currentAccessToken() : null;
 
-        if (! $token instanceof PersonalAccessToken || ! $user->role->maySell()) {
+        // An admin who no longer sells still hands in what the phone holds, like a deactivated seller (ADR 0004).
+        if (! $token instanceof PersonalAccessToken || ! $user->role->maySell(isChosen: true)) {
             return null;
         }
 

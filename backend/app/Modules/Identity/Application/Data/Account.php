@@ -12,5 +12,6 @@ final readonly class Account
         public string $phone,
         public string $role,
         public bool $isActive,
+        public bool $maySell,
     ) {}
 }
