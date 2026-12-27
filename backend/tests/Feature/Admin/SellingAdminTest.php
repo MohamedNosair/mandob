@@ -66,14 +66,21 @@ it('does not ask a selling admin for money taken in the office', function (): vo
     ($this->inPanel)('GET', 'seller-cash')->assertJsonPath('data.0.collections_minor', 0)->assertJsonPath('data.0.total_minor', 600);
 });
 
-it('lists an admin among the sellers only after a login on a phone', function (): void {
+it('ADR 0009: gives a custody to an admin chosen to sell before any login on a phone, and the phone then gets it', function (): void {
+    $rows = collect(($this->inPanel)('GET', 'sellers')->assertJsonCount(2, 'data')->json('data'))->keyBy('id');
+    expect($rows[$this->admin->id])->toMatchArray(['is_admin' => true, 'devices' => []]);
+
+    ($this->handCustody)()->assertCreated();
+
+    $phone = ($this->logInOnPhone)();
+    expect(($this->call)($phone['token'], 'GET', 'route-data')->assertOk()->json('data.custody.assignment_id'))->not->toBeNull();
+});
+
+it('ADR 0009: keeps an admin who only manages out of the sellers', function (): void {
+    $this->admin->forceFill(['may_sell' => false])->save();
+
     ($this->inPanel)('GET', 'sellers')->assertJsonCount(1, 'data')->assertJsonPath('data.0.is_admin', false);
     ($this->handCustody)()->assertUnprocessable()->assertJsonValidationErrors('seller_id');
-
-    ($this->logInOnPhone)();
-
-    $rows = collect(($this->inPanel)('GET', 'sellers')->assertJsonCount(2, 'data')->json('data'))->keyBy('id');
-    expect($rows[$this->admin->id]['is_admin'])->toBeTrue();
 });
 
 it("ends a lost phone's access and leaves the panel open", function (): void {

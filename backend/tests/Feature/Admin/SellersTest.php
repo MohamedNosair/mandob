@@ -9,6 +9,8 @@ use Tests\Support\AdminWorld;
 
 beforeEach(function (): void {
     $this->world = new AdminWorld;
+    // Only manages, so the list holds the seller alone.
+    $this->world->admin->forceFill(['may_sell' => false])->save();
     $this->seller = $this->world->company->seller;
     $this->asAdmin = function (string $method, string $path, array $data = []): TestResponse {
         $this->app['auth']->forgetGuards();

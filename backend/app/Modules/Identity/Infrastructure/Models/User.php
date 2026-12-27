@@ -52,7 +52,8 @@ final class User extends Authenticatable implements TenantMember
     }
 
     /**
-     * Sellers, and admins who ever logged in on a phone to sell. A revoked phone counts: its sales and cash stay.
+     * Sellers, and admins chosen to sell, so one can get a custody before the first login on a phone.
+     * An admin who stopped selling but had a phone stays too: those sales and that cash remain.
      *
      * @param  Builder<User>  $query
      */
@@ -61,7 +62,8 @@ final class User extends Authenticatable implements TenantMember
     {
         $query->where(fn (Builder $who) => $who
             ->where('role', UserRole::Seller)
-            ->orWhere(fn (Builder $admin) => $admin->where('role', UserRole::Admin)->whereHas('devices')));
+            ->orWhere(fn (Builder $admin) => $admin->where('role', UserRole::Admin)
+                ->where(fn (Builder $sells) => $sells->where('may_sell', true)->orWhereHas('devices'))));
     }
 
     public function maySell(): bool

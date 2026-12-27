@@ -87,6 +87,7 @@ it('shows what is left after synced sales, on any day', function (): void {
 
 it('refuses goods or people that are not available', function (): void {
     $other = (new AdminWorld)->company;
+    $this->world->admin->forceFill(['may_sell' => false])->save();
     $stopped = $this->company->inside(fn () => Product::query()->create(['sku' => 'P2', 'name' => 'شاي', 'unit_price' => '1.00', 'is_active' => false]));
     $item = fn (int $id): array => ['items' => [['product_id' => $id, 'quantity_milli' => 1000]]];
 

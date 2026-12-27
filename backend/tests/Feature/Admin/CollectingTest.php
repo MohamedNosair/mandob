@@ -118,6 +118,7 @@ describe("moving a seller's invoices", function (): void {
     it('moves only to another active seller of the company', function (): void {
         $from = $this->company->seller->id;
         $foreign = new AdminWorld()->company->seller;
+        $this->world->admin->forceFill(['may_sell' => false])->save();
 
         ($this->move)($from, $from)->assertUnprocessable()->assertJsonValidationErrorFor('to_seller_id');
         foreach ([$foreign->id, $this->world->admin->id] as $to) {
