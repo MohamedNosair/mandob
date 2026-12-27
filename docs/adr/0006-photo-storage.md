@@ -2,7 +2,7 @@
 
 Status: accepted, 2026-12-26
 
-**Decision.** Invoice photos are stored in a private Supabase Storage bucket, through its S3-compatible API and Laravel's own S3 driver. The database stays MySQL.
+**Decision.** Invoice photos are stored in a private Supabase Storage bucket, through its S3-compatible API and Laravel's own S3 driver. The database stays MySQL (changed by ADR 0015).
 
 **How it works.** The phone uploads each file straight to the bucket with a link that is valid for 10 minutes, then the server reads the file and accepts it only if the size, SHA-256, format and dimensions are the announced ones. The server does the hashing because Supabase does not support `Content-MD5` and does not document other checksums on upload.
 

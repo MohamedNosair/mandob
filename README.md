@@ -2,7 +2,7 @@
 
 Offline-first sales invoicing for field sellers. Plan: [docs/PLAN.md](docs/PLAN.md). Decisions: [docs/adr](docs/adr).
 
-- `backend/`: Laravel API, modular monolith. PHP 8.4, MySQL.
+- `backend/`: Laravel API, modular monolith. PHP 8.4, MySQL or PostgreSQL. The live site runs on Vercel and Supabase ([ADR 0015](docs/adr/0015-hosting-vercel-supabase.md)).
 - `seller-app/`: Vue PWA for the seller. Node 22+.
 - `admin-panel/`: Vue web app for the admin. Node 22+.
 
